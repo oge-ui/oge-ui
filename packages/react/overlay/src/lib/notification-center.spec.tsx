@@ -10,7 +10,9 @@ import {
 } from './notification-center';
 import { OgeOverlayConfigProvider } from './overlay-config';
 
-const now = Date.now();
+// A fixed noon: the "today" and "yesterday" items then never straddle
+// midnight, whatever hour the suite runs at (it used to fail just after 00:00).
+const now = new Date(2026, 5, 15, 12).getTime();
 const ITEMS: OgeNotification[] = [
   {
     id: 'a',
@@ -39,7 +41,13 @@ const q = <T extends Element = HTMLElement>(s: string) =>
   document.querySelector(s) as T;
 const all = (s: string) => [...document.querySelectorAll(s)] as HTMLElement[];
 
-beforeEach(() => resetScrollLockForTests());
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now });
+  resetScrollLockForTests();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('<OgeNotificationCenter>', () => {
   it('shows the unread count, opens a feed of day sections and marks items', () => {
