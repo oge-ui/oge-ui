@@ -117,6 +117,32 @@ describe('OgeContextMenu', () => {
     expect(fixture.componentInstance.closedCount).toBe(1);
   });
 
+  it('a click on the target itself closes the menu', () => {
+    rightClick();
+    expect(menu()).not.toBeNull();
+    target.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    settle();
+    expect(menu()).toBeNull();
+    expect(fixture.componentInstance.closedCount).toBe(1);
+  });
+
+  it('opens at the pointer for a Chromium right-click (detail 0)', () => {
+    target.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 120,
+        clientY: 60,
+        button: 2,
+        detail: 0,
+      }),
+    );
+    settle();
+    const popup = document.body.querySelector('.oge-popup') as HTMLElement;
+    expect(popup.style.left).toBe('120px');
+    expect(popup.style.top).toBe('64px'); // the pointer plus the panel offset
+  });
+
   it('Escape closes the menu', () => {
     rightClick();
     expect(menu()).not.toBeNull();

@@ -35,19 +35,30 @@ export interface OgeContextMenuPoint {
 }
 
 /**
- * Pointer location of a `contextmenu` event, or `null` for one the keyboard
- * synthesized (`detail === 0`, or a 0/0 position) — those anchor to the
- * target element instead of a stale pointer position.
+ * Pointer location of a `contextmenu` (or `click`) event, or `null` for one
+ * the keyboard synthesized — those anchor to the target element instead of a
+ * stale pointer position.
+ *
+ * A pointer made the event when it carries the secondary button (a mouse
+ * right-click), a touch / pen `pointerType` (a long press) or a click count.
+ * `detail` alone cannot tell: Chromium reports `detail === 0` on every
+ * `contextmenu`, right-clicks included, and marks the keyboard ones
+ * (<kbd>Shift+F10</kbd>, the menu key) with `button === -1`.
  */
 export function ogeContextMenuPoint(event: {
   readonly detail: number;
   readonly clientX: number;
   readonly clientY: number;
+  readonly button?: number;
+  readonly pointerType?: string;
 }): OgeContextMenuPoint | null {
-  if (event.detail === 0 || (event.clientX === 0 && event.clientY === 0)) {
-    return null;
-  }
-  return { x: event.clientX, y: event.clientY };
+  if (event.clientX === 0 && event.clientY === 0) return null;
+  const fromPointer =
+    event.button === 2 ||
+    event.pointerType === 'touch' ||
+    event.pointerType === 'pen' ||
+    event.detail > 0;
+  return fromPointer ? { x: event.clientX, y: event.clientY } : null;
 }
 
 /**

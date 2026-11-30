@@ -794,6 +794,7 @@ _OgeAnchoredPanelOptions (constructor)_
 | `offset` | `() => number \| undefined` | `4` | Main-axis gap between anchor and panel. |
 | `viewportPadding` | `() => number \| undefined` | `8` | Minimum distance kept from viewport edges when clamping. |
 | `closeOnOutsidePointerDown` | `boolean` | `true` | Close on document pointerdown outside anchor+panel (capture phase, composedPath-aware). |
+| `closeOnAnchorPointerDown` | `boolean` | `false` | A pointerdown on the anchor closes the panel too. Off for a trigger that toggles its own panel; a context menu sets it, since its anchor is the whole target area. |
 | `closeOnEscape` | `boolean` | `true` | Close on Escape — stacked overlays only close the topmost. |
 | `restoreFocus` | `() => void` | `—` | Restores focus after closes caused by `escape`/`select` (only when focus would otherwise be orphaned). |
 | `onClosed` | `(reason: OgePopupCloseReason) => void` | `—` | Notified after every close with its reason. |
