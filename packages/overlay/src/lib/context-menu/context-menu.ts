@@ -172,6 +172,8 @@ export class OgeContextMenu {
       this.componentRef?.location.nativeElement.querySelector('.oge-popup') ??
       null,
     placement: () => 'bottom-start',
+    // The anchor is the whole target area: a click on it dismisses the menu.
+    closeOnAnchorPointerDown: true,
     anchorRect: (): OgeRect | null => {
       const point = this.point();
       return point

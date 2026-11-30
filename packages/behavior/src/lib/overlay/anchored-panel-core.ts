@@ -42,6 +42,13 @@ export interface OgeAnchoredPanelCoreOptions {
   viewportPadding?: () => number | undefined;
   /** Close on document pointerdown outside anchor+panel. Default `true`. */
   closeOnOutsidePointerDown?: boolean;
+  /**
+   * Whether a pointer-down on the anchor closes the panel too. Default
+   * `false`: the anchor is usually the trigger, which toggles the panel
+   * itself. A context menu sets it — its anchor is the whole target area
+   * (a row, a card, a page region), where a click must dismiss the menu.
+   */
+  closeOnAnchorPointerDown?: boolean;
   /** Close on Escape (document listener, active only while open). Default `true`. */
   closeOnEscape?: boolean;
   /** Restores focus after closes caused by `escape`/`select`. */
@@ -408,7 +415,10 @@ export class OgeAnchoredPanelCore {
         : null;
     const inside = (el: HTMLElement | null): boolean =>
       !!el && (path ? path.includes(el) : el.contains(event.target as Node));
-    if (!inside(anchorEl) && !inside(panelEl)) this.selfClose('outside');
+    if (inside(panelEl)) return;
+    if (this.options.closeOnAnchorPointerDown || !inside(anchorEl)) {
+      this.selfClose('outside');
+    }
   };
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
