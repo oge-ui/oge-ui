@@ -890,10 +890,10 @@ export const OGE_LICENSE_WATERMARK_CLASS = "oge-license-watermark";
 export const OGE_PAGE_ELLIPSIS: "ellipsis";
 
 // @public (undocumented)
-export const OGE_RELEASE_DATE = "2026-11-14";
+export const OGE_RELEASE_DATE = "2026-12-01";
 
 // @public
-export const OGE_RELEASE_VERSION = "1.1.9";
+export const OGE_RELEASE_VERSION = "1.1.10";
 
 // @public
 export type OgeAsyncGuard = () => boolean | Promise<boolean>;

@@ -5,6 +5,29 @@ Notable changes to the OGE UI packages. Versions are tagged per package
 Maintained by hand: `nx release` disables its workspace changelog when projects
 are versioned independently, which is the case here.
 
+## 1.1.10 — 2026-12-01
+
+### Fixes
+
+- Context menu (`@oge-ui/overlay` `[ogeContextMenu]`, `@oge-ui/react-overlay`
+  `OgeContextMenu`): a right-click in Chromium opens the menu at the pointer
+  again. Chromium reports `detail: 0` for a mouse `contextmenu`, which read as
+  a keyboard request and anchored the menu below the target; the pointer is
+  now told apart by `button` and `pointerType` (`ogeContextMenuPoint` in
+  `@oge-ui/behavior`), and Shift+F10 / the menu key still anchor to the
+  target.
+- Context menu: a click on the target area while the menu is open closes it.
+  `OgeAnchoredPanelCore` gained `closeOnAnchorPointerDown` (default `false`)
+  for panels whose anchor is an area rather than a toggle button.
+- Diff viewer (`@oge-ui/layout`): line numbers on inserted and deleted lines
+  use the text colour, so they meet 4.5:1 contrast.
+
+### Tooling
+
+- Angular 22.3, Nx 24.0.6 and `@types/react` 19.3 in the workspace; the
+  lockfile takes cross-spawn 7.1.2 for GHSA-ghv9-86vm-4v8m (dev dependency
+  only).
+
 ## 1.1.9 — 2026-11-14
 
 ### Discoverability — package metadata and docs
