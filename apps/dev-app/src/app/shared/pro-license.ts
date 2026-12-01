@@ -14,9 +14,9 @@ export const PRO_PRICE_USD = 299;
  * While it is off the "Buy" buttons fall back to email.
  */
 export const PRO_STORE_CHECKOUT = '/api/license/checkout';
-// Off until the Polar store is approved (Lemon Squeezy stopped accepting
-// new stores in November 2026).
-const PRO_STORE_OPEN = false;
+// On since 2026-12-01: the route falls back to email until the Vercel
+// project holds the production POLAR_* variables.
+const PRO_STORE_OPEN = true;
 export const PRO_CHECKOUT_URL = PRO_STORE_OPEN ? PRO_STORE_CHECKOUT : '';
 
 /** The checkout link for a number of seats (the seat-based Polar price). */
