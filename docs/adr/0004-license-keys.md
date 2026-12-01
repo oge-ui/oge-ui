@@ -21,6 +21,12 @@ noticing the terms.
 
 1. **Merchant of record: Lemon Squeezy.** It handles VAT, invoices and tax
    remittance worldwide, which matters for a seller in Türkiye.
+   _Amended 2026-12-01:_ Lemon Squeezy is winding down and stopped accepting
+   new stores before ours was approved; **Polar** replaces it. Polar is a
+   merchant of record that pays out to sellers in Türkiye (Stripe Managed
+   Payments, the migration path Lemon Squeezy points to, does not), charges
+   the same 5% + 50¢ per sale with no monthly fee, sells one-time products
+   with a seat-based price, and signs webhooks with Standard Webhooks.
 2. **One product, OGE UI Pro: $299 per developer per year**, covering all six
    families in both render layers. Seats count developers, not apps, servers
    or end users.
@@ -41,6 +47,10 @@ noticing the terms.
    _Amended 2026-10-24:_ a signed `order_created` webhook also emails the key
    through Resend at purchase, sharing the claim endpoint's order logic; the
    claim page stays the way to get it again.
+   _Amended 2026-12-01:_ with Polar the proof of purchase is the order ID (a
+   UUID, printed in the license email) plus the email; the checkout redirect
+   lands on `/license/claim?checkout_id=…`, which shows the key at once. The
+   webhook listens for `order.paid`; the seat count is the order's `seats`.
 
 ## Options considered
 

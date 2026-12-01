@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Checks the Lemon Squeezy setup behind `/license/claim` before it goes live,
- * and can run a real claim against a (test-mode) order without deploying.
+ * Checks the Polar setup behind the OGE UI Pro checkout and `/license/claim`
+ * before it goes live, and can run a real claim against an order (sandbox or
+ * production) without deploying.
  *
- *   LEMONSQUEEZY_API_KEY=… LEMONSQUEEZY_STORE_ID=… [LEMONSQUEEZY_PRODUCT_ID=…] \
- *     node tools/license/check-store.mjs [--order 1001 --email buyer@example.com]
+ *   POLAR_ACCESS_TOKEN=… POLAR_PRODUCT_ID=… [POLAR_SERVER=sandbox] \
+ *     node tools/license/check-store.mjs [--order <order id> --email buyer@example.com]
  *
  * The private key comes from `OGE_LICENSE_PRIVATE_KEY`, else
  * `~/.oge-license/private-key.pem` — the same lookup as `issue.mjs`.
@@ -12,23 +13,23 @@
  * Checks, in order:
  *  1. the signing key matches the public key embedded in `@oge-ui/core`
  *     (a mismatch means every claimed key would be rejected as invalid);
- *  2. the API key works and says whether it is a test-mode key;
- *  3. the store exists and is the one the API key belongs to;
- *  4. the product exists, belongs to that store, is published and every
- *     variant is a single payment (renewals of a subscription create no new
- *     order, so the claim endpoint could not extend the key);
- *  5. with `--order/--email`, the claim endpoint itself answers for that
+ *  2. the access token works against the chosen server (sandbox or
+ *     production) and can read orders;
+ *  3. the product exists, is not archived, is a one-time purchase (renewals
+ *     of a subscription would not yield a new dated key) and carries a
+ *     seat-based price (the seat count becomes the license's seats);
+ *  4. with `--order/--email`, the claim endpoint itself answers for that
  *     order, exactly as the docs site would.
  *
- * Nothing is written anywhere; the API key only needs read access.
+ * Nothing is written anywhere.
  */
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { loadPrivateKey, publicKeyOf } from './sign.mjs';
+import { polar, polarApiBase } from '../../api/license/_polar.mjs';
 
-const API = 'https://api.lemonsqueezy.com/v1';
 const { values } = parseArgs({
   options: { order: { type: 'string' }, email: { type: 'string' } },
 });
@@ -40,21 +41,6 @@ const bad = (msg) => {
   console.log(`  ✖ ${msg}`);
 };
 const note = (msg) => console.log(`  • ${msg}`);
-
-async function lemon(path) {
-  const res = await fetch(`${API}${path}`, {
-    headers: {
-      Accept: 'application/vnd.api+json',
-      Authorization: `Bearer ${process.env.LEMONSQUEEZY_API_KEY}`,
-    },
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const detail = body?.errors?.[0]?.detail ?? res.statusText;
-    throw new Error(`${res.status} ${detail}`);
-  }
-  return body;
-}
 
 // 1. signing key ↔ embedded public key
 console.log('Signing key');
@@ -93,70 +79,53 @@ if (!pem) {
   }
 }
 
-// 2–4. Lemon Squeezy
-console.log('\nLemon Squeezy');
-const { LEMONSQUEEZY_API_KEY, LEMONSQUEEZY_STORE_ID, LEMONSQUEEZY_PRODUCT_ID } =
-  process.env;
-if (!LEMONSQUEEZY_API_KEY || !LEMONSQUEEZY_STORE_ID) {
-  bad('LEMONSQUEEZY_API_KEY and LEMONSQUEEZY_STORE_ID are required');
+// 2–3. Polar
+console.log('\nPolar');
+const { POLAR_ACCESS_TOKEN, POLAR_PRODUCT_ID, POLAR_SERVER } = process.env;
+note(
+  POLAR_SERVER === 'sandbox'
+    ? `SANDBOX (${polarApiBase()}) — test orders, no real money`
+    : `PRODUCTION (${polarApiBase()}) — real orders`,
+);
+if (!POLAR_ACCESS_TOKEN || !POLAR_PRODUCT_ID) {
+  bad('POLAR_ACCESS_TOKEN and POLAR_PRODUCT_ID are required');
 } else {
   try {
-    const me = await lemon('/users/me');
-    const testMode = me.meta?.test_mode;
-    ok(`API key works (${me.data?.attributes?.email ?? 'user'})`);
-    note(
-      testMode
-        ? 'TEST-mode key — orders are test orders'
-        : 'LIVE-mode key — real orders',
+    await polar('/v1/orders/?limit=1');
+    ok('access token works and can read orders');
+  } catch (error) {
+    bad(
+      `cannot read orders (${error.message}) — the token needs orders:read and must belong to this server`,
     );
-
-    const store = (await lemon(`/stores/${LEMONSQUEEZY_STORE_ID}`)).data;
-    ok(`store ${store.id}: ${store.attributes.name} (${store.attributes.url})`);
-
-    if (!LEMONSQUEEZY_PRODUCT_ID) {
-      note(
-        'LEMONSQUEEZY_PRODUCT_ID not set — any product of the store will grant a key',
+  }
+  try {
+    const product = await polar(`/v1/products/${POLAR_PRODUCT_ID}`);
+    ok(`product ${product.id}: ${product.name}`);
+    if (product.is_archived) bad('product is archived — unarchive it');
+    if (product.is_recurring) {
+      bad('product is a subscription — make it a one-time purchase');
+    } else {
+      ok('one-time purchase');
+    }
+    const prices = (product.prices ?? []).filter((p) => !p.is_archived);
+    const seatPrice = prices.find((p) => p.amount_type === 'seat_based');
+    if (seatPrice) {
+      const tiers = seatPrice.seat_tiers?.tiers ?? [];
+      const first = tiers[0]?.price_per_seat;
+      ok(
+        `seat-based price${first !== undefined ? `: $${(first / 100).toFixed(2)} per seat` : ''}`,
       );
     } else {
-      const product = (await lemon(`/products/${LEMONSQUEEZY_PRODUCT_ID}`))
-        .data;
-      const a = product.attributes;
-      if (String(a.store_id) === String(LEMONSQUEEZY_STORE_ID)) {
-        ok(
-          `product ${product.id}: ${a.name} (${a.price_formatted ?? a.price})`,
-        );
-      } else {
-        bad(
-          `product ${product.id} belongs to store ${a.store_id}, not ${LEMONSQUEEZY_STORE_ID}`,
-        );
-      }
-      if (a.status === 'published') ok('product is published');
-      else
-        bad(`product status is "${a.status}" — publish it before going live`);
-      if (a.buy_now_url) note(`checkout link: ${a.buy_now_url}`);
-
-      const variants =
-        (await lemon(`/variants?filter[product_id]=${product.id}`)).data ?? [];
-      for (const v of variants) {
-        const va = v.attributes;
-        if (va.status === 'pending') continue; // the hidden default variant
-        if (va.is_subscription) {
-          bad(
-            `variant ${v.id} "${va.name}" is a subscription — make it a single payment`,
-          );
-        } else {
-          ok(
-            `variant ${v.id} "${va.name}": single payment, $${(va.price / 100).toFixed(2)}`,
-          );
-        }
-      }
+      bad(
+        `no seat-based price (found: ${prices.map((p) => p.amount_type).join(', ') || 'none'}) — every order would be one seat`,
+      );
     }
   } catch (error) {
-    bad(`Lemon Squeezy API: ${error.message}`);
+    bad(`product ${POLAR_PRODUCT_ID}: ${error.message}`);
   }
 }
 
-// 5. a real claim, through the same handler the docs site runs
+// 4. a real claim, through the same handler the docs site runs
 if (values.order && values.email) {
   console.log(`\nClaim for order ${values.order} / ${values.email}`);
   if (!process.env.OGE_LICENSE_PRIVATE_KEY && pem) {

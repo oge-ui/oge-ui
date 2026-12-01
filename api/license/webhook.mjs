@@ -1,28 +1,26 @@
 /**
- * POST /api/license/webhook — Lemon Squeezy calls this when an order is
- * created; a paid OGE UI Pro order gets its license key emailed to the buyer
+ * POST /api/license/webhook — Polar calls this for subscribed events; a paid
+ * OGE UI Pro order (`order.paid`) gets its license key emailed to the buyer
  * through Resend. Vercel serverless function (Node runtime).
  *
  * The claim page (`claim.mjs`) stays the way to get a key again: both paths
- * share `_order.mjs`, so the emailed key and a claimed key are the same.
+ * share `_polar.mjs`, so the emailed key and a claimed key are the same.
  *
  * Environment (Vercel project settings, never in the repository):
- * - `LEMONSQUEEZY_WEBHOOK_SECRET` — the signing secret set on the webhook in
- *   Lemon Squeezy; every request is checked against its `X-Signature`.
- * - `LEMONSQUEEZY_PRODUCT_ID` — optional; when set, only that product counts.
+ * - `POLAR_WEBHOOK_SECRET` — the endpoint's `whsec_…` secret from Polar;
+ *   every request is checked against its Standard Webhooks signature.
+ * - `POLAR_PRODUCT_ID` — only orders for that product carry a license.
  * - `OGE_LICENSE_PRIVATE_KEY` — the Ed25519 PKCS#8 PEM that signs keys.
  * - `RESEND_API_KEY` — sends the email; `ogeui.com` is a verified Resend domain.
  * - `LICENSE_EMAIL_FROM` — optional sender, default `OGE UI <license@ogeui.com>`.
- * - `LEMONSQUEEZY_ACCEPT_TEST_ORDERS` — `1` to also answer test-mode orders
- *   (while the store is in test mode); off in production.
  *
- * Lemon Squeezy retries a webhook that does not answer 2xx, so failures that
- * a retry can fix (signing, email) answer 500; requests that will never carry
- * a license (unpaid, other product, test order) answer 200 and are skipped.
- * Resend's `Idempotency-Key` keeps a retried order from mailing twice.
+ * Polar retries a delivery that does not answer 2xx within 10 seconds, so
+ * failures a retry can fix (signing, email) answer 500; events that will
+ * never carry a license (other types, unpaid, other product) answer 202 and
+ * are skipped. Resend's `Idempotency-Key` (the order id) keeps a retried or
+ * redelivered order from mailing twice.
  */
-import { createHmac, timingSafeEqual } from 'node:crypto';
-import { licenseForOrder, signLicense } from './_order.mjs';
+import { licenseForOrder, signLicense, validWebhook } from './_polar.mjs';
 
 const CLAIM_URL = 'https://www.ogeui.com/license/claim';
 const SETUP_URL = 'https://www.ogeui.com/license';
@@ -40,15 +38,6 @@ async function rawBody(req) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-/** HMAC-SHA256 hex digest of the body, compared in constant time. */
-export function validSignature(body, signature, secret) {
-  if (!signature || !secret) return false;
-  const expected = createHmac('sha256', secret).update(body).digest('hex');
-  const a = Buffer.from(expected, 'utf8');
-  const b = Buffer.from(String(signature), 'utf8');
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
 function escapeHtml(text) {
   return String(text)
     .replaceAll('&', '&amp;')
@@ -58,7 +47,7 @@ function escapeHtml(text) {
 }
 
 /** The license email, as HTML and plain text. */
-export function licenseEmail({ key, info, orderNumber }) {
+export function licenseEmail({ key, info, orderId }) {
   const seats = `${info.seats} ${info.seats === 1 ? 'seat' : 'seats'}`;
   const setup = `import { ogeSetLicenseKey } from '@oge-ui/core';\n\nogeSetLicenseKey('${key}');`;
   const text = [
@@ -73,7 +62,7 @@ export function licenseEmail({ key, info, orderNumber }) {
     setup,
     ``,
     `The key is checked offline and is safe to ship in your bundle.`,
-    `Lost it? Get it again at ${CLAIM_URL} with order #${orderNumber} and this email address.`,
+    `Lost it? Get it again at ${CLAIM_URL} with order ID ${orderId} and this email address.`,
     `Full terms: ${SETUP_URL}`,
     ``,
     `Using an AI coding assistant (Claude Code, Cursor, Copilot, Windsurf)?`,
@@ -103,7 +92,7 @@ export function licenseEmail({ key, info, orderNumber }) {
 </td></tr>
 <tr><td style="padding:16px 32px 28px">
 <a href="${SETUP_URL}" style="display:inline-block;padding:10px 18px;border-radius:9px;background:#4f46e5;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none">Read the license guide</a>
-<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#64748b">Lost the key? Get it again at <a href="${CLAIM_URL}" style="color:#4f46e5">ogeui.com/license/claim</a> with order #${escapeHtml(orderNumber)} and this email address. Questions, invoices or more seats — just reply.</p>
+<p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#64748b">Lost the key? Get it again at <a href="${CLAIM_URL}" style="color:#4f46e5">ogeui.com/license/claim</a> with order ID <code>${escapeHtml(orderId)}</code> and this email address. Questions, invoices or more seats — just reply.</p>
 </td></tr>
 </table>
 </td></tr></table>
@@ -111,8 +100,8 @@ export function licenseEmail({ key, info, orderNumber }) {
   return { text, html };
 }
 
-async function sendEmail({ to, key, info, orderNumber, orderId }) {
-  const { text, html } = licenseEmail({ key, info, orderNumber });
+async function sendEmail({ to, key, info, orderId }) {
+  const { text, html } = licenseEmail({ key, info, orderId });
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -124,7 +113,7 @@ async function sendEmail({ to, key, info, orderNumber, orderId }) {
       from: process.env.LICENSE_EMAIL_FROM || 'OGE UI <license@ogeui.com>',
       to: [to],
       reply_to: 'license@ogeui.com',
-      subject: `Your OGE UI Pro license key — order #${orderNumber}`,
+      subject: 'Your OGE UI Pro license key',
       text,
       html,
     }),
@@ -139,28 +128,15 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return reply(res, 405, { error: 'Use POST.' });
   }
-  const {
-    LEMONSQUEEZY_WEBHOOK_SECRET,
-    OGE_LICENSE_PRIVATE_KEY,
-    RESEND_API_KEY,
-  } = process.env;
-  if (
-    !LEMONSQUEEZY_WEBHOOK_SECRET ||
-    !OGE_LICENSE_PRIVATE_KEY ||
-    !RESEND_API_KEY
-  ) {
+  const { POLAR_WEBHOOK_SECRET, OGE_LICENSE_PRIVATE_KEY, RESEND_API_KEY } =
+    process.env;
+  if (!POLAR_WEBHOOK_SECRET || !OGE_LICENSE_PRIVATE_KEY || !RESEND_API_KEY) {
     return reply(res, 503, { error: 'License emails are not configured.' });
   }
 
   const body = await rawBody(req);
-  if (
-    !validSignature(
-      body,
-      req.headers['x-signature'],
-      LEMONSQUEEZY_WEBHOOK_SECRET,
-    )
-  ) {
-    return reply(res, 401, { error: 'Invalid signature.' });
+  if (!validWebhook(body, req.headers, POLAR_WEBHOOK_SECRET)) {
+    return reply(res, 403, { error: 'Invalid signature.' });
   }
 
   let event;
@@ -169,36 +145,28 @@ export default async function handler(req, res) {
   } catch {
     return reply(res, 400, { error: 'Invalid JSON.' });
   }
-  const name = event?.meta?.event_name;
-  if (name !== 'order_created') {
-    return reply(res, 200, { skipped: `event ${name}` });
+  if (event?.type !== 'order.paid') {
+    return reply(res, 202, { skipped: `event ${event?.type}` });
   }
 
   const order = event.data ?? {};
-  const a = order.attributes ?? {};
-  const result = licenseForOrder(
-    order.id,
-    a,
-    process.env.LEMONSQUEEZY_PRODUCT_ID,
-  );
+  const result = licenseForOrder(order);
   if (result.error) {
-    return reply(res, 200, { skipped: result.error });
+    return reply(res, 202, { skipped: result.error });
+  }
+  const to = order.customer?.email;
+  if (!to) {
+    return reply(res, 202, { skipped: 'The order has no customer email.' });
   }
 
   try {
     const key = signLicense(result.info);
-    await sendEmail({
-      to: a.user_email,
-      key,
-      info: result.info,
-      orderNumber: a.order_number,
-      orderId: order.id,
-    });
+    await sendEmail({ to, key, info: result.info, orderId: order.id });
     return reply(res, 200, { sent: true, seats: result.info.seats });
   } catch (error) {
     console.error('[license webhook]', error?.message ?? error);
     return reply(res, 500, {
-      error: 'Could not issue or send the key; Lemon Squeezy will retry.',
+      error: 'Could not issue or send the key; Polar will retry.',
     });
   }
 }

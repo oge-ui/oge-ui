@@ -314,19 +314,20 @@ its header), list both directories in the root `LICENSE`, and rewire the
 Angular package onto the engine in the same change. The root `LICENSE` lists the per-directory split.
 
 **License keys (ADR 0004).** OGE UI Pro is sold per developer per year
-(Lemon Squeezy, one bundle for all seven families — the spreadsheet joined at
+(Polar as merchant of record since Lemon Squeezy wound down, one bundle for all seven families — the spreadsheet joined at
 the same price, ADR 0005). A key is
 `OGE1.<payload>.<signature>` — Ed25519 over base64url JSON — verified
 **offline** in `@oge-ui/core` (`packages/core/src/lib/license/`) against the
 embedded public key; the private key lives outside the repo
 (`~/.oge-license/private-key.pem` locally, `OGE_LICENSE_PRIVATE_KEY` on Vercel). The store side —
-product shape (single payment; subscription renewals create no order the claim endpoint can see),
-Vercel variables and the go-live steps — is `docs/LEMON-SQUEEZY-SETUP.md`;
+product shape (one-time purchase with a seat-based price; subscription renewals would not yield a
+new dated key), Vercel variables and the go-live steps — is `docs/POLAR-SETUP.md`;
 `node tools/license/check-store.mjs` verifies the setup and can run a real claim before deploying.
-`api/license/webhook.mjs` (Lemon Squeezy `order_created`, `X-Signature` HMAC) emails the key through
-Resend the moment an order is paid; it and `claim.mjs` share `api/license/_order.mjs`, so both issue
-the same key for the same order, and both refuse test-mode orders unless
-`LEMONSQUEEZY_ACCEPT_TEST_ORDERS=1`.
+`api/license/checkout.mjs` opens a Polar checkout for the chosen seats;
+`api/license/webhook.mjs` (Polar `order.paid`, Standard Webhooks signature) emails the key through
+Resend the moment an order is paid; it and `claim.mjs` share `api/license/_polar.mjs`, so both issue
+the same key for the same order. Sandbox orders exist only behind `POLAR_SERVER=sandbox` and a
+sandbox token, so production never issues a key for one.
 Rules:
 
 - Every root component of a commercial family calls its engine's
@@ -345,7 +346,7 @@ Rules:
   `docs-tools:llms` from the dated `## <version> — <YYYY-MM-DD>` CHANGELOG
   heading — dating the changelog entry is part of cutting a release.
 - Keys are issued by `api/license/claim.mjs` (Vercel function: order number +
-  email → Lemon Squeezy API → signed key) and by hand with
+  email → Polar API → signed key) and by hand with
   `node tools/license/issue.mjs`; both share `tools/license/sign.mjs`.
 
 ## New package checklist

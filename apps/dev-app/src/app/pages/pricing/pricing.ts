@@ -266,8 +266,8 @@ function cellKind(cell: string): 'yes' | 'none' | 'pro' | 'text' {
           >
         }
         <p class="app-calc-detail">
-          Instant <code>OGE1-…</code> key delivery · VAT/GST invoices via Lemon
-          Squeezy · Purchase orders &amp; volume pricing:
+          Instant <code>OGE1-…</code> key delivery · VAT/GST invoices via Polar
+          · Purchase orders &amp; volume pricing:
           <a [href]="'mailto:' + salesEmail">{{ salesEmail }}</a>
         </p>
       </div>

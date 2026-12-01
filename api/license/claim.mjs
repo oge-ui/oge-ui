@@ -1,40 +1,46 @@
 /**
- * POST /api/license/claim — exchanges a Lemon Squeezy order for an OGE UI Pro
- * license key. Vercel serverless function (Node runtime).
+ * POST /api/license/claim — exchanges a Polar order for an OGE UI Pro license
+ * key. Vercel serverless function (Node runtime).
  *
- * Body: `{ "order": "#12345", "email": "buyer@example.com" }` — the order
- * number from the receipt and the email the order was placed with. The pair
- * is the proof of purchase; the same order always yields an equivalent key,
- * so a lost key is simply claimed again.
+ * Body: `{ "order": "<order id>", "email": "buyer@example.com" }` — the order
+ * id from the license email or the Polar receipt — or
+ * `{ "checkout": "<checkout id>", "email": … }`, which the claim page sends
+ * when Polar redirects the buyer back after paying. The id and the email the
+ * order was placed with are the proof of purchase; the same order always
+ * yields an equivalent key, so a lost key is simply claimed again.
  *
- * Environment (Vercel project settings, never in the repository):
- * - `LEMONSQUEEZY_API_KEY` — API key of the store (read access to orders).
- * - `LEMONSQUEEZY_STORE_ID` — the store whose orders count.
- * - `LEMONSQUEEZY_PRODUCT_ID` — optional; when set, only that product counts.
- * - `OGE_LICENSE_PRIVATE_KEY` — the Ed25519 PKCS#8 PEM that signs keys.
- * - `LEMONSQUEEZY_ACCEPT_TEST_ORDERS` — `1` to let test-mode orders carry a
- *   key while testing; unset in production.
+ * Environment: `POLAR_ACCESS_TOKEN`, `POLAR_PRODUCT_ID`, `POLAR_SERVER` (see
+ * `_polar.mjs`) and `OGE_LICENSE_PRIVATE_KEY` — the Ed25519 PKCS#8 PEM that
+ * signs keys.
  *
  * A key covers releases up to one year after the purchase day (plus a short
  * grace period); it never stops working for those releases.
  */
-import { licenseForOrder, signLicense } from './_order.mjs';
-
-const API = 'https://api.lemonsqueezy.com/v1';
+import {
+  isUuid,
+  licenseForOrder,
+  orderEmail,
+  polar,
+  signLicense,
+} from './_polar.mjs';
 
 function reply(res, status, body) {
   res.status(status).setHeader('Cache-Control', 'no-store').json(body);
 }
 
-async function lemon(path) {
-  const response = await fetch(`${API}${path}`, {
-    headers: {
-      Accept: 'application/vnd.api+json',
-      Authorization: `Bearer ${process.env.LEMONSQUEEZY_API_KEY}`,
-    },
-  });
-  if (!response.ok) throw new Error(`Lemon Squeezy ${response.status}`);
-  return response.json();
+/** The order behind an order id or a checkout id; `null` when there is none. */
+async function findOrder({ order, checkout }) {
+  if (order) {
+    try {
+      return await polar(`/v1/orders/${order}`);
+    } catch (error) {
+      if (error.status === 404 || error.status === 422) return null;
+      throw error;
+    }
+  }
+  const query = new URLSearchParams({ checkout_id: checkout, limit: '10' });
+  const { items = [] } = await polar(`/v1/orders/?${query}`);
+  return items[0] ?? null;
 }
 
 export default async function handler(req, res) {
@@ -42,16 +48,8 @@ export default async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return reply(res, 405, { error: 'Use POST.' });
   }
-  const {
-    LEMONSQUEEZY_API_KEY,
-    LEMONSQUEEZY_STORE_ID,
-    OGE_LICENSE_PRIVATE_KEY,
-  } = process.env;
-  if (
-    !LEMONSQUEEZY_API_KEY ||
-    !LEMONSQUEEZY_STORE_ID ||
-    !OGE_LICENSE_PRIVATE_KEY
-  ) {
+  const { POLAR_ACCESS_TOKEN, OGE_LICENSE_PRIVATE_KEY } = process.env;
+  if (!POLAR_ACCESS_TOKEN || !OGE_LICENSE_PRIVATE_KEY) {
     return reply(res, 503, {
       error: 'License claiming is not configured yet. Email license@ogeui.com.',
     });
@@ -59,50 +57,45 @@ export default async function handler(req, res) {
 
   const body =
     typeof req.body === 'string' ? safeJson(req.body) : (req.body ?? {});
-  const orderNumber = String(body.order ?? '').replace(/[^0-9]/g, '');
+  const order = String(body.order ?? '')
+    .trim()
+    .replace(/^#/, '');
+  const checkout = String(body.checkout ?? '').trim();
   const email = String(body.email ?? '')
     .trim()
     .toLowerCase();
-  if (orderNumber === '' || !email.includes('@') || email.length > 254) {
+  const ids = isUuid(order)
+    ? { order }
+    : isUuid(checkout)
+      ? { checkout }
+      : null;
+  if (ids === null || !email.includes('@') || email.length > 254) {
     return reply(res, 400, {
-      error: 'Enter the order number and the email you bought with.',
+      error: 'Enter the order ID and the email you bought with.',
     });
   }
 
-  let orders;
+  let found;
   try {
-    const query = new URLSearchParams({
-      'filter[store_id]': LEMONSQUEEZY_STORE_ID,
-      'filter[user_email]': email,
-      'page[size]': '100',
-    });
-    orders = (await lemon(`/orders?${query}`)).data ?? [];
+    found = await findOrder(ids);
   } catch {
     return reply(res, 502, {
       error: 'The store did not answer. Try again in a minute.',
     });
   }
-
-  const order = orders.find(
-    (o) =>
-      String(o.attributes?.order_number) === orderNumber &&
-      String(o.attributes?.user_email ?? '').toLowerCase() === email,
-  );
-  if (order === undefined) {
-    return reply(res, 404, { error: 'No order with that number and email.' });
+  // The same answer for "no such order" and "wrong email", so the endpoint
+  // never confirms that an order id exists.
+  if (found === null || orderEmail(found) !== email) {
+    return reply(res, 404, { error: 'No order with that ID and email.' });
   }
-  const result = licenseForOrder(
-    order.id,
-    order.attributes,
-    process.env.LEMONSQUEEZY_PRODUCT_ID,
-  );
+  const result = licenseForOrder(found);
   if (result.error) {
     return reply(res, result.status, { error: result.error });
   }
   const info = result.info;
   try {
     const key = signLicense(info);
-    return reply(res, 200, { key, ...info });
+    return reply(res, 200, { key, order: found.id, ...info });
   } catch {
     return reply(res, 500, {
       error: 'Could not sign the key. Email license@ogeui.com.',
