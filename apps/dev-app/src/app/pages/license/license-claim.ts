@@ -1,5 +1,10 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DocHeader } from '../../shared/doc-header';
 import { PRO_SALES_EMAIL } from '../../shared/pro-license';
 
@@ -11,9 +16,11 @@ interface ClaimedKey {
 }
 
 /**
- * `/license/claim` — trades a Lemon Squeezy order number + email for the
- * OGE UI Pro license key (`api/license/claim.mjs` signs it). Claiming again
- * returns an equivalent key, so this is also the "I lost my key" page.
+ * `/license/claim` — trades a Polar order ID + email for the OGE UI Pro
+ * license key (`api/license/claim.mjs` signs it). Claiming again returns an
+ * equivalent key, so this is also the "I lost my key" page. Polar sends
+ * buyers here after paying with `?checkout_id=…`; the checkout then stands
+ * in for the order ID and only the email is asked for.
  */
 @Component({
   selector: 'app-license-claim',
@@ -26,10 +33,18 @@ interface ClaimedKey {
       categoryLink="/license"
       [chips]="['OGE UI Pro']"
     >
-      <p>
-        Enter the order number from your receipt email and the address you
-        bought with. You can come back here any time to retrieve the key again.
-      </p>
+      @if (checkoutId) {
+        <p>
+          Thank you for your purchase. Enter the email you bought with to see
+          your key — it is also on its way to that inbox.
+        </p>
+      } @else {
+        <p>
+          Enter the order ID from your license email (or your Polar receipt) and
+          the address you bought with. You can come back here any time to
+          retrieve the key again.
+        </p>
+      }
     </app-doc-header>
 
     <form
@@ -37,17 +52,19 @@ interface ClaimedKey {
       (submit)="claim($event)"
       aria-describedby="claim-help"
     >
-      <label class="grid gap-1 text-sm font-medium">
-        Order number
-        <input
-          name="order"
-          required
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="#12345"
-          class="rounded-md border border-gray-300 px-3 py-2 font-normal dark:border-gray-600 dark:bg-gray-900"
-        />
-      </label>
+      @if (!checkoutId) {
+        <label class="grid gap-1 text-sm font-medium">
+          Order ID
+          <input
+            name="order"
+            required
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+            class="rounded-md border border-gray-300 px-3 py-2 font-mono font-normal dark:border-gray-600 dark:bg-gray-900"
+          />
+        </label>
+      }
       <label class="grid gap-1 text-sm font-medium">
         Email
         <input
@@ -68,7 +85,7 @@ interface ClaimedKey {
       <p id="claim-help" class="m-0 text-xs text-gray-600 dark:text-gray-400">
         Trouble? Write to
         <a [href]="'mailto:' + salesEmail">{{ salesEmail }}</a> with your order
-        number.
+        ID.
       </p>
     </form>
 
@@ -119,6 +136,9 @@ interface ClaimedKey {
 })
 export class LicenseClaimPage {
   protected readonly salesEmail = PRO_SALES_EMAIL;
+  /** Set when Polar redirected the buyer here right after paying. */
+  protected readonly checkoutId: string | null =
+    inject(ActivatedRoute).snapshot.queryParamMap.get('checkout_id');
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly result = signal<ClaimedKey | null>(null);
@@ -135,7 +155,8 @@ export class LicenseClaimPage {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          order: form.get('order'),
+          order: form.get('order') ?? undefined,
+          checkout: this.checkoutId ?? undefined,
           email: form.get('email'),
         }),
       });

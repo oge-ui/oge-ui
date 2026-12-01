@@ -21,7 +21,7 @@ export type OgeCommercialFamily =
 
 /** What a license key states — the decoded payload. */
 export interface OgeLicenseInfo {
-  /** Stable license id, e.g. `ls-123456` for a Lemon Squeezy order. */
+  /** Stable license id, e.g. `polar-<order id>` for a Polar order (`ls-…` for older keys). */
   readonly id: string;
   /** Who the license was sold to (company or person). */
   readonly licensee: string;
