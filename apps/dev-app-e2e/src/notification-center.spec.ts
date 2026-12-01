@@ -17,8 +17,17 @@ const card = (page: Page): Locator =>
 const panel = (page: Page): Locator =>
   page.getByRole('dialog', { name: 'Notifications' });
 
+// The demo's notifications are relative to now ("5 hours ago", "a day ago"),
+// so the day sections depend on the hour. A fixed noon keeps them stable; the
+// runs that started just after 00:00 UTC used to fail here.
+test.use({ locale: 'en-US', timezoneId: 'UTC' });
+
 for (const fw of FRAMEWORKS) {
   test.describe(`notification center (${fw.name})`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-06-15T12:00:00Z'));
+    });
+
     test('counts unread, sections by day, marks and dismisses, filters to unread', async ({
       page,
     }) => {

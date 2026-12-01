@@ -40,6 +40,42 @@ describe('ogeContextMenuPoint', () => {
     expect(ogeContextMenuPoint({ detail: 1, clientX: 0, clientY: 0 })).toBe(
       null,
     );
+    // Chromium's Shift+F10 / menu key: no button, no click count.
+    expect(
+      ogeContextMenuPoint({
+        detail: 0,
+        button: -1,
+        pointerType: 'mouse',
+        clientX: 5,
+        clientY: 7,
+      }),
+    ).toBe(null);
+  });
+
+  it('reads a Chromium right-click, which reports detail 0', () => {
+    expect(
+      ogeContextMenuPoint({
+        detail: 0,
+        button: 2,
+        pointerType: 'mouse',
+        clientX: 5,
+        clientY: 7,
+      }),
+    ).toEqual({ x: 5, y: 7 });
+  });
+
+  it('reads a touch or pen long press', () => {
+    for (const pointerType of ['touch', 'pen']) {
+      expect(
+        ogeContextMenuPoint({
+          detail: 0,
+          button: 0,
+          pointerType,
+          clientX: 5,
+          clientY: 7,
+        }),
+      ).toEqual({ x: 5, y: 7 });
+    }
   });
 });
 

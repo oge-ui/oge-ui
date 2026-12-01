@@ -175,6 +175,8 @@ export const OgeContextMenu = forwardRef<
     anchor,
     panel: () => popupRef.current,
     placement: () => 'bottom-start',
+    // The anchor is the whole target area: a click on it dismisses the menu.
+    closeOnAnchorPointerDown: true,
     anchorRect: (): OgeRect | null => {
       const p = point.current;
       return p ? { top: p.y, left: p.x, width: 0, height: 0 } : null;
@@ -245,7 +247,9 @@ export const OgeContextMenu = forwardRef<
 
   /** Opens at the pointer location, replacing the browser's native menu. */
   const onContextMenu = (event: ReactMouseEvent): void => {
-    if (request(event.target, ogeContextMenuPoint(event), event.nativeEvent)) {
+    // The native event: it carries the `pointerType` a long press needs.
+    const at = ogeContextMenuPoint(event.nativeEvent);
+    if (request(event.target, at, event.nativeEvent)) {
       event.preventDefault();
       event.stopPropagation();
     }

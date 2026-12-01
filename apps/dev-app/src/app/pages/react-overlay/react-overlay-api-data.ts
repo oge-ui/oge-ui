@@ -1541,6 +1541,13 @@ export const OGE_REACT_ANCHORED_PANEL_API: ApiSections = {
             'Close on document pointerdown outside anchor+panel (capture phase, composedPath-aware).',
         },
         {
+          name: 'closeOnAnchorPointerDown',
+          type: 'boolean',
+          default: 'false',
+          description:
+            'A pointerdown on the anchor closes the panel too. Off for a trigger that toggles its own panel; a context menu sets it, since its anchor is the whole target area.',
+        },
+        {
           name: 'closeOnEscape',
           type: 'boolean',
           default: 'true',
