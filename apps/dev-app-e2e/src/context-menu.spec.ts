@@ -35,3 +35,41 @@ test('row and header context menus open with custom items', async ({
   await page.keyboard.press('Escape');
   await expect(page.locator('.oge-context-menu')).toHaveCount(0);
 });
+
+// A real right-click, not a synthetic event: Chromium reports `detail === 0`
+// on every `contextmenu`, which the menu once mistook for the keyboard and
+// anchored under the element instead of at the pointer.
+for (const fw of [
+  { name: 'Angular', query: '' },
+  { name: 'React', query: '?framework=react' },
+]) {
+  test(`[ogeContextMenu] opens at the pointer and a click on the target closes it (${fw.name})`, async ({
+    page,
+  }) => {
+    await page.goto(`/components/overlay/tooltip-context-menu${fw.query}`);
+    const target = page.getByText('Right-click here').first();
+    await target.scrollIntoViewIfNeeded();
+    const box = (await target.boundingBox())!;
+    const menu = page.locator('.oge-popup:has([role="menu"])');
+
+    for (const [dx, dy] of [
+      [12, 8],
+      [box.width - 30, box.height - 8],
+    ]) {
+      const x = box.x + dx;
+      const y = box.y + dy;
+      await page.mouse.click(x, y, { button: 'right' });
+      await expect(menu).toBeVisible();
+      await expect
+        .poll(async () => {
+          const at = (await menu.boundingBox())!;
+          return Math.abs(at.x - x) < 8 && Math.abs(at.y - y) < 12;
+        })
+        .toBe(true);
+    }
+
+    // the target is the menu's anchor, and a plain click on it dismisses
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(menu).toHaveCount(0);
+  });
+}

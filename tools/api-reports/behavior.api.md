@@ -2257,6 +2257,7 @@ export interface OgeAnchoredPanelCoreOptions {
     anchorRect?: () => OgeRect | null;
     arrow?: () => boolean | undefined;
     beforeClose?: (reason: OgePopupCloseReason) => boolean;
+    closeOnAnchorPointerDown?: boolean;
     closeOnEscape?: boolean;
     closeOnOutsidePointerDown?: boolean;
     id?: string;
@@ -3856,6 +3857,8 @@ export function ogeContextMenuPoint(event: {
     readonly detail: number;
     readonly clientX: number;
     readonly clientY: number;
+    readonly button?: number;
+    readonly pointerType?: string;
 }): OgeContextMenuPoint | null;
 
 // @public

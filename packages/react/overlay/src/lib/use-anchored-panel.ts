@@ -80,6 +80,9 @@ export function useAnchoredPanel(
       get closeOnOutsidePointerDown() {
         return latest.current.closeOnOutsidePointerDown;
       },
+      get closeOnAnchorPointerDown() {
+        return latest.current.closeOnAnchorPointerDown;
+      },
       get closeOnEscape() {
         return latest.current.closeOnEscape;
       },

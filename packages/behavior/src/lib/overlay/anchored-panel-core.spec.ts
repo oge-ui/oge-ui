@@ -274,6 +274,19 @@ describe('outside pointerdown', () => {
     h.core.destroy();
   });
 
+  it('closeOnAnchorPointerDown closes on the anchor, never inside the panel', () => {
+    const h = harness({ closeOnAnchorPointerDown: true });
+    h.core.open();
+    const child = document.createElement('span');
+    h.panel.append(child);
+    child.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    expect(h.core.isOpen()).toBe(true);
+    h.anchor.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    expect(h.core.isOpen()).toBe(false);
+    expect(h.closed).toEqual(['outside']);
+    h.core.destroy();
+  });
+
   it('can be opted out of', () => {
     const h = harness({ closeOnOutsidePointerDown: false });
     h.core.open();
