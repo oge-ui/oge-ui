@@ -344,6 +344,8 @@ export interface BpmnLaneView {
   readonly nameX: number;
   readonly nameY: number;
   readonly nameTransform: string;
+  /** Lane background color (flowchart swimlane tint), or null. */
+  readonly fill: string | null;
 }
 
 /** One pool band with its lanes. */
@@ -4451,6 +4453,7 @@ export class OgeBpmnEditorCore {
           nameX: laneNameX,
           nameY: laneNameY,
           nameTransform: `rotate(-90 ${laneNameX} ${laneNameY})`,
+          fill: laneDi.fill ?? null,
         });
       }
       const lint = this.lintOf(pool.id, b.x + POOL_HEADER_WIDTH + 10, b.y + 10);
