@@ -64,6 +64,13 @@ export {
 export {
   BPMN_FLOW_SHAPES,
   BPMN_LINE_STYLES,
+  LEGEND_BAND_HEIGHT,
+  OGE_FLOWCHART_LEGEND_LABELS,
+  bpmnLegendLayout,
+  isLegendVisible,
+  polylinePointAt,
+  type BpmnLegendItemLayout,
+  type OgeBpmnFlowchartLegendLabels,
   FLOW_SHAPE_ALLOWED_TYPES,
   FLOW_SHAPE_MIN_SIZES,
   FLOW_SHAPE_SIZES,

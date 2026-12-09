@@ -75,7 +75,12 @@ import {
 } from './properties-providers';
 import type { OgeBpmnSvgNode } from './svg-node';
 import { sanitizeBpmnSvg } from './svg-node';
-import type { BpmnDiagram, BpmnEdgeType, BpmnNodeType } from './bpmn-model';
+import type {
+  BpmnDiagram,
+  BpmnEdgeType,
+  BpmnFlowShape,
+  BpmnNodeType,
+} from './bpmn-model';
 import {
   DEFAULT_SIZES,
   MIN_SIZES,
@@ -138,6 +143,17 @@ import {
 import type { BpmnDiagramJson } from './bpmn-json';
 import { fromBpmnJson, toBpmnJson } from './bpmn-json';
 import { renderDiagramSvg } from './svg-export';
+import { wrapBpmnLabel } from './label-wrap';
+export { wrapBpmnLabel } from './label-wrap';
+import {
+  bpmnNodeMinSize,
+  edgeLabelPosition,
+  edgeLineStyle,
+  flowLabelBox,
+  flowShapePath,
+  lineStyleDashArray,
+  polylinePointAt,
+} from './flowchart';
 import { bpmnIsRtl, observeBpmnDirection } from './direction';
 import { connectionKindFor } from './rules';
 import type { BpmnSnapGuide } from './snapping';
@@ -240,7 +256,12 @@ export interface BpmnNodeView {
     | 'annotation'
     | 'subprocess'
     | 'data'
-    | 'group';
+    | 'group'
+    | 'flow';
+  /** Flowchart shape (`glyph: 'flow'`), or null. */
+  readonly flowShape: BpmnFlowShape | null;
+  /** Flowchart shape outline path (shape-local), or null. */
+  readonly flowPath: string | null;
   readonly thick: boolean;
   /** Call activities render the task rect with the BPMN thick border. */
   readonly callActivity: boolean;
@@ -329,6 +350,8 @@ export interface BpmnEdgeView {
   readonly selected: boolean;
   readonly ariaLabel: string;
   readonly stroke: string | null;
+  /** SVG `stroke-dasharray` of a flowchart line style, or null (solid). */
+  readonly dashArray: string | null;
   /** The validation badge (live linting only), or null. */
   readonly lint: BpmnLintBadge | null;
 }
@@ -514,42 +537,6 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowUp: [0, -1],
   ArrowDown: [0, 1],
 };
-
-const CHAR_WIDTH = 12 * 0.58;
-
-/** Wraps a label to at most three lines of the given width (ellipsis past that). */
-export function wrapBpmnLabel(text: string, maxWidth: number): string[] {
-  const trimmed = text.trim();
-  if (trimmed === '') {
-    return [];
-  }
-  const maxChars = Math.max(4, Math.floor(maxWidth / CHAR_WIDTH));
-  const words = trimmed.split(/\s+/);
-  const lines: string[] = [];
-  let line = '';
-  let truncated = false;
-  for (const word of words) {
-    const candidate = line === '' ? word : `${line} ${word}`;
-    if (candidate.length <= maxChars || line === '') {
-      line = candidate;
-      continue;
-    }
-    if (lines.length === 2) {
-      truncated = true;
-      break;
-    }
-    lines.push(line);
-    line = word;
-  }
-  if (line !== '' && lines.length < 3) {
-    lines.push(line);
-  }
-  if (truncated) {
-    const last = lines[lines.length - 1];
-    lines[lines.length - 1] = `${last.slice(0, Math.max(1, maxChars - 1))}…`;
-  }
-  return lines;
-}
 
 /** Shortcuts advertised on the canvas via `aria-keyshortcuts`. */
 export const BPMN_CANVAS_KEY_SHORTCUTS =
@@ -3158,7 +3145,7 @@ export class OgeBpmnEditorCore {
       m.pools[id] !== undefined
         ? POOL_MIN_SIZE
         : node
-          ? MIN_SIZES[node.type]
+          ? bpmnNodeMinSize(node.type, node.shape)
           : undefined;
     if (!di || !min) {
       return;
@@ -3717,21 +3704,37 @@ export class OgeBpmnEditorCore {
                   : 'task';
       const text =
         node.type === 'textAnnotation' ? node.text : (node.name ?? '');
-      const below = isEvent || isGateway || isData;
+      const flowShape = node.shape ?? null;
+      const flowInside = flowShape !== null && flowShape !== 'junction';
+      const below = flowInside ? false : isEvent || isGateway || isData;
       const expanded = isContainer && !collapsed;
-      const topLabel = type === 'textAnnotation' || expanded;
-      const wrapped = wrapBpmnLabel(text, below ? 90 : b.width - 12);
+      const topLabel = !flowInside && (type === 'textAnnotation' || expanded);
+      const labelBox = flowInside ? flowLabelBox(flowShape, b) : null;
+      const wrapped = labelBox
+        ? wrapBpmnLabel(
+            text,
+            labelBox.width,
+            Math.max(1, Math.floor(labelBox.height / 14)),
+          )
+        : wrapBpmnLabel(text, below ? 90 : b.width - 12);
       // A dragged external label is rendered at its stored DI labelBounds.
       const lb = below ? di.labelBounds : undefined;
       const lines: BpmnLabelLine[] = wrapped.map((t, i) => ({
         text: t,
-        y: lb
-          ? lb.y - b.y + 12 + i * 14
-          : below
-            ? b.height + 14 + i * 14
-            : topLabel || type === 'group'
-              ? 16 + i * 14
-              : b.height / 2 - (wrapped.length - 1) * 7 + i * 14 + 4,
+        y: labelBox
+          ? labelBox.y -
+            b.y +
+            labelBox.height / 2 -
+            (wrapped.length - 1) * 7 +
+            i * 14 +
+            4
+          : lb
+            ? lb.y - b.y + 12 + i * 14
+            : below
+              ? b.height + 14 + i * 14
+              : topLabel || type === 'group'
+                ? 16 + i * 14
+                : b.height / 2 - (wrapped.length - 1) * 7 + i * 14 + 4,
       }));
       const w = b.width;
       const h = b.height;
@@ -3758,7 +3761,9 @@ export class OgeBpmnEditorCore {
         y: b.y,
         width: w,
         height: h,
-        glyph,
+        glyph: flowShape !== null ? 'flow' : glyph,
+        flowShape,
+        flowPath: flowShape !== null ? flowShapePath(flowShape, w, h) : null,
         thick: type === 'endEvent',
         callActivity: type === 'callActivity',
         dataPath:
@@ -3801,14 +3806,16 @@ export class OgeBpmnEditorCore {
             : `M${w / 2} ${h / 2 - 9} V${h / 2 + 9} M${w / 2 - 9} ${h / 2} H${w / 2 + 9}`,
         annotationPath: `M15 0 H0 V${h} H15`,
         lines,
-        labelX: lb
-          ? lb.x + lb.width / 2 - b.x
-          : type === 'textAnnotation'
-            ? 8
-            : expanded
-              ? 10
-              : w / 2,
-        labelAnchor: type === 'textAnnotation' || expanded ? 'start' : 'middle',
+        labelX: labelBox
+          ? labelBox.x + labelBox.width / 2 - b.x
+          : lb
+            ? lb.x + lb.width / 2 - b.x
+            : type === 'textAnnotation'
+              ? 8
+              : expanded
+                ? 10
+                : w / 2,
+        labelAnchor: topLabel ? 'start' : 'middle',
         externalLabel: below,
         selected: selected.has(id),
         ariaLabel:
@@ -3872,6 +3879,11 @@ export class OgeBpmnEditorCore {
         edge.type === 'sequenceFlow' || edge.type === 'messageFlow'
           ? (edge.name ?? '')
           : '';
+      const position = edgeLabelPosition(edge);
+      const positioned =
+        position !== undefined && di.labelBounds === undefined
+          ? polylinePointAt(di.waypoints, position)
+          : null;
       const lint = this.lintOf(id, anchor.x + 10, anchor.y + 10);
       views.push({
         id,
@@ -3888,8 +3900,10 @@ export class OgeBpmnEditorCore {
         label,
         labelX: di.labelBounds
           ? di.labelBounds.x + di.labelBounds.width / 2
-          : anchor.x,
-        labelY: di.labelBounds ? di.labelBounds.y + 11 : anchor.y - 6,
+          : (positioned?.x ?? anchor.x),
+        labelY: di.labelBounds
+          ? di.labelBounds.y + 11
+          : (positioned?.y ?? anchor.y) - 6,
         defaultMark,
         selected: selected.has(id),
         ariaLabel:
@@ -3897,6 +3911,7 @@ export class OgeBpmnEditorCore {
             ? (edge.name ?? names[edge.type])
             : names[edge.type]) + lint.suffix,
         stroke: di.stroke ?? null,
+        dashArray: lineStyleDashArray(edgeLineStyle(edge)) ?? null,
         lint: lint.badge,
       });
     }
@@ -3977,7 +3992,9 @@ export class OgeBpmnEditorCore {
     const isPool = m.pools[sel[0]] !== undefined;
     const di = m.shapeDi[sel[0]];
     const resizable =
-      isPool || (node !== undefined && MIN_SIZES[node.type] !== undefined);
+      isPool ||
+      (node !== undefined &&
+        bpmnNodeMinSize(node.type, node.shape) !== undefined);
     if (!di || !resizable) {
       return [];
     }

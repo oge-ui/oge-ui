@@ -1,3 +1,4 @@
+import { flowDockRect } from './flowchart';
 import type {
   BpmnActivityMarker,
   BpmnDiagram,
@@ -331,7 +332,10 @@ export function moveElementsCommand(
             ? translateRect(previous.labelBounds, dx, dy)
             : previous?.labelBounds;
         edgeDi[edgeId] = {
-          waypoints: routeOrthogonal(sourceDi.bounds, targetDi.bounds),
+          waypoints: routeOrthogonal(
+            flowDockRect(model.nodes[edge.sourceRef]?.shape, sourceDi.bounds),
+            flowDockRect(model.nodes[edge.targetRef]?.shape, targetDi.bounds),
+          ),
           ...(labelBounds ? { labelBounds } : {}),
         };
       }
@@ -446,7 +450,10 @@ function applyShapeDeltas(
         ? translateRect(previous.labelBounds, ds.x, ds.y)
         : previous?.labelBounds;
     edgeDi[edgeId] = {
-      waypoints: routeOrthogonal(sourceDi.bounds, targetDi.bounds),
+      waypoints: routeOrthogonal(
+        flowDockRect(model.nodes[edge.sourceRef]?.shape, sourceDi.bounds),
+        flowDockRect(model.nodes[edge.targetRef]?.shape, targetDi.bounds),
+      ),
       ...(labelBounds ? { labelBounds } : {}),
     };
   }
@@ -672,7 +679,10 @@ export function connectCommand(
         edgeDi: {
           ...model.edgeDi,
           [edgeId]: {
-            waypoints: routeOrthogonal(sourceDi.bounds, targetDi.bounds),
+            waypoints: routeOrthogonal(
+              flowDockRect(model.nodes[sourceId]?.shape, sourceDi.bounds),
+              flowDockRect(model.nodes[targetId]?.shape, targetDi.bounds),
+            ),
           },
         },
       };
@@ -1402,7 +1412,10 @@ export function resizeNodeCommand(id: string, bounds: Rect): BpmnCommand {
         }
         edgeDi[edgeId] = {
           ...(previous ?? { waypoints: [] }),
-          waypoints: routeOrthogonal(sourceDi.bounds, targetDi.bounds),
+          waypoints: routeOrthogonal(
+            flowDockRect(model.nodes[edge.sourceRef]?.shape, sourceDi.bounds),
+            flowDockRect(model.nodes[edge.targetRef]?.shape, targetDi.bounds),
+          ),
         };
       }
       return syncLaneMembership({ ...model, shapeDi, edgeDi });
@@ -1655,7 +1668,10 @@ export function toggleSubProcessCollapseCommand(
         }
         edgeDi[edgeId] = {
           ...(previous ?? { waypoints: [] }),
-          waypoints: routeOrthogonal(sourceDi.bounds, targetDi.bounds),
+          waypoints: routeOrthogonal(
+            flowDockRect(model.nodes[edge.sourceRef]?.shape, sourceDi.bounds),
+            flowDockRect(model.nodes[edge.targetRef]?.shape, targetDi.bounds),
+          ),
         };
       }
       return {

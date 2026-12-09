@@ -335,7 +335,7 @@ export function readBpmnXml(xml: string): BpmnImportResult {
     }
   }
 
-  const model = liftFlowchart(placeMissingDi(base));
+  const model = placeMissingDi(liftFlowchart(base));
   return { model, warnings };
 }
 

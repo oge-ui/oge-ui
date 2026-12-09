@@ -10,7 +10,7 @@ import type {
   BpmnPhase,
   BpmnPhaseSet,
 } from './bpmn-model';
-import { POOL_HEADER_WIDTH } from './bpmn-model';
+import { DEFAULT_SIZES, MIN_SIZES, POOL_HEADER_WIDTH } from './bpmn-model';
 import type { BpmnXmlElement } from './bpmn-xml-element';
 import type { Rect } from './geometry';
 
@@ -892,4 +892,139 @@ export function validateFlowchartJson(
     return 'diagram.flowchart.legend is malformed';
   }
   return undefined;
+}
+
+/**
+ * The point at fraction `t` (0 … 1) of a polyline's total length — where a
+ * flowchart edge label with a `labelPosition` is anchored.
+ */
+export function polylinePointAt(
+  points: readonly { readonly x: number; readonly y: number }[],
+  t: number,
+): { x: number; y: number } {
+  if (points.length === 0) {
+    return { x: 0, y: 0 };
+  }
+  if (points.length === 1) {
+    return { x: points[0].x, y: points[0].y };
+  }
+  const lengths: number[] = [];
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    const len = Math.hypot(
+      points[i].x - points[i - 1].x,
+      points[i].y - points[i - 1].y,
+    );
+    lengths.push(len);
+    total += len;
+  }
+  let remaining = Math.min(1, Math.max(0, t)) * total;
+  for (let i = 0; i < lengths.length; i++) {
+    if (remaining <= lengths[i] || i === lengths.length - 1) {
+      const f = lengths[i] === 0 ? 0 : Math.min(1, remaining / lengths[i]);
+      return {
+        x: points[i].x + (points[i + 1].x - points[i].x) * f,
+        y: points[i].y + (points[i + 1].y - points[i].y) * f,
+      };
+    }
+    remaining -= lengths[i];
+  }
+  const last = points[points.length - 1];
+  return { x: last.x, y: last.y };
+}
+
+/** Display texts of the flowchart legend rows (and shape names in the UI). */
+export interface OgeBpmnFlowchartLegendLabels {
+  readonly title: string;
+  readonly start: string;
+  readonly end: string;
+  readonly shapes: Readonly<Record<BpmnFlowShape, string>>;
+  readonly lines: Readonly<Record<BpmnLineStyle, string>>;
+}
+
+/** English defaults of {@link OgeBpmnFlowchartLegendLabels}. */
+export const OGE_FLOWCHART_LEGEND_LABELS: OgeBpmnFlowchartLegendLabels = {
+  title: 'Legend',
+  start: 'Start',
+  end: 'End',
+  shapes: {
+    terminator: 'Start / end',
+    process: 'Process',
+    decision: 'Decision',
+    data: 'Data input',
+    document: 'Document / output',
+    manual: 'Manual operation',
+    junction: 'Merge / split',
+    note: 'Note',
+  },
+  lines: {
+    solid: 'Flow / yes',
+    dashed: 'No / loop back',
+    dotted: 'Reference',
+  },
+};
+
+/** Height of the legend band in diagram units. */
+export const LEGEND_BAND_HEIGHT = 34;
+
+/** Geometry of one legend row: glyph box and text anchor, in band-local units. */
+export interface BpmnLegendItemLayout {
+  readonly entry: BpmnLegendEntry;
+  readonly label: string;
+  readonly glyph: Rect;
+  readonly textX: number;
+}
+
+const LEGEND_CHAR_WIDTH = 11 * 0.58;
+
+/** Lays the legend rows out left to right (band-local coordinates, y = 0 at the band top). */
+export function bpmnLegendLayout(
+  entries: readonly BpmnLegendEntry[],
+  labels: OgeBpmnFlowchartLegendLabels = OGE_FLOWCHART_LEGEND_LABELS,
+): { readonly items: readonly BpmnLegendItemLayout[]; readonly width: number } {
+  const items: BpmnLegendItemLayout[] = [];
+  let x = 8;
+  for (const entry of entries) {
+    const label =
+      entry.kind === 'shape'
+        ? labels.shapes[entry.value as BpmnFlowShape]
+        : labels.lines[entry.value as BpmnLineStyle];
+    const glyphWidth =
+      entry.kind === 'line' ? 34 : entry.value === 'junction' ? 8 : 40;
+    const glyphHeight =
+      entry.kind === 'line' ? 0 : entry.value === 'junction' ? 8 : 18;
+    const glyph = {
+      x,
+      y: (LEGEND_BAND_HEIGHT - glyphHeight) / 2,
+      width: glyphWidth,
+      height: glyphHeight,
+    };
+    items.push({ entry, label, glyph, textX: x + glyphWidth + 6 });
+    x += glyphWidth + 6 + label.length * LEGEND_CHAR_WIDTH + 18;
+  }
+  return { items, width: x };
+}
+
+/** True when the diagram's legend is switched on. */
+export function isLegendVisible(model: BpmnDiagram): boolean {
+  return model.flowchart?.legend?.visible === true;
+}
+
+/** Default size of a node, honouring its flowchart shape. */
+export function bpmnNodeSize(
+  type: BpmnNodeType,
+  shape?: BpmnFlowShape,
+): { width: number; height: number } {
+  return shape !== undefined ? FLOW_SHAPE_SIZES[shape] : DEFAULT_SIZES[type];
+}
+
+/**
+ * Minimum resize size of a node, honouring its flowchart shape; undefined =
+ * not resizable (BPMN events/gateways, flowchart junctions).
+ */
+export function bpmnNodeMinSize(
+  type: BpmnNodeType,
+  shape?: BpmnFlowShape,
+): { width: number; height: number } | undefined {
+  return shape !== undefined ? FLOW_SHAPE_MIN_SIZES[shape] : MIN_SIZES[type];
 }
