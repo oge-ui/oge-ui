@@ -19,8 +19,10 @@ import {
 } from '@angular/core';
 import {
   OGE_DEFAULT_BPMN_PALETTE_ITEMS,
+  OGE_FLOWCHART_PALETTE_ITEMS,
   OgeBpmnEditorCore,
   bpmnOverlayLinkRel,
+  bpmnPaletteLabels,
   type BpmnDiagramJson,
   type BpmnImportResult,
   type BpmnPaletteItemType,
@@ -273,8 +275,8 @@ let nextUid = 0;
            toolbar is dead chrome and an axe scrollable-region violation. -->
         @if (!core.locked()) {
           <oge-bpmn-palette
-            [items]="paletteItems()"
-            [labels]="core.msg().paletteLabels"
+            [items]="effectivePaletteItems()"
+            [labels]="paletteLabels()"
             [activeType]="core.paletteActive()"
             [label]="core.msg().paletteLabel"
             [customEntries]="core.paletteEntries()"
@@ -490,6 +492,7 @@ let nextUid = 0;
                   @for (lane of p.lanes; track lane.id) {
                     <rect
                       class="oge-bpmn-lane"
+                      [style.fill]="lane.fill"
                       [attr.x]="lane.x"
                       [attr.y]="lane.y"
                       [attr.width]="lane.width"
@@ -553,6 +556,124 @@ let nextUid = 0;
                 </g>
               }
             </g>
+            @if (core.phaseViews().length > 0) {
+              <g class="oge-bpmn-phases">
+                @for (ph of core.phaseViews(); track ph.id) {
+                  @if (ph.separator) {
+                    <line
+                      class="oge-bpmn-phase-separator"
+                      [attr.x1]="ph.x"
+                      [attr.y1]="ph.bodyY"
+                      [attr.x2]="ph.x"
+                      [attr.y2]="ph.bodyY + ph.bodyHeight"
+                    />
+                  }
+                  <g
+                    class="oge-bpmn-phase-header"
+                    [class.oge-bpmn-selected]="ph.selected"
+                    [attr.data-phase]="ph.id"
+                    tabindex="0"
+                    role="button"
+                    [attr.aria-label]="ph.ariaLabel"
+                    [attr.aria-pressed]="ph.selected"
+                    (pointerdown)="core.onPhasePointerDown(ph.id, $event)"
+                    (dblclick)="core.startPhaseRename(ph.id)"
+                    (keydown)="core.onPhaseKeydown(ph.id, $event)"
+                  >
+                    <rect
+                      class="oge-bpmn-phase-band"
+                      [attr.x]="ph.x"
+                      [attr.y]="ph.y"
+                      [attr.width]="ph.width"
+                      [attr.height]="ph.height"
+                    />
+                    @if (!ph.editing) {
+                      @for (line of ph.lines; track $index) {
+                        <text
+                          class="oge-bpmn-phase-name"
+                          [attr.x]="ph.x + ph.width / 2"
+                          [attr.y]="ph.y + line.y"
+                        >
+                          {{ line.text }}
+                        </text>
+                      }
+                    }
+                  </g>
+                  @if (!core.locked()) {
+                    <rect
+                      class="oge-bpmn-phase-grip"
+                      role="separator"
+                      aria-orientation="vertical"
+                      [attr.aria-label]="ph.resizeLabel"
+                      [attr.x]="ph.x + ph.width - 3"
+                      [attr.y]="ph.y"
+                      width="6"
+                      [attr.height]="ph.height"
+                      (pointerdown)="
+                        core.onPhaseResizePointerDown(ph.id, $event)
+                      "
+                    />
+                  }
+                  @if (ph.dropBefore || ph.dropAfter) {
+                    <line
+                      class="oge-bpmn-phase-drop"
+                      [attr.x1]="ph.dropBefore ? ph.x : ph.x + ph.width"
+                      [attr.y1]="ph.y"
+                      [attr.x2]="ph.dropBefore ? ph.x : ph.x + ph.width"
+                      [attr.y2]="ph.bodyY + ph.bodyHeight"
+                    />
+                  }
+                }
+              </g>
+            }
+            @if (core.legendView(); as legend) {
+              <g
+                class="oge-bpmn-legend"
+                role="img"
+                [attr.aria-label]="legend.title"
+                [attr.transform]="
+                  'translate(' + legend.x + ' ' + legend.y + ')'
+                "
+              >
+                <rect
+                  class="oge-bpmn-legend-band"
+                  x="0"
+                  y="0"
+                  [attr.width]="legend.width"
+                  [attr.height]="legend.height"
+                />
+                @for (item of legend.items; track item.key) {
+                  @if (item.path; as path) {
+                    <path
+                      class="oge-bpmn-legend-shape"
+                      [class.oge-bpmn-legend-filled]="item.filled"
+                      [attr.transform]="
+                        'translate(' + item.glyphX + ' ' + item.glyphY + ')'
+                      "
+                      [attr.d]="path"
+                    />
+                  } @else {
+                    <line
+                      class="oge-bpmn-legend-line"
+                      [attr.x1]="item.glyphX"
+                      [attr.y1]="legend.height / 2"
+                      [attr.x2]="item.glyphX + item.glyphWidth"
+                      [attr.y2]="legend.height / 2"
+                      [attr.stroke-dasharray]="item.dashArray"
+                      [style.stroke-dasharray]="item.dashArray"
+                      [attr.marker-end]="'url(#' + core.uid + '-arrow)'"
+                    />
+                  }
+                  <text
+                    class="oge-bpmn-legend-text"
+                    [attr.x]="item.textX"
+                    [attr.y]="item.textY"
+                  >
+                    {{ item.label }}
+                  </text>
+                }
+              </g>
+            }
             <g class="oge-bpmn-edges">
               @for (e of core.edgeViews(); track e.id) {
                 <g
@@ -577,6 +698,8 @@ let nextUid = 0;
                   <polyline
                     class="oge-bpmn-edge-line"
                     [style.stroke]="e.stroke"
+                    [attr.stroke-dasharray]="e.dashArray"
+                    [style.stroke-dasharray]="e.dashArray"
                     [attr.points]="e.points"
                     [attr.marker-end]="e.markerEnd"
                   />
@@ -661,6 +784,19 @@ let nextUid = 0;
                     />
                   } @else {
                     @switch (n.glyph) {
+                      @case ('flow') {
+                        <path
+                          class="oge-bpmn-node oge-bpmn-flow"
+                          [class.oge-bpmn-flow-junction]="
+                            n.flowShape === 'junction'
+                          "
+                          [style.fill]="
+                            n.flowShape === 'junction' ? n.stroke : n.fill
+                          "
+                          [style.stroke]="n.stroke"
+                          [attr.d]="n.flowPath"
+                        />
+                      }
                       @case ('event') {
                         <circle
                           class="oge-bpmn-node oge-bpmn-event"
@@ -1485,6 +1621,23 @@ let nextUid = 0;
             (blur)="core.onLabelEditBlur()"
           ></textarea>
         }
+        @if (phaseEditView(); as pe) {
+          <input
+            #phaseEdit
+            class="oge-bpmn-phase-edit"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            [attr.aria-label]="core.msg().flowchart.phaseName"
+            [style.left.px]="pe.x"
+            [style.top.px]="pe.y"
+            [style.width.px]="pe.width"
+            [style.height.px]="pe.height"
+            [value]="pe.name"
+            (keydown)="onPhaseEditKeydown($event)"
+            (blur)="onPhaseEditBlur($event)"
+          />
+        }
         <div class="oge-bpmn-live" aria-live="polite">
           {{ core.announcement() }}
         </div>
@@ -1511,6 +1664,8 @@ let nextUid = 0;
           [colorPresets]="core.colorPresets()"
           [groups]="core.propertiesGroups()"
           [entryTemplates]="entryTemplateMap()"
+          [flowchart]="core.flowchartProperties()"
+          [flowchartProfile]="core.profile() === 'flowchart'"
           [style.inline-size.px]="core.propertiesWidth()"
           (commandRequested)="core.onPanelCommand($event)"
         />
@@ -1590,6 +1745,13 @@ export class OgeBpmnEditor {
   readonly paletteItems = input<readonly BpmnPaletteItemType[]>(
     OGE_DEFAULT_BPMN_PALETTE_ITEMS,
   );
+  /**
+   * Editor profile. `'flowchart'` turns on the flowchart toolset: the
+   * flowchart palette (when `paletteItems` is left at its default), phase
+   * columns, the legend and shape / line-style editing in the properties
+   * panel. `'bpmn'` (default) still renders flowchart data a diagram carries.
+   */
+  readonly profile = input<'bpmn' | 'flowchart'>('bpmn');
   /** Shows the right-side properties panel (always hidden in `readOnly`). */
   readonly showPropertiesPanel = input(true);
   /** Shows the bottom-right minimap overlay (hidden while the diagram is empty). */
@@ -1662,6 +1824,41 @@ export class OgeBpmnEditor {
       ),
   );
 
+  /** The palette items actually offered: the flowchart set replaces the untouched default. */
+  protected readonly effectivePaletteItems = computed(() => {
+    const items = this.paletteItems();
+    return this.profile() === 'flowchart' &&
+      items === OGE_DEFAULT_BPMN_PALETTE_ITEMS
+      ? OGE_FLOWCHART_PALETTE_ITEMS
+      : items;
+  });
+
+  /** Palette labels of standard and flowchart entries. */
+  protected readonly paletteLabels = computed(() =>
+    bpmnPaletteLabels(this.core.msg()),
+  );
+
+  /** Screen rect of the open phase rename editor, or null. */
+  protected readonly phaseEditView = computed(() => {
+    const phase = this.core.phaseViews().find((p) => p.editing);
+    if (phase === undefined) {
+      return null;
+    }
+    const v = this.core.vp();
+    return {
+      id: phase.id,
+      name: phase.name,
+      x: v.x + phase.x * v.zoom,
+      y: v.y + phase.y * v.zoom,
+      width: phase.width * v.zoom,
+      height: phase.height * v.zoom,
+    };
+  });
+
+  private readonly phaseEditEl =
+    viewChild<ElementRef<HTMLInputElement>>('phaseEdit');
+  private phaseFocusPending: string | null = null;
+
   private readonly wrapEl = viewChild<ElementRef<HTMLDivElement>>('wrap');
   private readonly labelEditEl =
     viewChild<ElementRef<HTMLTextAreaElement>>('labelEdit');
@@ -1704,6 +1901,7 @@ export class OgeBpmnEditor {
     paletteProvider: () => this.paletteProvider(),
     contextPadProvider: () => this.contextPadProvider(),
     renderers: () => this.renderers(),
+    profile: () => this.profile(),
   });
 
   /** Host binding: the effective lock (`readOnly` or `'view'` mode). */
@@ -1751,6 +1949,32 @@ export class OgeBpmnEditor {
       host
         .querySelectorAll('.oge-bpmn-overlay [role]')
         .forEach((element) => element.removeAttribute('role'));
+    });
+    // phase rename editor opens focused with its text selected
+    afterRenderEffect(() => {
+      const input = this.phaseEditEl()?.nativeElement;
+      if (input !== undefined && untracked(() => this.core.editingPhase())) {
+        input.focus();
+        input.select();
+      }
+    });
+    // keyboard focus follows the selected phase header (arrow keys, rename end)
+    afterRenderEffect(() => {
+      const selected = this.core.selectedPhase();
+      const editing = this.core.editingPhase();
+      const host = this.hostRef.nativeElement;
+      const active = host.ownerDocument.activeElement;
+      const onHeader =
+        active instanceof Element &&
+        active.classList.contains('oge-bpmn-phase-header');
+      const target = this.phaseFocusPending ?? (onHeader ? selected : null);
+      if (target === null || editing !== null) {
+        return;
+      }
+      this.phaseFocusPending = null;
+      Array.from(host.querySelectorAll<SVGGElement>('.oge-bpmn-phase-header'))
+        .find((header) => header.getAttribute('data-phase') === target)
+        ?.focus();
     });
   }
 
@@ -1915,6 +2139,23 @@ export class OgeBpmnEditor {
 
   protected onSearchInput(event: Event): void {
     this.core.onSearchInput((event.target as HTMLInputElement).value);
+  }
+
+  protected onPhaseEditKeydown(event: KeyboardEvent): void {
+    event.stopPropagation();
+    if (event.key === 'Enter' || event.key === 'Escape') {
+      event.preventDefault();
+      this.phaseFocusPending = this.core.editingPhase();
+      this.core.finishPhaseRename(
+        event.key === 'Enter' ? (event.target as HTMLInputElement).value : null,
+      );
+    }
+  }
+
+  protected onPhaseEditBlur(event: FocusEvent): void {
+    if (this.core.editingPhase() !== null) {
+      this.core.finishPhaseRename((event.target as HTMLInputElement).value);
+    }
   }
 
   protected onLabelEditInput(event: Event): void {

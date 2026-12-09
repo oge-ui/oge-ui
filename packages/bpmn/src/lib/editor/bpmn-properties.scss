@@ -248,3 +248,44 @@
 .oge-bpmn-props-list-add {
   align-self: flex-start;
 }
+
+// --- flowchart ----------------------------------------------------------------
+
+.oge-bpmn-props-row {
+  display: flex;
+  gap: 6px;
+}
+
+.oge-bpmn-props-btn {
+  flex: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--oge-border-color);
+  border-radius: var(--oge-radius);
+  background: var(--oge-bg);
+  color: var(--oge-text-color);
+  font-family: inherit;
+  font-size: calc(var(--oge-font-size) - 1px);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--oge-row-hover-bg);
+  }
+
+  &:focus-visible {
+    @include tokens.focus-ring;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.oge-bpmn-props-range {
+  inline-size: 100%;
+  accent-color: var(--oge-accent);
+
+  &:focus-visible {
+    @include tokens.focus-ring;
+  }
+}

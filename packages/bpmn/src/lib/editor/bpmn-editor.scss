@@ -349,6 +349,10 @@
     stroke: none;
   }
 
+  .oge-bpmn-glyph-solid {
+    fill: currentColor;
+  }
+
   &:hover:not(:disabled) {
     background: var(--oge-row-hover-bg);
   }
@@ -506,6 +510,15 @@
     stroke: var(--oge-text-color);
     stroke-width: 2.5;
     stroke-linecap: round;
+  }
+
+  .oge-bpmn-flow {
+    stroke: var(--oge-text-color);
+    stroke-linejoin: round;
+  }
+
+  .oge-bpmn-flow-junction {
+    fill: var(--oge-text-color);
   }
 
   .oge-bpmn-task-icon {
@@ -1229,5 +1242,112 @@
 
   .oge-bpmn-problem:focus-visible {
     outline: 2px solid Highlight;
+  }
+}
+
+// --- flowchart: phase columns & legend ----------------------------------------
+
+.oge-bpmn-phase-separator {
+  stroke: var(--oge-muted-color);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  pointer-events: none;
+}
+
+.oge-bpmn-phase-header {
+  cursor: move;
+  outline: none;
+
+  .oge-bpmn-phase-band {
+    fill: var(--oge-bpmn-phase-header-bg, #0f5257);
+    stroke: var(--oge-text-color);
+    stroke-width: 1;
+  }
+
+  .oge-bpmn-phase-name {
+    fill: var(--oge-bpmn-phase-header-color, #fff);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    text-anchor: middle;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  &.oge-bpmn-selected .oge-bpmn-phase-band {
+    stroke: var(--oge-accent);
+    stroke-width: 2.5;
+  }
+
+  &:focus-visible .oge-bpmn-phase-band {
+    stroke: var(--oge-accent);
+    stroke-width: 3;
+  }
+}
+
+.oge-bpmn-readonly .oge-bpmn-phase-header {
+  cursor: default;
+}
+
+.oge-bpmn-phase-grip {
+  fill: transparent;
+  cursor: col-resize;
+}
+
+.oge-bpmn-phase-drop {
+  stroke: var(--oge-accent);
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.oge-bpmn-phase-edit {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 2px 6px;
+  border: 1px solid var(--oge-accent);
+  border-radius: var(--oge-radius);
+  background: var(--oge-bg);
+  color: var(--oge-text-color);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 0 0 3px var(--oge-accent-soft);
+  z-index: 3;
+
+  &:focus-visible {
+    outline: 2px solid transparent;
+  }
+}
+
+.oge-bpmn-legend {
+  pointer-events: none;
+
+  .oge-bpmn-legend-band {
+    fill: var(--oge-bg);
+    stroke: var(--oge-text-color);
+    stroke-width: 1;
+  }
+
+  .oge-bpmn-legend-shape {
+    fill: var(--oge-bg);
+    stroke: var(--oge-text-color);
+    stroke-width: 1;
+  }
+
+  .oge-bpmn-legend-filled {
+    fill: var(--oge-text-color);
+  }
+
+  .oge-bpmn-legend-line {
+    stroke: var(--oge-muted-color);
+    stroke-width: 1.5;
+  }
+
+  .oge-bpmn-legend-text {
+    fill: var(--oge-text-color);
+    font-size: 11px;
+    font-family: inherit;
+    user-select: none;
   }
 }

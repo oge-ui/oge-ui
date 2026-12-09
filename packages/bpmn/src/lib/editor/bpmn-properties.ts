@@ -31,13 +31,20 @@ import {
   bpmnRemoveLaneLabel,
   buildBpmnPropertiesModel,
   morphNodeCommand,
+  movePhaseCommand,
   removeLaneCommand,
+  removePhasesCommand,
+  renamePhaseCommand,
+  resizePhaseCommand,
   renameLaneCommand,
   setBoundaryInterruptingCommand,
   setCalledElementCommand,
   setConditionCommand,
+  setEdgeStyleCommand,
   setElementColorsCommand,
   setEventDefinitionCommand,
+  setFlowShapeCommand,
+  setLegendCommand,
   toggleSubProcessCollapseCommand,
   updateLabelCommand,
   updateProcessCommand,
@@ -45,6 +52,9 @@ import {
   type BpmnDiagram,
   type BpmnEventDefinitionKind,
   type BpmnFlowNodeType,
+  type BpmnFlowShape,
+  type BpmnFlowchartPropertiesView,
+  type BpmnLineStyle,
   type BpmnLoopMarker,
   type BpmnPropertiesView,
   type BpmnSequenceFlow,
@@ -421,6 +431,25 @@ export class OgeBpmnPropertiesEntryTemplate {
             </button>
           </div>
         }
+        @if (flowchartProfile()) {
+          @for (lane of poolView().pool.lanes; track lane.id) {
+            <div class="oge-bpmn-props-field oge-bpmn-props-lane-color">
+              <label
+                class="oge-bpmn-props-label"
+                [for]="uid + '-lanefill-' + lane.id"
+              >
+                {{ fmsg().laneColor }} — {{ lane.name || lane.id }}
+              </label>
+              <input
+                [id]="uid + '-lanefill-' + lane.id"
+                class="oge-bpmn-props-color"
+                type="color"
+                [value]="colorValue(laneFill(lane.id), '#ffffff')"
+                (change)="onColor([lane.id], 'fill', $event)"
+              />
+            </div>
+          }
+        }
         <button
           type="button"
           class="oge-bpmn-props-add-lane"
@@ -434,6 +463,203 @@ export class OgeBpmnPropertiesEntryTemplate {
         <div class="oge-bpmn-props-field">
           <span class="oge-bpmn-props-label">{{ msg().id }}</span>
           <span class="oge-bpmn-props-id">{{ otherView().id }}</span>
+        </div>
+      }
+    }
+    @if (flowchart(); as fc) {
+      @if (fc.shape || fc.edge || fc.phase || fc.legend) {
+        <div
+          class="oge-bpmn-props-group oge-bpmn-props-flowchart"
+          role="group"
+          [attr.aria-labelledby]="uid + '-fc'"
+        >
+          @if (fc.phase; as ph) {
+            <h3 class="oge-bpmn-props-heading" [id]="uid + '-fc'">
+              {{ fmsg().phase }}
+            </h3>
+            <div class="oge-bpmn-props-field">
+              <label class="oge-bpmn-props-label" [for]="uid + '-phname'">
+                {{ fmsg().phaseName }}
+              </label>
+              <input
+                [id]="uid + '-phname'"
+                class="oge-bpmn-props-input oge-bpmn-props-phase-name"
+                type="text"
+                [value]="ph.name"
+                (change)="onPhaseName(ph.id, $event)"
+                (keydown)="onFieldKeydown($event, ph.name)"
+              />
+            </div>
+            <div class="oge-bpmn-props-field">
+              <label class="oge-bpmn-props-label" [for]="uid + '-phwidth'">
+                {{ fmsg().phaseWidth }}
+              </label>
+              <input
+                [id]="uid + '-phwidth'"
+                class="oge-bpmn-props-input oge-bpmn-props-phase-width"
+                type="number"
+                min="40"
+                step="10"
+                [value]="ph.width"
+                (change)="onPhaseWidth(ph.id, $event)"
+                (keydown)="onFieldKeydown($event, '' + ph.width)"
+              />
+            </div>
+            <div class="oge-bpmn-props-row">
+              <button
+                type="button"
+                class="oge-bpmn-props-btn oge-bpmn-props-phase-left"
+                [disabled]="ph.index === 0"
+                (click)="onPhaseMove(ph.id, ph.index - 1)"
+              >
+                {{ fmsg().phaseMoveLeft }}
+              </button>
+              <button
+                type="button"
+                class="oge-bpmn-props-btn oge-bpmn-props-phase-right"
+                [disabled]="ph.index >= ph.count - 1"
+                (click)="onPhaseMove(ph.id, ph.index + 1)"
+              >
+                {{ fmsg().phaseMoveRight }}
+              </button>
+            </div>
+            <button
+              type="button"
+              class="oge-bpmn-props-clear oge-bpmn-props-phase-delete"
+              (click)="onPhaseDelete(ph.id)"
+            >
+              {{ fmsg().phaseDelete }}
+            </button>
+          } @else {
+            <h3 class="oge-bpmn-props-heading" [id]="uid + '-fc'">
+              {{ fmsg().legend.title }}
+            </h3>
+          }
+          @if (fc.shape; as sh) {
+            <div class="oge-bpmn-props-field">
+              <label class="oge-bpmn-props-label" [for]="uid + '-fcshape'">
+                {{ fmsg().shape }}
+              </label>
+              <select
+                [id]="uid + '-fcshape'"
+                class="oge-bpmn-props-input oge-bpmn-props-select oge-bpmn-props-flow-shape"
+                (change)="onFlowShape(sh.id, $event)"
+              >
+                @for (option of sh.options; track option.value) {
+                  <option
+                    [value]="option.value"
+                    [selected]="option.value === sh.current"
+                    [attr.selected]="option.value === sh.current ? '' : null"
+                    [disabled]="option.disabled"
+                  >
+                    {{ option.label }}
+                  </option>
+                }
+              </select>
+            </div>
+            @if (sh.terminator !== null) {
+              <div class="oge-bpmn-props-field">
+                <label class="oge-bpmn-props-label" [for]="uid + '-fcterm'">
+                  {{ fmsg().terminatorKind }}
+                </label>
+                <select
+                  [id]="uid + '-fcterm'"
+                  class="oge-bpmn-props-input oge-bpmn-props-select oge-bpmn-props-terminator"
+                  (change)="onTerminator(sh.id, $event)"
+                >
+                  <option
+                    value="start"
+                    [selected]="sh.terminator === 'start'"
+                    [attr.selected]="sh.terminator === 'start' ? '' : null"
+                  >
+                    {{ fmsg().palette['flow:start'] }}
+                  </option>
+                  <option
+                    value="end"
+                    [selected]="sh.terminator === 'end'"
+                    [attr.selected]="sh.terminator === 'end' ? '' : null"
+                  >
+                    {{ fmsg().palette['flow:end'] }}
+                  </option>
+                </select>
+              </div>
+            }
+          }
+          @if (fc.edge; as ed) {
+            <div class="oge-bpmn-props-field">
+              <label class="oge-bpmn-props-label" [for]="uid + '-fcline'">
+                {{ fmsg().lineStyle }}
+              </label>
+              <select
+                [id]="uid + '-fcline'"
+                class="oge-bpmn-props-input oge-bpmn-props-select oge-bpmn-props-line-style"
+                (change)="onLineStyle(ed.ids, $event)"
+              >
+                @for (style of fc.lineStyles; track style.value) {
+                  <option
+                    [value]="style.value"
+                    [selected]="style.value === ed.lineStyle"
+                    [attr.selected]="style.value === ed.lineStyle ? '' : null"
+                  >
+                    {{ style.label }}
+                  </option>
+                }
+              </select>
+            </div>
+            @if (ed.hasLabel) {
+              <div class="oge-bpmn-props-field">
+                <label class="oge-bpmn-props-label" [for]="uid + '-fcpos'">
+                  {{ fmsg().labelPosition }}
+                </label>
+                <input
+                  [id]="uid + '-fcpos'"
+                  class="oge-bpmn-props-range oge-bpmn-props-label-position"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  [value]="ed.labelPosition"
+                  (change)="onLabelPosition(ed.ids, $event)"
+                />
+              </div>
+            }
+          }
+          @if (fc.legend; as lg) {
+            <label class="oge-bpmn-props-check">
+              <input
+                type="checkbox"
+                class="oge-bpmn-props-legend-visible"
+                [checked]="lg.visible"
+                (change)="onLegendVisible($event)"
+              />
+              {{ fmsg().legendVisible }}
+            </label>
+            <div class="oge-bpmn-props-field">
+              <label class="oge-bpmn-props-label" [for]="uid + '-fclegpos'">
+                {{ fmsg().legendPosition }}
+              </label>
+              <select
+                [id]="uid + '-fclegpos'"
+                class="oge-bpmn-props-input oge-bpmn-props-select oge-bpmn-props-legend-position"
+                (change)="onLegendPosition($event)"
+              >
+                <option
+                  value="top"
+                  [selected]="lg.position === 'top'"
+                  [attr.selected]="lg.position === 'top' ? '' : null"
+                >
+                  {{ fmsg().legendTop }}
+                </option>
+                <option
+                  value="bottom"
+                  [selected]="lg.position === 'bottom'"
+                  [attr.selected]="lg.position === 'bottom' ? '' : null"
+                >
+                  {{ fmsg().legendBottom }}
+                </option>
+              </select>
+            </div>
+          }
         </div>
       }
     }
@@ -691,12 +917,25 @@ export class OgeBpmnProperties {
     ReadonlyMap<string, TemplateRef<OgeBpmnPropertiesEntryContext>>
   >(new Map());
 
+  /**
+   * The flowchart section (shape, line style, phase column, legend) for the
+   * current selection, or null outside the flowchart profile.
+   */
+  readonly flowchart = input<BpmnFlowchartPropertiesView | null>(null);
+  /** Flowchart profile: pools offer a background color per lane. */
+  readonly flowchartProfile = input(false);
+
   /** An engine command a field commit wants executed (each one undoable). */
   readonly commandRequested = output<BpmnCommand>();
 
   /** The G5b extension strings (English-filled). */
   protected readonly extensions = computed(
     () => fillBpmnMessages(this.messages()).extensions,
+  );
+
+  /** The flowchart strings (English-filled). */
+  protected readonly fmsg = computed(
+    () => fillBpmnMessages(this.messages()).flowchart,
   );
 
   /** The properties messages block. */
@@ -797,6 +1036,82 @@ export class OgeBpmnProperties {
   protected onLaneName(poolId: string, laneId: string, event: Event): void {
     this.commandRequested.emit(
       renameLaneCommand(poolId, laneId, this.valueOf(event)),
+    );
+  }
+
+  /** A lane's stored background color, or ''. */
+  protected laneFill(laneId: string): string {
+    return this.diagram().shapeDi[laneId]?.fill ?? '';
+  }
+
+  protected onFlowShape(id: string, event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.commandRequested.emit(
+      setFlowShapeCommand(
+        id,
+        value === '' ? undefined : (value as BpmnFlowShape),
+      ),
+    );
+  }
+
+  protected onTerminator(id: string, event: Event): void {
+    const terminator = (event.target as HTMLSelectElement).value as
+      'start' | 'end';
+    this.commandRequested.emit(
+      setFlowShapeCommand(id, 'terminator', { terminator }),
+    );
+  }
+
+  protected onLineStyle(ids: readonly string[], event: Event): void {
+    const value = (event.target as HTMLSelectElement).value as BpmnLineStyle;
+    this.commandRequested.emit(
+      setEdgeStyleCommand(ids, {
+        lineStyle: value === 'solid' ? null : value,
+      }),
+    );
+  }
+
+  protected onLabelPosition(ids: readonly string[], event: Event): void {
+    const value = Number((event.target as HTMLInputElement).value);
+    if (Number.isFinite(value)) {
+      this.commandRequested.emit(
+        setEdgeStyleCommand(ids, { labelPosition: value }),
+      );
+    }
+  }
+
+  protected onPhaseName(id: string, event: Event): void {
+    this.commandRequested.emit(
+      renamePhaseCommand(id, this.valueOf(event).trim()),
+    );
+  }
+
+  protected onPhaseWidth(id: string, event: Event): void {
+    const value = Number(this.valueOf(event));
+    if (Number.isFinite(value) && value > 0) {
+      this.commandRequested.emit(resizePhaseCommand(id, Math.round(value)));
+    }
+  }
+
+  protected onPhaseMove(id: string, toIndex: number): void {
+    this.commandRequested.emit(movePhaseCommand(id, toIndex));
+  }
+
+  protected onPhaseDelete(id: string): void {
+    this.commandRequested.emit(removePhasesCommand([id]));
+  }
+
+  protected onLegendVisible(event: Event): void {
+    this.commandRequested.emit(
+      setLegendCommand({ visible: (event.target as HTMLInputElement).checked }),
+    );
+  }
+
+  protected onLegendPosition(event: Event): void {
+    this.commandRequested.emit(
+      setLegendCommand({
+        position: (event.target as HTMLSelectElement).value as 'top' | 'bottom',
+      }),
     );
   }
 
