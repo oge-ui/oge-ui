@@ -1,5 +1,11 @@
-import { flowDockRect } from './flowchart';
+import {
+  FLOW_SHAPE_ALLOWED_TYPES,
+  bpmnNodeSize,
+  flowDockRect,
+} from './flowchart';
+import { pruneFlowchart } from './commands-flowchart';
 import type {
+  BpmnFlowShape,
   BpmnActivityMarker,
   BpmnDiagram,
   BpmnEdge,
@@ -53,6 +59,8 @@ export interface BpmnAddNodeOptions {
   readonly attachedToRef?: string;
   /** Set false to place at the exact point without grid snapping. Default true. */
   readonly snap?: boolean;
+  /** Flowchart shape of the new node (must suit the type, see `FLOW_SHAPE_ALLOWED_TYPES`). */
+  readonly shape?: BpmnFlowShape;
 }
 
 /**
@@ -151,11 +159,28 @@ export function addNodeCommand(
           ? { collapsed: true }
           : {}),
       };
+      const shapeFits =
+        options?.shape !== undefined &&
+        FLOW_SHAPE_ALLOWED_TYPES[options.shape].includes(type);
+      const flowShape = shapeFits ? options?.shape : undefined;
       const node: BpmnNode =
         type === 'textAnnotation'
-          ? { id: nodeId, type, text: '', ...extras }
-          : { id: nodeId, type, ...extras };
-      const size = DEFAULT_SIZES[type];
+          ? {
+              id: nodeId,
+              type,
+              text: '',
+              ...extras,
+              ...(flowShape === 'note' ? { shape: 'note' as const } : {}),
+            }
+          : {
+              id: nodeId,
+              type,
+              ...extras,
+              ...(flowShape !== undefined && flowShape !== 'note'
+                ? { shape: flowShape }
+                : {}),
+            };
+      const size = bpmnNodeSize(type, flowShape);
       const center = options?.snap === false ? at : snapPoint(at);
       const shape: BpmnShapeDi = {
         bounds: {
@@ -695,6 +720,18 @@ export function connectCommand(
  * nodes, clearing dangling `defaultFlowId` references and removing DI and order entries.
  */
 export function deleteElementsCommand(ids: readonly string[]): BpmnCommand {
+  const inner = deleteElementsCore(ids);
+  return {
+    label: inner.label,
+    apply(model: BpmnDiagram): BpmnDiagram {
+      const next = inner.apply(model);
+      const pruned = pruneFlowchart(next, ids);
+      return pruned;
+    },
+  };
+}
+
+function deleteElementsCore(ids: readonly string[]): BpmnCommand {
   return {
     label: 'Delete elements',
     apply(model: BpmnDiagram): BpmnDiagram {

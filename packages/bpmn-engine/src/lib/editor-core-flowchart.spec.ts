@@ -7,9 +7,16 @@ import {
 } from './editor-core';
 import { flowShapePath } from './flowchart';
 import { createPlainBpmnReactivity } from './reactivity';
+import type { BpmnKeyInput, BpmnPointerInput } from './editor-core';
+import {
+  OGE_FLOWCHART_PALETTE_ITEMS,
+  bpmnFlowPaletteGlyph,
+  bpmnPaletteLabels,
+} from './palette';
+import { OGE_FLOWCHART_LINT_RULES, lintBpmnDiagram } from './lint';
 import { FLOWCHART_FIXTURE_XML } from './xml-fixtures';
 
-function setup() {
+function setup(profile: 'bpmn' | 'flowchart' = 'flowchart') {
   let mode: OgeBpmnEditorMode = 'edit';
   const wrap = document.createElement('div');
   document.body.appendChild(wrap);
@@ -23,6 +30,7 @@ function setup() {
     },
     snapEnabled: () => true,
     brandLogoUrl: () => undefined,
+    profile: () => profile,
     messages: () => ({}),
     config: () => resolveOgeBpmnConfig({ autoSaveDebounceMs: 0 }),
     hostElement: () => wrap,
@@ -116,5 +124,172 @@ describe('wrapBpmnLabel — flowchart extensions', () => {
       'PE → Prod TL',
       'ÜRETİM → PROD GL',
     ]);
+  });
+});
+
+function pointer(extra: Partial<BpmnPointerInput> = {}): BpmnPointerInput {
+  return {
+    button: 0,
+    clientX: 0,
+    clientY: 0,
+    shiftKey: false,
+    pointerId: 1,
+    target: null,
+    preventDefault: () => undefined,
+    stopPropagation: () => undefined,
+    ...extra,
+  };
+}
+
+function key(k: string, extra: Partial<BpmnKeyInput> = {}): BpmnKeyInput {
+  return {
+    key: k,
+    ctrlKey: false,
+    metaKey: false,
+    shiftKey: false,
+    preventDefault: () => undefined,
+    stopPropagation: () => undefined,
+    ...extra,
+  };
+}
+
+describe('editor core — flowchart editing', () => {
+  it('exposes phase views and a legend view', async () => {
+    const core = setup();
+    await core.importXml(FLOWCHART_FIXTURE_XML);
+    const phases = core.phaseViews();
+    expect(phases.map((p) => p.name)).toEqual([
+      '1. Açılış',
+      '2. Kontrol Maddeleri',
+    ]);
+    expect(phases[0].separator).toBe(false);
+    expect(phases[1].separator).toBe(true);
+    expect(phases[0].ariaLabel).toBe('Phase 1: 1. Açılış');
+    const legend = core.legendView();
+    expect(legend).not.toBeNull();
+    expect(legend?.items.some((i) => i.key === 'shape:decision')).toBe(true);
+    expect(
+      legend?.items.some((i) => i.kind === 'line' && i.dashArray !== null),
+    ).toBe(true);
+  });
+
+  it('places a flowchart palette entry as a shaped node', async () => {
+    const core = setup();
+    await core.importXml(FLOWCHART_FIXTURE_XML);
+    core.onToolPicked('flow:document');
+    core.onCanvasPointerDown(pointer({ clientX: 900, clientY: 700 }));
+    const m = core.diagram();
+    const id = m.order[m.order.length - 1];
+    expect(m.nodes[id]).toMatchObject({ type: 'task', shape: 'document' });
+    expect(core.selection()).toEqual([id]);
+  });
+
+  it('adds, selects, renames and deletes phase columns', async () => {
+    const core = setup();
+    await core.importXml(FLOWCHART_FIXTURE_XML);
+    const id = core.addPhase('Participant_fc');
+    expect(id).not.toBeNull();
+    expect(core.selectedPhase()).toBe(id);
+    core.startPhaseRename(id as string);
+    expect(core.editingPhase()).toBe(id);
+    core.finishPhaseRename('  3. Kapanış ');
+    expect(core.phaseViews().find((p) => p.id === id)?.name).toBe('3. Kapanış');
+    core.deleteSelection();
+    expect(core.phaseViews().some((p) => p.id === id)).toBe(false);
+    expect(core.selectedPhase()).toBeNull();
+    core.undo();
+    expect(core.phaseViews().some((p) => p.id === id)).toBe(true);
+  });
+
+  it('handles phase header keys', async () => {
+    const core = setup();
+    await core.importXml(FLOWCHART_FIXTURE_XML);
+    core.selectPhase('Phase_1');
+    core.onPhaseKeydown('Phase_1', key('ArrowRight'));
+    expect(core.selectedPhase()).toBe('Phase_2');
+    core.onPhaseKeydown('Phase_2', key('ArrowLeft', { altKey: true }));
+    expect(core.phaseViews()[0].id).toBe('Phase_2');
+    const before =
+      core.phaseViews().find((p) => p.id === 'Phase_2')?.width ?? 0;
+    core.onPhaseKeydown('Phase_2', key('ArrowRight', { shiftKey: true }));
+    expect(core.phaseViews().find((p) => p.id === 'Phase_2')?.width).toBe(
+      before + 10,
+    );
+    core.onPhaseKeydown('Phase_2', key('Escape'));
+    expect(core.selectedPhase()).toBeNull();
+  });
+
+  it('selecting an element clears the phase selection', async () => {
+    const core = setup();
+    await core.importXml(FLOWCHART_FIXTURE_XML);
+    core.selectPhase('Phase_1');
+    core.select(['Decision_fc']);
+    expect(core.selectedPhase()).toBeNull();
+  });
+
+  it('changes shape and edge style through the core', async () => {
+    const core = setup();
+    await core.importXml(FLOWCHART_FIXTURE_XML);
+    core.setFlowShape('Manual_fc', 'data');
+    expect(core.diagram().nodes['Manual_fc']).toMatchObject({ shape: 'data' });
+    core.setEdgeStyle(['F1'], { lineStyle: 'dotted' });
+    expect(core.edgeViews().find((e) => e.id === 'F1')?.dashArray).toBe('2 4');
+    core.setLegend({ visible: false });
+    expect(core.legendView()).toBeNull();
+  });
+
+  it('builds the flowchart properties section only in the flowchart profile', async () => {
+    const flow = setup();
+    await flow.importXml(FLOWCHART_FIXTURE_XML);
+    expect(flow.flowchartProperties()?.legend?.visible).toBe(true);
+    flow.selectPhase('Phase_1');
+    expect(flow.flowchartProperties()?.phase?.name).toBe('1. Açılış');
+    const plain = setup('bpmn');
+    await plain.importXml(FLOWCHART_FIXTURE_XML);
+    expect(plain.flowchartProperties()).not.toBeNull();
+  });
+
+  it('uses the flowchart lint rules in the flowchart profile', async () => {
+    const core = setup();
+    await core.importXml(FLOWCHART_FIXTURE_XML);
+    const ids = core.validate().map((i) => i.ruleId);
+    expect(ids).not.toContain('conditional-flows');
+    expect(ids).not.toContain('no-implicit-join');
+  });
+});
+
+describe('flowchart palette and lint', () => {
+  it('labels and draws every flowchart palette entry', () => {
+    const core = setup();
+    const labels = bpmnPaletteLabels(core.msg());
+    expect(labels['flow:decision']).toBe('Decision');
+    expect(labels['phase']).toBe('Phase column');
+    for (const item of OGE_FLOWCHART_PALETTE_ITEMS) {
+      if (item === 'pool') continue;
+      expect(bpmnFlowPaletteGlyph(item)).not.toBeNull();
+    }
+    expect(bpmnFlowPaletteGlyph('task')).toBeNull();
+  });
+
+  it('flags decisions with fewer than two or unlabelled branches', async () => {
+    const core = setup();
+    await core.importXml(FLOWCHART_FIXTURE_XML);
+    core.setFlowShape('Manual_fc', 'decision');
+    const issues = lintBpmnDiagram(core.diagram(), OGE_FLOWCHART_LINT_RULES);
+    expect(
+      issues.some(
+        (i) => i.ruleId === 'decision-branches' && i.elementId === 'Manual_fc',
+      ),
+    ).toBe(true);
+  });
+
+  it('flags unnamed phase columns', async () => {
+    const core = setup();
+    await core.importXml(FLOWCHART_FIXTURE_XML);
+    const id = core.addPhase('Participant_fc') as string;
+    const issues = lintBpmnDiagram(core.diagram(), OGE_FLOWCHART_LINT_RULES);
+    expect(
+      issues.some((i) => i.ruleId === 'phase-name' && i.elementId === id),
+    ).toBe(true);
   });
 });

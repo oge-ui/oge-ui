@@ -31,7 +31,11 @@ import type {
   OgeBpmnMessages,
   OgeBpmnResolvedMessages,
 } from './config';
-import { OGE_DEFAULT_BPMN_COLOR_PRESETS, fillBpmnMessages } from './config';
+import {
+  OGE_DEFAULT_BPMN_COLOR_PRESETS,
+  bpmnPaletteLabel,
+  fillBpmnMessages,
+} from './config';
 import type {
   OgeBpmnContextPadEntry,
   OgeBpmnContextPadProvider,
@@ -53,6 +57,8 @@ import type {
   OgeBpmnLintSeverity,
 } from './lint';
 import {
+  OGE_BPMN_DEFAULT_LINT_RULES,
+  OGE_FLOWCHART_LINT_RULES,
   bpmnLintSummary,
   bpmnWorstSeverity,
   lintBpmnDiagram,
@@ -143,16 +149,48 @@ import {
 import type { BpmnDiagramJson } from './bpmn-json';
 import { fromBpmnJson, toBpmnJson } from './bpmn-json';
 import { inlineBpmnLogoUrl, renderDiagramSvg } from './svg-export';
+import type { BpmnEdgeStylePatch } from './commands-flowchart';
+import type { BpmnLegendPosition } from './bpmn-model';
+import {
+  addPhaseCommand,
+  findPhase,
+  flowPaletteTarget,
+  generatePhaseId,
+  isFlowPaletteItem,
+  movePhaseCommand,
+  removePhasesCommand,
+  renamePhaseCommand,
+  resizePhaseCommand,
+  setEdgeStyleCommand,
+  setFlowShapeCommand,
+  setLegendCommand,
+} from './commands-flowchart';
+import type {
+  BpmnFlowchartPropertiesView,
+  BpmnLegendView,
+  BpmnPhaseView,
+} from './flowchart-editor';
+import {
+  buildFlowchartPropertiesView,
+  buildLegendView,
+  buildPhaseViews,
+} from './flowchart-editor';
 import { wrapBpmnLabel } from './label-wrap';
 export { wrapBpmnLabel } from './label-wrap';
 import {
   bpmnNodeMinSize,
+  bpmnNodeSize,
   edgeLabelPosition,
+  phaseColumnRects,
   edgeLineStyle,
   flowLabelBox,
   flowShapePath,
   lineStyleDashArray,
   polylinePointAt,
+  PHASE_DEFAULT_WIDTH,
+  PHASE_HEADER_HEIGHT,
+  PHASE_MIN_WIDTH,
+  isFlowchartDiagram,
 } from './flowchart';
 import { bpmnIsRtl, observeBpmnDirection } from './direction';
 import { connectionKindFor } from './rules';
@@ -470,6 +508,8 @@ export interface BpmnKeyInput {
   readonly ctrlKey: boolean;
   readonly metaKey: boolean;
   readonly shiftKey: boolean;
+  /** Optional: absent on synthetic inputs (treated as false). */
+  readonly altKey?: boolean;
   preventDefault(): void;
   stopPropagation(): void;
 }
@@ -531,6 +571,8 @@ export interface OgeBpmnEditorHost {
   renderers?(): OgeBpmnRenderers | undefined;
   /** Whether the OGE UI mark is shown (badge and exports). Default true. */
   showBranding?(): boolean;
+  /** Editor profile: `'flowchart'` enables phases, legend and shape editing. Default `'bpmn'`. */
+  profile?(): 'bpmn' | 'flowchart';
 }
 
 /** Options of the editor's `exportSvg()` / `exportPng()`. */
@@ -735,6 +777,26 @@ export class OgeBpmnEditorCore {
   readonly nodeViews: () => readonly BpmnNodeView[];
   readonly edgeViews: () => readonly BpmnEdgeView[];
   readonly poolViews: () => readonly BpmnPoolView[];
+  /** Phase column headers / separators of every pool. */
+  readonly phaseViews: () => readonly BpmnPhaseView[];
+  /** The flowchart legend band, or null when hidden. */
+  readonly legendView: () => BpmnLegendView | null;
+  /** The effective editor profile (host input, else the diagram's recorded profile). */
+  readonly profile: () => 'bpmn' | 'flowchart';
+  /** The selected phase column (independent of the element selection). */
+  readonly selectedPhase: OgeBpmnReactiveCell<string | null>;
+  /** The phase header whose inline rename editor is open. */
+  readonly editingPhase: OgeBpmnReactiveCell<string | null>;
+  /** The flowchart section of the properties panel, or null. */
+  readonly flowchartProperties: () => BpmnFlowchartPropertiesView | null;
+  private readonly phaseResize: OgeBpmnReactiveCell<{
+    readonly id: string;
+    readonly width: number;
+  } | null>;
+  private readonly phaseDrop: OgeBpmnReactiveCell<{
+    readonly id: string;
+    readonly index: number;
+  } | null>;
   readonly dragGhosts: () => readonly BpmnIdRect[];
   readonly dragGuides: () => readonly BpmnGuideLine[];
   readonly rubberView: () => string | null;
@@ -828,7 +890,12 @@ export class OgeBpmnEditorCore {
       this.lintEnabled()
         ? lintBpmnDiagram(
             this.diagram(),
-            resolveBpmnLintRules(host.lintRules?.()),
+            resolveBpmnLintRules(
+              host.lintRules?.(),
+              this.profile() === 'flowchart'
+                ? OGE_FLOWCHART_LINT_RULES
+                : OGE_BPMN_DEFAULT_LINT_RULES,
+            ),
             this.msg(),
           )
         : [],
@@ -967,6 +1034,43 @@ export class OgeBpmnEditorCore {
     this.nodeViews = rx.derived(() => this.buildNodeViews());
     this.edgeViews = rx.derived(() => this.buildEdgeViews());
     this.poolViews = rx.derived(() => this.buildPoolViews());
+    this.selectedPhase = rx.cell<string | null>(null);
+    this.editingPhase = rx.cell<string | null>(null);
+    this.phaseResize = rx.cell<{
+      readonly id: string;
+      readonly width: number;
+    } | null>(null);
+    this.phaseDrop = rx.cell<{
+      readonly id: string;
+      readonly index: number;
+    } | null>(null);
+    this.profile = rx.derived(
+      () => host.profile?.() ?? this.diagram().flowchart?.profile ?? 'bpmn',
+    );
+    this.phaseViews = rx.derived(() =>
+      buildPhaseViews(
+        this.diagram(),
+        {
+          selectedPhase: this.selectedPhase(),
+          editingPhase: this.editingPhase(),
+          resize: this.phaseResize(),
+          drop: this.phaseDrop(),
+        },
+        this.msg().flowchart,
+      ),
+    );
+    this.legendView = rx.derived(() =>
+      buildLegendView(this.diagram(), this.msg().flowchart),
+    );
+    this.flowchartProperties = rx.derived(() =>
+      buildFlowchartPropertiesView(
+        this.diagram(),
+        this.selection(),
+        this.selectedPhase(),
+        this.msg().flowchart,
+        this.profile() === 'flowchart' || isFlowchartDiagram(this.diagram()),
+      ),
+    );
     this.dragGhosts = rx.derived(() => {
       const d = this.dragState();
       if (d === null || !d.moved) {
@@ -1129,6 +1233,11 @@ export class OgeBpmnEditorCore {
   ): void {
     this.diagram.set(m);
     this.historyRevision.set(this.historyRevision() + 1);
+    const phase = this.selectedPhase();
+    if (phase !== null && findPhase(m, phase) === null) {
+      this.selectedPhase.set(null);
+      this.editingPhase.set(null);
+    }
     const kept = this.selection().filter(
       (id) => m.nodes[id] || m.edges[id] || m.pools[id],
     );
@@ -1274,7 +1383,12 @@ export class OgeBpmnEditorCore {
   validate(): readonly OgeBpmnLintIssue[] {
     const issues = lintBpmnDiagram(
       this.diagram(),
-      resolveBpmnLintRules(this.host.lintRules?.()),
+      resolveBpmnLintRules(
+        this.host.lintRules?.(),
+        this.profile() === 'flowchart'
+          ? OGE_FLOWCHART_LINT_RULES
+          : OGE_BPMN_DEFAULT_LINT_RULES,
+      ),
       this.msg(),
     );
     if (this.lintEnabled()) this.problemsOpen.set(true);
@@ -1312,6 +1426,8 @@ export class OgeBpmnEditorCore {
     if (m.nodes[id] || m.edges[id] || m.pools[id]) {
       this.setSelection([id], true);
       this.centerOn(id);
+    } else if (findPhase(m, id) !== null) {
+      this.selectPhase(id);
     } else {
       this.setSelection([], false);
     }
@@ -1382,6 +1498,11 @@ export class OgeBpmnEditorCore {
     if (this.locked()) {
       return;
     }
+    const phase = this.selectedPhase();
+    if (phase !== null && this.selection().length === 0) {
+      this.deletePhase(phase);
+      return;
+    }
     const ids = this.selection();
     if (ids.length === 0) {
       return;
@@ -1393,6 +1514,303 @@ export class OgeBpmnEditorCore {
       this.announce(this.msg().announcements.deleted, {
         count: before.order.length - after.order.length,
       });
+    }
+  }
+
+  // ------------------------------------------------------------ flowchart
+
+  /** Selects a phase column (clears the element selection). Null clears it. */
+  selectPhase(phaseId: string | null): void {
+    if (phaseId !== null && findPhase(this.diagram(), phaseId) === null) {
+      return;
+    }
+    if (phaseId !== null && this.selection().length > 0) {
+      this.setSelection([], false);
+    }
+    this.selectedPhase.set(phaseId);
+    if (phaseId !== null) {
+      const view = this.phaseViews().find((p) => p.id === phaseId);
+      if (view !== undefined) {
+        this.announce(this.msg().announcements.selected, {
+          name: view.ariaLabel,
+        });
+      }
+    }
+  }
+
+  /** Adds a phase column to a pool (default: the selected pool, else the first pool). */
+  addPhase(poolId?: string): string | null {
+    if (this.locked()) {
+      return null;
+    }
+    const m = this.diagram();
+    const target =
+      poolId ??
+      this.selection().find((id) => m.pools[id] !== undefined) ??
+      (this.selectedPhase() !== null
+        ? findPhase(m, this.selectedPhase() as string)?.set.poolId
+        : undefined) ??
+      Object.keys(m.pools)[0];
+    if (target === undefined) {
+      this.announce(this.msg().flowchart.announcements.phaseDenied, {});
+      return null;
+    }
+    const id = generatePhaseId(m);
+    const after = this.selectedPhase();
+    this.exec(
+      addPhaseCommand(target, {
+        id,
+        ...(after !== null && findPhase(m, after)?.set.poolId === target
+          ? { afterId: after }
+          : {}),
+      }),
+    );
+    if (this.diagram() === m) {
+      return null;
+    }
+    this.selectPhase(id);
+    this.announce(this.msg().flowchart.announcements.phaseAdded, {});
+    return id;
+  }
+
+  /** Deletes a phase column. */
+  deletePhase(phaseId: string): void {
+    if (this.locked()) {
+      return;
+    }
+    const before = this.diagram();
+    this.exec(removePhasesCommand([phaseId]));
+    if (this.diagram() !== before) {
+      this.announce(this.msg().flowchart.announcements.phaseRemoved, {});
+    }
+  }
+
+  /** Renames a phase column. */
+  renamePhase(phaseId: string, name: string): void {
+    if (!this.locked()) {
+      this.exec(renamePhaseCommand(phaseId, name));
+    }
+  }
+
+  /** Sets a phase column's width. */
+  resizePhase(phaseId: string, width: number): void {
+    if (!this.locked()) {
+      this.exec(resizePhaseCommand(phaseId, width));
+    }
+  }
+
+  /** Moves a phase column by a delta (-1 left, +1 right). */
+  movePhaseBy(phaseId: string, delta: number): void {
+    const found = findPhase(this.diagram(), phaseId);
+    if (found !== null && !this.locked()) {
+      this.exec(movePhaseCommand(phaseId, found.index + delta));
+    }
+  }
+
+  /** Opens the inline rename editor on a phase header. */
+  startPhaseRename(phaseId: string): void {
+    if (this.locked() || findPhase(this.diagram(), phaseId) === null) {
+      return;
+    }
+    this.selectPhase(phaseId);
+    this.editingPhase.set(phaseId);
+  }
+
+  /** Commits (or with null cancels) the inline phase rename. */
+  finishPhaseRename(name: string | null): void {
+    const id = this.editingPhase();
+    this.editingPhase.set(null);
+    if (id !== null && name !== null) {
+      this.renamePhase(id, name.trim());
+    }
+  }
+
+  /**
+   * Phase header pointerdown: selects the column; dragging the header
+   * sideways previews the insertion index and moves the column on release.
+   */
+  onPhasePointerDown(phaseId: string, event: BpmnPointerInput): void {
+    if (event.button !== 0) {
+      return;
+    }
+    event.stopPropagation();
+    this.selectPhase(phaseId);
+    if (this.locked()) {
+      return;
+    }
+    const found = findPhase(this.diagram(), phaseId);
+    if (found === null) {
+      return;
+    }
+    capturePointer(event);
+    const startX = event.clientX;
+    const columns = phaseColumnRects(this.diagram(), found.set.poolId);
+    let moved = false;
+    const finish = (cancelled: boolean): void => {
+      cleanup();
+      const drop = this.phaseDrop();
+      this.phaseDrop.set(null);
+      if (cancelled || !moved || drop === null) {
+        return;
+      }
+      const target = drop.index > found.index ? drop.index - 1 : drop.index;
+      if (target !== found.index) {
+        this.exec(movePhaseCommand(phaseId, target));
+      }
+    };
+    const cleanup = this.startGesture({
+      move: (e) => {
+        moved = moved || Math.abs(e.clientX - startX) > 4;
+        if (!moved) {
+          return;
+        }
+        const x = this.toDiagram(e).x;
+        let index = columns.length;
+        for (const column of columns) {
+          if (x < column.header.x + column.header.width / 2) {
+            index = column.index;
+            break;
+          }
+        }
+        this.phaseDrop.set({ id: phaseId, index });
+      },
+      up: () => finish(false),
+      cancel: () => finish(true),
+      escape: escapeCancels(finish),
+      blur: () => finish(true),
+    });
+  }
+
+  /** Phase resize grip pointerdown: drags the column's right edge. */
+  onPhaseResizePointerDown(phaseId: string, event: BpmnPointerInput): void {
+    if (event.button !== 0 || this.locked()) {
+      return;
+    }
+    event.stopPropagation();
+    event.preventDefault();
+    const found = findPhase(this.diagram(), phaseId);
+    if (found === null) {
+      return;
+    }
+    capturePointer(event);
+    const startX = event.clientX;
+    const startWidth = found.set.phases[found.index].width;
+    const finish = (cancelled: boolean): void => {
+      cleanup();
+      const live = this.phaseResize();
+      this.phaseResize.set(null);
+      if (!cancelled && live !== null && live.width !== startWidth) {
+        this.exec(resizePhaseCommand(phaseId, live.width));
+        this.announce(this.msg().flowchart.announcements.phaseResized, {
+          name: found.set.phases[found.index].name,
+          width: live.width,
+        });
+      }
+    };
+    const cleanup = this.startGesture({
+      move: (e) => {
+        const delta = (e.clientX - startX) / this.vp().zoom;
+        const width = Math.max(PHASE_MIN_WIDTH, Math.round(startWidth + delta));
+        this.phaseResize.set({ id: phaseId, width });
+      },
+      up: () => finish(false),
+      cancel: () => finish(true),
+      escape: escapeCancels(finish),
+      blur: () => finish(true),
+    });
+  }
+
+  /**
+   * Phase header keys: Enter/F2 rename, Delete/Backspace remove,
+   * Alt+ArrowLeft/Right reorder, Shift+ArrowLeft/Right resize by 10,
+   * ArrowLeft/Right move focus to the neighbour column, Escape deselects.
+   */
+  onPhaseKeydown(phaseId: string, event: BpmnKeyInput): void {
+    const found = findPhase(this.diagram(), phaseId);
+    if (found === null || this.editingPhase() === phaseId) {
+      return;
+    }
+    const key = event.key;
+    const consume = (): void => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    if (key === 'Escape') {
+      consume();
+      this.selectedPhase.set(null);
+      return;
+    }
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      const delta = key === 'ArrowLeft' ? -1 : 1;
+      consume();
+      if (event.altKey === true) {
+        this.movePhaseBy(phaseId, delta);
+      } else if (event.shiftKey) {
+        this.resizePhase(
+          phaseId,
+          found.set.phases[found.index].width + delta * 10,
+        );
+      } else {
+        const next = found.set.phases[found.index + delta];
+        if (next !== undefined) {
+          this.selectPhase(next.id);
+        }
+      }
+      return;
+    }
+    if (this.locked()) {
+      return;
+    }
+    if (key === 'Enter' || key === 'F2') {
+      consume();
+      this.startPhaseRename(phaseId);
+    } else if (key === 'Delete' || key === 'Backspace') {
+      consume();
+      this.deletePhase(phaseId);
+    }
+  }
+
+  /** Gives a node a flowchart shape (or the standard look with `undefined`). */
+  setFlowShape(
+    id: string,
+    shape: BpmnFlowShape | undefined,
+    terminator?: 'start' | 'end',
+  ): void {
+    if (this.locked()) {
+      return;
+    }
+    const before = this.diagram();
+    this.exec(
+      setFlowShapeCommand(
+        id,
+        shape,
+        terminator !== undefined ? { terminator } : undefined,
+      ),
+    );
+    if (this.diagram() !== before) {
+      this.announce(this.msg().flowchart.announcements.shapeChanged, {
+        shape:
+          shape === undefined
+            ? this.msg().flowchart.shapeNone
+            : this.msg().flowchart.legend.shapes[shape],
+      });
+    }
+  }
+
+  /** Sets the line style / label position of sequence flows and associations. */
+  setEdgeStyle(ids: readonly string[], patch: BpmnEdgeStylePatch): void {
+    if (!this.locked()) {
+      this.exec(setEdgeStyleCommand(ids, patch));
+    }
+  }
+
+  /** Shows/hides or moves the flowchart legend. */
+  setLegend(patch: {
+    readonly visible?: boolean;
+    readonly position?: BpmnLegendPosition;
+  }): void {
+    if (!this.locked()) {
+      this.exec(setLegendCommand(patch));
     }
   }
 
@@ -1673,6 +2091,7 @@ export class OgeBpmnEditorCore {
         return;
       }
     }
+    this.selectedPhase.set(null);
     this.beginMarquee(event, pt);
   }
 
@@ -2254,8 +2673,7 @@ export class OgeBpmnEditorCore {
     if (this.locked()) {
       return;
     }
-    const size =
-      start.type === 'pool' ? POOL_DEFAULT_SIZE : DEFAULT_SIZES[start.type];
+    const size = paletteItemSize(start.type);
     let active = false;
     let lastPoint: Point | null = null;
     const finish = (cancelled: boolean): void => {
@@ -2715,6 +3133,13 @@ export class OgeBpmnEditorCore {
       this.placeBoundaryAt(pt);
       return;
     }
+    if (type === 'phase') {
+      this.placePhaseAt(pt);
+      return;
+    }
+    const flow = isFlowPaletteItem(type) ? flowPaletteTarget(type) : null;
+    const nodeType: BpmnNodeType =
+      flow !== null ? flow.type : (type as BpmnNodeType);
     const before = this.diagram();
     if (type === 'pool') {
       this.exec(addPoolCommand(pt));
@@ -2736,9 +3161,10 @@ export class OgeBpmnEditorCore {
         : poolAtPoint(before, pt);
     const parentId =
       container?.kind === 'subProcess' ? container.id : undefined;
-    const add = addNodeCommand(type, pt, undefined, {
+    const add = addNodeCommand(nodeType, pt, undefined, {
       ...(poolId !== undefined ? { poolId } : {}),
       ...(parentId !== undefined ? { parentId } : {}),
+      ...(flow !== null ? { shape: flow.shape } : {}),
     });
     this.exec(
       template === undefined
@@ -2760,8 +3186,41 @@ export class OgeBpmnEditorCore {
       const newId = after.order[after.order.length - 1];
       this.setSelection([newId], false);
       this.announce(this.msg().announcements.created, {
-        type: this.msg().elementNames[type],
+        type:
+          flow !== null
+            ? bpmnPaletteLabel(this.msg(), type)
+            : this.msg().elementNames[nodeType],
       });
+    }
+    this.tool.set({ kind: 'select' });
+  }
+
+  /**
+   * Places a phase column: dropped on a pool it is inserted at the column
+   * under the point (or appended); anywhere else the placement is denied
+   * with an announcement and the tool stays armed.
+   */
+  private placePhaseAt(pt: Point): void {
+    const m = this.diagram();
+    const poolId = poolAtPoint(m, pt) ?? phasePoolAtHeader(m, pt);
+    if (poolId === undefined) {
+      this.announce(this.msg().flowchart.announcements.phaseDenied, {});
+      return;
+    }
+    const columns = phaseColumnRects(m, poolId);
+    const hit = columns.find(
+      (c) => pt.x >= c.body.x && pt.x < c.body.x + c.body.width,
+    );
+    const id = generatePhaseId(m);
+    this.exec(
+      addPhaseCommand(poolId, {
+        id,
+        ...(hit !== undefined ? { afterId: hit.phase.id } : {}),
+      }),
+    );
+    if (this.diagram() !== m) {
+      this.setSelection([id], false);
+      this.announce(this.msg().flowchart.announcements.phaseAdded, {});
     }
     this.tool.set({ kind: 'select' });
   }
@@ -3530,6 +3989,9 @@ export class OgeBpmnEditorCore {
       return;
     }
     this.selection.set(ids);
+    if (ids.length > 0) {
+      this.selectedPhase.set(null);
+    }
     this.tabExitArmed = false;
     this.alignMenuOpen.set(false);
     const m = this.diagram();
@@ -4466,4 +4928,39 @@ function fillTemplate(
   return template.replace(/\{(\w+)\}/g, (match, token: string) =>
     token in params ? String(params[token]) : match,
   );
+}
+
+/** The ghost / default size of a palette entry. */
+function paletteItemSize(type: BpmnPaletteItemType): {
+  readonly width: number;
+  readonly height: number;
+} {
+  if (type === 'pool') {
+    return POOL_DEFAULT_SIZE;
+  }
+  if (type === 'phase') {
+    return { width: PHASE_DEFAULT_WIDTH, height: PHASE_HEADER_HEIGHT };
+  }
+  if (isFlowPaletteItem(type)) {
+    const target = flowPaletteTarget(type);
+    return bpmnNodeSize(target.type, target.shape);
+  }
+  return DEFAULT_SIZES[type];
+}
+
+/** The pool whose phase header band contains the point. */
+function phasePoolAtHeader(model: BpmnDiagram, pt: Point): string | undefined {
+  for (const set of model.flowchart?.phaseSets ?? []) {
+    const di = model.shapeDi[set.poolId];
+    if (
+      di !== undefined &&
+      pt.x >= di.bounds.x &&
+      pt.x <= di.bounds.x + di.bounds.width &&
+      pt.y >= di.bounds.y - set.headerHeight &&
+      pt.y < di.bounds.y
+    ) {
+      return set.poolId;
+    }
+  }
+  return undefined;
 }

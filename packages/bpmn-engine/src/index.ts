@@ -96,7 +96,42 @@ export {
   phaseSetWidth,
   type BpmnLegendEntry,
   type BpmnPhaseColumnRect,
+  bpmnNodeSize,
+  bpmnNodeMinSize,
 } from './lib/flowchart';
+export {
+  addPhaseCommand,
+  canSetFlowShape,
+  findPhase,
+  flowPaletteTarget,
+  generatePhaseId,
+  isFlowPaletteItem,
+  movePhaseCommand,
+  pruneFlowchart,
+  removePhasesCommand,
+  renamePhaseCommand,
+  resizePhaseCommand,
+  setEdgeStyleCommand,
+  setFlowShapeCommand,
+  setFlowchartProfileCommand,
+  setLegendCommand,
+  type BpmnAddPhaseOptions,
+  type BpmnEdgeStylePatch,
+  type BpmnFlowPaletteItem,
+  type BpmnFlowShapeDenial,
+} from './lib/commands-flowchart';
+export {
+  buildFlowchartPropertiesView,
+  buildLegendView,
+  buildPhaseViews,
+  type BpmnFlowShapeOption,
+  type BpmnFlowchartPropertiesView,
+  type BpmnLegendItemView,
+  type BpmnLegendView,
+  type BpmnPhaseLabelLine,
+  type BpmnPhaseUiState,
+  type BpmnPhaseView,
+} from './lib/flowchart-editor';
 export {
   BPMN_CAMUNDA_NAMESPACE,
   BPMN_MODEL_NAMESPACE,
@@ -240,6 +275,7 @@ export {
 // --- validation (G5b) --------------------------------------------------------
 export {
   OGE_BPMN_DEFAULT_LINT_RULES,
+  OGE_FLOWCHART_LINT_RULES,
   bpmnLintSummary,
   bpmnWorstSeverity,
   lintBpmnDiagram,
@@ -362,7 +398,11 @@ export {
   OGE_DEFAULT_BPMN_EXTENSION_MESSAGES,
   OGE_DEFAULT_BPMN_LINT_MESSAGES,
   OGE_DEFAULT_BPMN_MESSAGES,
+  OGE_DEFAULT_BPMN_FLOWCHART_MESSAGES,
+  bpmnPaletteLabel,
   fillBpmnMessages,
+  type BpmnStandardPaletteItemType,
+  type OgeBpmnFlowchartMessages,
   resolveOgeBpmnConfig,
   type BpmnElementNameKey,
   type BpmnPaletteItemType,
@@ -436,7 +476,11 @@ export {
 } from './lib/editor-core';
 export {
   OGE_DEFAULT_BPMN_PALETTE_ITEMS,
+  OGE_FLOWCHART_PALETTE_ITEMS,
+  bpmnFlowPaletteGlyph,
+  bpmnPaletteLabels,
   bpmnPaletteNavIndex,
+  type BpmnFlowPaletteGlyph,
 } from './lib/palette';
 export {
   bpmnAppearanceView,

@@ -1,3 +1,4 @@
+import { flowShapeOf } from './flowchart';
 /**
  * Diagram validation (G5b): a bpmnlint-like rule engine over the immutable
  * model. A rule is plain data plus a pure `check` — no DOM, no framework —
@@ -547,6 +548,112 @@ const noUnreachable: OgeBpmnLintRule = {
       .map((node) => report(node.id, ctx.messages.rules.unreachable));
   },
 };
+
+/** Flowchart: a decision forks into two or more labelled branches. */
+const decisionBranches: OgeBpmnLintRule = {
+  id: 'decision-branches',
+  severity: 'warning',
+  check(model, ctx) {
+    const { outgoing } = flowsOf(model);
+    const rules = ctx.messages.rules;
+    const out: OgeBpmnLintReport[] = [];
+    for (const node of flowNodes(model)) {
+      if (flowShapeOf(node) !== 'decision') continue;
+      const flows = (outgoing.get(node.id) ?? []).filter(
+        (flow) => flow.type === 'sequenceFlow',
+      );
+      if (flows.length < 2) {
+        out.push(
+          report(
+            node.id,
+            rules.decisionBranches ??
+              'A decision needs at least two outgoing flows',
+          ),
+        );
+        continue;
+      }
+      for (const flow of flows) {
+        if (flow.type === 'sequenceFlow' && (flow.name ?? '').trim() === '') {
+          out.push(
+            report(
+              flow.id,
+              rules.decisionBranchLabel ??
+                'A flow leaving a decision needs a label (for example Yes / No)',
+            ),
+          );
+        }
+      }
+    }
+    return out;
+  },
+};
+
+/** Flowchart: every phase column has a name. */
+const phaseNameRequired: OgeBpmnLintRule = {
+  id: 'phase-name',
+  severity: 'info',
+  check(model, ctx) {
+    const out: OgeBpmnLintReport[] = [];
+    for (const set of model.flowchart?.phaseSets ?? []) {
+      for (const phase of set.phases) {
+        if (phase.name.trim() === '') {
+          out.push(
+            report(
+              phase.id,
+              ctx.messages.rules.phaseName ?? 'The phase column has no name',
+            ),
+          );
+        }
+      }
+    }
+    return out;
+  },
+};
+
+/** Flowchart labels: like `label-required`, minus junction dots and terminators. */
+const flowLabelRequired: OgeBpmnLintRule = {
+  id: 'label-required',
+  severity: 'warning',
+  check(model, ctx) {
+    const blank = (name: string | undefined) => (name ?? '').trim() === '';
+    const out: OgeBpmnLintReport[] = [];
+    for (const node of flowNodes(model)) {
+      const shape = flowShapeOf(node);
+      if (shape === 'junction' || shape === 'terminator') continue;
+      const needs =
+        shape !== undefined ||
+        isBpmnActivityType(node.type) ||
+        (isBpmnEventType(node.type) && node.type !== 'boundaryEvent');
+      if (needs && blank(node.name)) {
+        out.push(report(node.id, ctx.messages.rules.labelRequired));
+      }
+    }
+    for (const pool of Object.values(model.pools)) {
+      if (blank(pool.name)) {
+        out.push(report(pool.id, ctx.messages.rules.labelRequired));
+      }
+    }
+    return out;
+  },
+};
+
+/**
+ * The flowchart profile's rules: start and end terminators, connected and
+ * reachable shapes, labelled shapes, decisions with two or more labelled
+ * branches, named phase columns and unique ids. Gateway-semantics rules
+ * (conditions, implicit split / join, superfluous gateway) do not apply to
+ * algorithm charts and are left out.
+ */
+export const OGE_FLOWCHART_LINT_RULES: readonly OgeBpmnLintRule[] = [
+  startEventRequired,
+  endEventRequired,
+  noDisconnected,
+  flowLabelRequired,
+  decisionBranches,
+  phaseNameRequired,
+  noDuplicateIds,
+  noUnreachable,
+];
 
 /**
  * The built-in rule set, in report order: start/end events, disconnected
