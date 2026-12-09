@@ -1470,9 +1470,10 @@ export class OgeBpmnEditorCore {
   /** Fits and centers the whole diagram in the canvas. */
   zoomToFit(): void {
     const m = this.diagram();
-    const content = boundsOfRects(
-      Object.values(m.shapeDi).map((di) => di.bounds),
-    );
+    const content = boundsOfRects([
+      ...Object.values(m.shapeDi).map((di) => di.bounds),
+      ...this.flowchartExtentRects(),
+    ]);
     const size = this.hostSize();
     if (content === null || size === null) {
       this.vp.set({ x: 0, y: 0, zoom: 1 });
@@ -4166,6 +4167,26 @@ export class OgeBpmnEditorCore {
     return null;
   }
 
+  /** Phase header bands and the legend band — content outside the shape DI. */
+  private flowchartExtentRects(): Rect[] {
+    const rects: Rect[] = this.phaseViews().map((p) => ({
+      x: p.x,
+      y: p.y,
+      width: p.width,
+      height: p.height,
+    }));
+    const legend = this.legendView();
+    if (legend !== null) {
+      rects.push({
+        x: legend.x,
+        y: legend.y,
+        width: legend.width,
+        height: legend.height,
+      });
+    }
+    return rects;
+  }
+
   // ------------------------------------------------------------- view models
 
   private buildNodeViews(): readonly BpmnNodeView[] {
@@ -4786,7 +4807,7 @@ export class OgeBpmnEditorCore {
     const rects = Object.entries(m.shapeDi)
       .filter(([id]) => !hidden.has(id))
       .map(([, di]) => di.bounds);
-    const content = boundsOfRects(rects);
+    const content = boundsOfRects([...rects, ...this.flowchartExtentRects()]);
     if (content === null || m.order.length === 0) {
       return null;
     }

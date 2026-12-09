@@ -293,3 +293,15 @@ describe('flowchart palette and lint', () => {
     ).toBe(true);
   });
 });
+
+describe('editor core — flowchart extents', () => {
+  it('includes phase headers and the legend in the minimap scene', async () => {
+    const core = setup();
+    await core.importXml(FLOWCHART_FIXTURE_XML);
+    const withLegend = core.minimapView();
+    core.setLegend({ visible: false });
+    const without = core.minimapView();
+    expect(withLegend).not.toBeNull();
+    expect(JSON.stringify(withLegend)).not.toBe(JSON.stringify(without));
+  });
+});
