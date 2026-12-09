@@ -34,7 +34,14 @@ export const OGE_BPMN_API: ApiSections = {
           type: 'readonly BpmnPaletteItemType[]',
           default: 'all 18 entries',
           description:
-            'Palette entries offered, in render order: every placeable node type plus the <code>&#39;pool&#39;</code> pseudo-entry, which creates a collaboration participant. Event sub-processes and transactions are reached by morphing a sub-process via the panel type select.',
+            'Palette entries offered, in render order: every placeable node type plus the <code>&#39;pool&#39;</code> pseudo-entry, which creates a collaboration participant. Event sub-processes and transactions are reached by morphing a sub-process via the panel type select. Left at the default under <code>profile=&quot;flowchart&quot;</code>, it is replaced by <code>OGE_FLOWCHART_PALETTE_ITEMS</code>; an explicit list (which may mix <code>&#39;flow:*&#39;</code>, <code>&#39;phase&#39;</code> and BPMN entries) is always kept.',
+        },
+        {
+          name: 'profile',
+          type: "'bpmn' | 'flowchart'",
+          default: "'bpmn'",
+          description:
+            "Editor profile. <code>'flowchart'</code> turns on the flowchart toolset: the flowchart palette (start / end terminators, process, decision, data input, document, manual operation, merge / split, note, pool and phase column), phase-column headers with rename / reorder / resize, the legend, shape / line-style / label-position editing in the properties panel and the flowchart lint rules (<code>OGE_FLOWCHART_LINT_RULES</code>). <code>'bpmn'</code> still renders the flowchart data a diagram carries. Files stay valid BPMN 2.0 either way (see <em>Engine — flowchart profile</em>).",
         },
         {
           name: 'showPropertiesPanel',
@@ -76,13 +83,13 @@ export const OGE_BPMN_API: ApiSections = {
           type: 'boolean',
           default: 'true',
           description:
-            "The badge in the canvas corner — a bare logo with no chrome, removable exclusively from code via <code>false</code>. Branding is a courtesy, never a license term (unlike bpmn-js's mandatory watermark).",
+            "The badge in the canvas corner — a bare logo with no chrome, removable exclusively from code via <code>false</code> — and the small OGE UI mark in the bottom-right corner of <code>exportSvg()</code> / <code>exportPng()</code>, which <code>false</code> removes too. Branding is a courtesy, never a license term (unlike bpmn-js's mandatory watermark).",
         },
         {
           name: 'brandLogoUrl',
           type: 'string | undefined',
           description:
-            'Badge image URL (per instance, or app-wide via <code>provideOgeBpmnConfig({ brandLogoUrl })</code>); unset renders the built-in drawn mark — no bundled bitmap, no network dependency by default.',
+            'Badge image URL (per instance, or app-wide via <code>provideOgeBpmnConfig({ brandLogoUrl })</code>); unset renders the built-in drawn mark — no bundled bitmap, no network dependency by default. Also the default company logo in the export header band when it is a <code>data:image/*</code> or <code>http(s)</code> URL (relative URLs are ignored by the export).',
         },
         {
           name: 'Panel resizing',
@@ -163,6 +170,12 @@ export const OGE_BPMN_API: ApiSections = {
           description:
             'Tab cycles elements (never trapped on an empty selection — leave with Escape then Tab, announced in the canvas hint), arrows move the selection by one grid step, <code>C</code> arms the connect tool (Tab/arrows walk candidate targets, Enter commits), <code>A</code> appends a connected task, <code>H</code>/<code>L</code>/<code>S</code> switch to the hand / lasso / space tool (edit mode only), <code>F</code> zooms to fit, <code>F2</code>/Enter edit the label, Ctrl+C/X/V copy/cut/paste via the internal clipboard, Ctrl+A selects all, Ctrl+F opens the element search overlay, Escape cancels the active tool or drag. The selected element is exposed via <code>aria-activedescendant</code> and every action is narrated in a polite live region.',
         },
+        {
+          name: 'Phase column headers (flowchart)',
+          type: 'Enter / F2 · Delete · Alt+ArrowLeft / Alt+ArrowRight · Shift+ArrowLeft / Shift+ArrowRight · ArrowLeft / ArrowRight · Escape',
+          description:
+            'Each phase header is a focusable button named by <code>messages.flowchart.phaseHeaderLabel</code> (&quot;Phase {index}: {name}&quot;). <code>Enter</code>/<code>F2</code> opens the inline rename field (Enter commits, Escape cancels), <code>Delete</code> removes the column, <code>Alt+Arrow</code> moves it one position left / right, <code>Shift+Arrow</code> narrows / widens it by 10 diagram units (never below <code>PHASE_MIN_WIDTH</code>), a plain arrow moves focus to the neighbour column and <code>Escape</code> deselects. The drag grip on the right edge resizes with the pointer. Read-only and view mode keep focus and neighbour navigation only.',
+        },
       ],
     },
   ],
@@ -195,16 +208,16 @@ export const OGE_BPMN_API: ApiSections = {
             'Validates a JSON persistence envelope (see <code>fromBpmnJson</code>) and loads it, resetting undo history and fitting the viewport exactly like <code>importXml</code>. On a validation error the current diagram is left untouched and the error message is returned.',
         },
         {
-          name: 'exportSvg()',
+          name: 'exportSvg(options?: OgeBpmnSvgExportRequest)',
           type: 'string',
           description:
-            'Renders the current diagram as a self-contained static SVG string (neutral hardcoded colors, no grid or selection, <code>viewBox</code> fitted to the content) via <code>renderDiagramSvg</code> — writable to a file or embeddable as-is.',
+            'Renders the current diagram as a self-contained static SVG string (neutral hardcoded colors, no grid or selection, <code>viewBox</code> fitted to the content) via <code>renderDiagramSvg</code> — writable to a file or embeddable as-is. Options: <code>padding</code>, <code>legend</code> (default: the diagram&#39;s legend setting), and a header band above the diagram with a company logo — the editor&#39;s <code>brandLogoUrl</code>, or <code>logoUrl</code> for this export, <code>logoHeight</code> default 32 — and a <code>title</code>. The small OGE UI mark is drawn in the bottom-right corner by default and removed only with <code>showBranding</code> set to <code>false</code>. Logos must be <code>data:image/*</code> or <code>http(s)</code> URLs; anything else is ignored (an <code>http(s)</code> logo stays a reference in the SVG).',
         },
         {
-          name: 'exportPng(options?: OgeBpmnPngExportOptions)',
+          name: 'exportPng(options?: OgeBpmnPngExportOptions &amp; OgeBpmnSvgExportRequest)',
           type: 'Promise&lt;Blob | null&gt;',
           description:
-            'Rasterizes the SVG export onto a canvas and resolves a PNG blob (<code>pixelRatio</code> default 2, <code>background</code> default white, <code>padding</code>) — no library, nothing leaves the page. Resolves <code>null</code> where there is no canvas (server rendering, jsdom).',
+            'Rasterizes the SVG export onto a canvas and resolves a PNG blob (<code>pixelRatio</code> default 2, <code>background</code> default white, <code>padding</code>) — no library, nothing leaves the page. Takes the same header options as <code>exportSvg()</code> (<code>title</code>, <code>logoUrl</code>, <code>logoHeight</code>, <code>legend</code>); an <code>http(s)</code> logo is fetched and inlined as a <code>data:</code> URL first (a canvas never loads external images — the server must allow CORS) and left out when that fails. Resolves <code>null</code> where there is no canvas (server rendering, jsdom).',
         },
         {
           name: 'newDiagram()',
@@ -403,9 +416,15 @@ export const OGE_BPMN_API: ApiSections = {
         },
         {
           name: 'BpmnPaletteItemType',
-          type: "BpmnNodeType | 'pool'",
+          type: "BpmnStandardPaletteItemType | BpmnFlowPaletteItem | 'phase'",
           description:
-            'Everything the palette can place: node types plus the <code>&#39;pool&#39;</code> pseudo-entry, which creates a collaboration participant.',
+            'Everything the palette can place: the BPMN node types and the <code>&#39;pool&#39;</code> pseudo-entry (<code>BpmnStandardPaletteItemType</code>), the flowchart shapes (<code>&#39;flow:start&#39;</code>, <code>&#39;flow:end&#39;</code>, <code>&#39;flow:process&#39;</code>, <code>&#39;flow:decision&#39;</code>, <code>&#39;flow:data&#39;</code>, <code>&#39;flow:document&#39;</code>, <code>&#39;flow:manual&#39;</code>, <code>&#39;flow:junction&#39;</code>, <code>&#39;flow:note&#39;</code>) and the <code>&#39;phase&#39;</code> column, which is dropped onto a pool.',
+        },
+        {
+          name: 'OgeBpmnSvgExportRequest',
+          type: '{ padding?: number; legend?: boolean; title?: string; logoUrl?: string; logoHeight?: number }',
+          description:
+            'Options of <code>exportSvg()</code> (and, merged with <code>OgeBpmnPngExportOptions</code>, of <code>exportPng()</code>): padding, legend band on/off, and the header band&#39;s title, company logo (default: <code>brandLogoUrl</code>) and logo height.',
         },
       ],
     },
@@ -444,9 +463,21 @@ export const OGE_BPMN_API: ApiSections = {
         },
         {
           name: 'BpmnSvgExportOptions',
-          type: '{ padding?: number }',
+          type: '{ padding?: number; renderers?: OgeBpmnRenderers; legend?: boolean; legendLabels?: OgeBpmnFlowchartLegendLabels; branding?: OgeBpmnExportBranding }',
           description:
-            'Options of <code>renderDiagramSvg</code>: padding in diagram units added around the content bounds (default 20).',
+            'Options of <code>renderDiagramSvg</code>: padding in diagram units added around the content bounds (default 20), custom shape renderers, the flowchart legend band (default: the diagram&#39;s own setting) with its localized texts, and the export branding.',
+        },
+        {
+          name: 'OgeBpmnExportBranding',
+          type: '{ ogeMark?: boolean; ogeMarkLabel?: string; logoUrl?: string; logoHeight?: number; logoWidth?: number; title?: string }',
+          description:
+            'Branding of an exported SVG/PNG: an optional company logo and title in a header band (<code>EXPORT_HEADER_HEIGHT</code>, 48 units) above the diagram, plus the small OGE UI mark in the bottom-right corner — <code>ogeMark</code> default true, <code>ogeMarkLabel</code> default <code>&#39;OGE UI&#39;</code>; a courtesy, never a license term. <code>logoHeight</code> defaults to 32, <code>logoWidth</code> to 3 × the height (aspect ratio kept inside the box). The editor fills it from <code>showBranding</code>, <code>brandLogoUrl</code> and the export options.',
+        },
+        {
+          name: 'isSafeBpmnLogoUrl(url) / inlineBpmnLogoUrl(url, fetcher?)',
+          type: '(url: string | undefined) =&gt; boolean · Promise&lt;string | undefined&gt;',
+          description:
+            'The logo URL gate — true only for <code>data:image/(png|jpeg|gif|webp|svg+xml)</code> and <code>http(s)</code> URLs — and the PNG helper that fetches an <code>http(s)</code> logo and returns it as a <code>data:</code> URL (resolves <code>undefined</code> on any failure; <code>data:</code> URLs pass through).',
         },
         {
           name: 'createEmptyDiagram(processId?)',
@@ -586,6 +617,101 @@ export const OGE_BPMN_API: ApiSections = {
       ],
     },
     {
+      title: 'Engine — flowchart profile',
+      entries: [
+        {
+          name: 'BpmnFlowShape / BPMN_FLOW_SHAPES',
+          type: "'terminator' | 'process' | 'decision' | 'data' | 'document' | 'manual' | 'junction' | 'note'",
+          description:
+            'The flowchart shapes. Each keeps a BPMN semantic type (<code>FLOW_SHAPE_TYPES</code>) so the file stays valid BPMN 2.0: a terminator is a <code>startEvent</code> or <code>endEvent</code> (rounded capsule), process / data (parallelogram) / document (wavy bottom) / manual operation (trapezoid) are <code>task</code>s, a decision is an <code>exclusiveGateway</code> (diamond), a junction (merge / split dot) an <code>exclusiveGateway</code> or <code>parallelGateway</code>, and a note a boxed <code>textAnnotation</code>. <code>FLOW_SHAPE_ALLOWED_TYPES</code> lists every type a shape may be stored as; <code>FLOW_SHAPE_SIZES</code> / <code>FLOW_SHAPE_MIN_SIZES</code> the default and minimum sizes. Stored on the node as <code>shape</code>.',
+        },
+        {
+          name: 'BpmnLineStyle / BPMN_LINE_STYLES',
+          type: "'solid' | 'dashed' | 'dotted'",
+          description:
+            'Stroke style of a sequence flow or association (<code>lineStyle</code>; undefined = solid). The legend&#39;s default meanings: solid &quot;Flow / yes&quot;, dashed &quot;No / loop back&quot;, dotted &quot;Reference&quot;. <code>labelPosition</code> (0 = source … 1 = target) anchors an edge label along its path; <code>lineStyleDashArray(style)</code> gives the SVG dash pattern.',
+        },
+        {
+          name: 'BpmnPhase / BpmnPhaseSet',
+          type: '{ id; name; width } · { poolId; headerHeight; phases }',
+          description:
+            'Phase columns: header bands drawn above a pool (default <code>PHASE_HEADER_HEIGHT</code> 40, width <code>PHASE_DEFAULT_WIDTH</code> 240, minimum <code>PHASE_MIN_WIDTH</code> 80) with separators down through every lane. Purely visual — nodes are never owned by a phase; the last column stretches to the pool&#39;s right edge. <code>phaseSetOf(model, poolId)</code>, <code>phaseColumnRects(model, poolId)</code> and <code>phaseSetWidth(set)</code> read the geometry.',
+        },
+        {
+          name: 'BpmnFlowchartMeta',
+          type: "{ profile?: 'bpmn' | 'flowchart'; phaseSets: readonly BpmnPhaseSet[]; legend?: { visible: boolean; position: 'top' | 'bottom' } }",
+          description:
+            'Diagram-level flowchart data (<code>BpmnDiagram.flowchart</code>; undefined for plain BPMN): the authoring profile, the phase sets and the legend band. <code>isFlowchartDiagram(model)</code> tells whether a diagram carries flowchart data.',
+        },
+        {
+          name: 'Legend',
+          type: 'bpmnLegendEntries(model) · bpmnLegendLayout(entries, labels?) · isLegendVisible(model)',
+          description:
+            'The legend band (<code>LEGEND_BAND_HEIGHT</code> 34) lists every flowchart shape and line style in use, in canonical order (terminators split into start / end when both occur), above or below the diagram. Shown on the canvas and in exports; texts come from <code>messages.flowchart.legend</code> (<code>OgeBpmnFlowchartLegendLabels</code>, English defaults <code>OGE_FLOWCHART_LEGEND_LABELS</code>).',
+        },
+        {
+          name: 'OGE_FLOWCHART_NAMESPACE',
+          type: "'http://ogeui.com/schema/bpmn/flowchart/1.0'",
+          description:
+            'The persistence namespace. Shapes, line styles and label positions are <code>oge:shape</code> / <code>oge:lineStyle</code> / <code>oge:labelPosition</code> attributes; phases and the legend live in an <code>&lt;oge:flowchart&gt;</code> process extension element (<code>&lt;oge:phases poolRef headerHeight&gt;&lt;oge:phase id name width /&gt;&lt;/oge:phases&gt;&lt;oge:legend visible position /&gt;</code>). Every file stays valid BPMN 2.0 — other modelers show the plain BPMN elements and keep the attributes. Any prefix bound to the namespace is read; the writer uses <code>oge</code>.',
+        },
+        {
+          name: 'liftFlowchart(model) / lowerFlowchart(model)',
+          type: '(model: BpmnDiagram) =&gt; BpmnDiagram',
+          description:
+            'The reader&#39;s and writer&#39;s halves of the mapping: <code>liftFlowchart</code> moves the namespaced attributes and the extension element into the typed fields (<code>shape</code>, <code>lineStyle</code>, <code>labelPosition</code>, <code>flowchart</code>); <code>lowerFlowchart</code> folds them back and declares the namespace when it is used. A diagram without flowchart data passes through unchanged, so plain BPMN output stays byte-identical. The JSON envelope carries the typed fields as is.',
+        },
+        {
+          name: 'setFlowShapeCommand(id, shape, options?)',
+          type: "(id: string, shape: BpmnFlowShape | undefined, options?: { terminator?: 'start' | 'end' }) =&gt; BpmnCommand",
+          description:
+            'Gives a node a flowchart shape, or with <code>undefined</code> back the standard BPMN look. When the node&#39;s type cannot carry the shape it is morphed (a task becomes an exclusive gateway for a decision; a terminator becomes a start or end event from its connections or the <code>terminator</code> option); the node keeps its center, takes the shape&#39;s default size and its edges are re-routed. <code>canSetFlowShape(model, id, shape)</code> returns the denial reason (<code>BpmnFlowShapeDenial</code>) or null.',
+        },
+        {
+          name: 'setEdgeStyleCommand(ids, patch)',
+          type: '(ids: readonly string[], patch: BpmnEdgeStylePatch) =&gt; BpmnCommand',
+          description:
+            'Sets the <code>lineStyle</code> and/or <code>labelPosition</code> of sequence flows and associations (other edge kinds are skipped); <code>null</code> clears a field, <code>&#39;solid&#39;</code> is stored as no style, positions are clamped to 0 … 1.',
+        },
+        {
+          name: 'addPhaseCommand / renamePhaseCommand / resizePhaseCommand / movePhaseCommand / removePhasesCommand',
+          type: '(poolId, options?: BpmnAddPhaseOptions) · (phaseId, name) · (phaseId, width) · (phaseId, toIndex) · (phaseIds)',
+          description:
+            'Phase column editing, one undo step each. <code>addPhaseCommand</code> creates the pool&#39;s phase set on first use, takes the still-uncovered pool width (or the default) and grows the pool when the columns no longer fit (<code>{ id?, name?, width?, afterId? }</code>); resize clamps to <code>PHASE_MIN_WIDTH</code>; removing the last column drops the set. <code>findPhase(model, phaseId)</code> and <code>generatePhaseId(model)</code> help; <code>pruneFlowchart</code> runs after every delete so phase data never dangles.',
+        },
+        {
+          name: 'setLegendCommand(patch) / setFlowchartProfileCommand(profile)',
+          type: "({ visible?: boolean; position?: 'top' | 'bottom' }) · ('bpmn' | 'flowchart') =&gt; BpmnCommand",
+          description:
+            'Switches the legend on / off or moves it, and records which profile the diagram was authored with (<code>&lt;oge:flowchart profile&gt;</code>).',
+        },
+        {
+          name: 'OGE_FLOWCHART_PALETTE_ITEMS',
+          type: 'readonly BpmnPaletteItemType[]',
+          description:
+            'The flowchart palette, in order: <code>&#39;flow:start&#39;</code>, <code>&#39;flow:end&#39;</code>, <code>&#39;flow:process&#39;</code>, <code>&#39;flow:decision&#39;</code>, <code>&#39;flow:data&#39;</code>, <code>&#39;flow:document&#39;</code>, <code>&#39;flow:manual&#39;</code>, <code>&#39;flow:junction&#39;</code>, <code>&#39;flow:note&#39;</code>, <code>&#39;pool&#39;</code>, <code>&#39;phase&#39;</code>. <code>flowPaletteTarget(item)</code> maps an entry to the node type and shape it places; <code>isFlowPaletteItem(item)</code> tests for <code>&#39;flow:*&#39;</code>.',
+        },
+        {
+          name: 'bpmnPaletteLabels(messages) / bpmnPaletteLabel(messages, item)',
+          type: 'Readonly&lt;Record&lt;BpmnPaletteItemType, string&gt;&gt; · string',
+          description:
+            'Every palette label — <code>messages.paletteLabels</code> for BPMN entries merged with <code>messages.flowchart.palette</code> for <code>&#39;flow:*&#39;</code> and <code>&#39;phase&#39;</code> — handy for custom palettes.',
+        },
+        {
+          name: 'bpmnFlowPaletteGlyph(item)',
+          type: '(item: BpmnPaletteItemType) =&gt; BpmnFlowPaletteGlyph | null',
+          description:
+            'The 24×24 palette icon of a <code>&#39;flow:*&#39;</code> or <code>&#39;phase&#39;</code> entry (<code>{ path, transform, filled }</code>), or null for BPMN entries.',
+        },
+        {
+          name: 'CSS variables',
+          type: '--oge-bpmn-phase-header-bg · --oge-bpmn-phase-header-color',
+          description:
+            'Fill and text color of the phase column headers on the canvas (defaults <code>#0f5257</code> and <code>#fff</code>). Exports use the same fixed colors so files look identical everywhere.',
+        },
+      ],
+    },
+    {
       title: 'Validation',
       entries: [
         {
@@ -626,6 +752,12 @@ export const OGE_BPMN_API: ApiSections = {
           type: 'readonly OgeBpmnLintRule[]',
           description:
             'The bpmnlint-like built-ins: <code>start-event-required</code>, <code>end-event-required</code>, <code>no-disconnected</code>, <code>superfluous-gateway</code> (a gateway must fork or join), <code>conditional-flows</code> (exclusive-gateway conditions and default flow), <code>no-implicit-split</code>, <code>no-implicit-join</code>, <code>label-required</code>, <code>no-duplicate-ids</code>, <code>sub-process-start-event</code>, <code>message-flow-pools</code>, <code>boundary-event-attached</code> and <code>no-unreachable</code>.',
+        },
+        {
+          name: 'OGE_FLOWCHART_LINT_RULES',
+          type: 'readonly OgeBpmnLintRule[]',
+          description:
+            'The flowchart profile&#39;s rule set (used instead of the defaults when <code>profile</code> is <code>&#39;flowchart&#39;</code>; <code>lintRules</code> still merges over it): <code>start-event-required</code>, <code>end-event-required</code>, <code>no-disconnected</code>, a flowchart <code>label-required</code> (junction dots and terminators exempt), <code>decision-branches</code> (a decision forks into two or more flows, each labelled, e.g. Yes / No), <code>phase-name</code> (info), <code>no-duplicate-ids</code> and <code>no-unreachable</code>. Gateway-semantics rules (conditions, implicit split / join, superfluous gateway) do not apply to algorithm charts.',
         },
         {
           name: 'lintBpmnDiagram(model, rules?, messages?)',
@@ -866,9 +998,9 @@ export const OGE_BPMN_CONFIG_API: ApiSections = {
         },
         {
           name: 'paletteLabels',
-          type: 'Readonly&lt;Record&lt;BpmnPaletteItemType, string&gt;&gt;',
+          type: 'Readonly&lt;Record&lt;BpmnStandardPaletteItemType, string&gt;&gt;',
           description:
-            'Label (tooltip + aria label) of each palette entry, per palette item type (including <code>&#39;pool&#39;</code>) — a full record, so an override supplies every key.',
+            'Label (tooltip + aria label) of each BPMN palette entry, per palette item type (including <code>&#39;pool&#39;</code>) — a full record, so an override supplies every key. The flowchart entries are labelled by <code>flowchart.palette</code>.',
         },
         {
           name: 'tools',
@@ -910,6 +1042,12 @@ export const OGE_BPMN_CONFIG_API: ApiSections = {
           type: 'Readonly&lt;Record&lt;BpmnElementNameKey, string&gt;&gt;',
           description:
             'Fallback display name per element type — node/edge types plus pools and lanes — used when an element has no name.',
+        },
+        {
+          name: 'flowchart',
+          type: 'Partial&lt;OgeBpmnFlowchartMessages&gt;',
+          description:
+            'The flowchart profile strings — palette labels of the <code>&#39;flow:*&#39;</code> and <code>&#39;phase&#39;</code> entries, legend texts, the shape / line-style / label-position / phase / legend fields of the properties panel, the phase header and resize-grip names and the phase announcements. Optional and partial: missing keys (nested <code>palette</code>, <code>legend.shapes</code>, <code>legend.lines</code> and <code>announcements</code> included) fall back to <code>OGE_DEFAULT_BPMN_FLOWCHART_MESSAGES</code>.',
         },
         {
           name: 'lint / extensions / camunda',
@@ -963,6 +1101,53 @@ export const OGE_BPMN_CONFIG_API: ApiSections = {
           type: 'string',
           description:
             'The lanes section of the pool panel: heading, "Add lane" button, per-lane "Remove" button (<code>{name}</code>) and lane name input aria label (<code>{name}</code>).',
+        },
+      ],
+    },
+    {
+      title: 'OgeBpmnFlowchartMessages',
+      entries: [
+        {
+          name: 'palette',
+          type: "Readonly&lt;Record&lt;BpmnFlowPaletteItem | 'phase', string&gt;&gt;",
+          description:
+            'Palette labels: Start, End, Process, Decision, Data input, Document / output, Manual operation, Merge / split, Note and Phase column.',
+        },
+        {
+          name: 'legend',
+          type: 'OgeBpmnFlowchartLegendLabels',
+          description:
+            'Legend texts, also used in exports and as shape names in the UI: <code>title</code>, <code>start</code>, <code>end</code>, <code>shapes</code> (per <code>BpmnFlowShape</code>) and <code>lines</code> (per <code>BpmnLineStyle</code>).',
+        },
+        {
+          name: 'shape / shapeNone / terminatorKind / lineStyle / labelPosition',
+          type: 'string',
+          description:
+            'Properties panel: the shape select, its &quot;Standard BPMN&quot; option, the start / end select of a terminator, the line style select and the label position slider.',
+        },
+        {
+          name: 'phase / phaseName / phaseWidth / phaseAdd / phaseDelete / phaseMoveLeft / phaseMoveRight',
+          type: 'string',
+          description:
+            'The phase column group of the panel and its actions (add, delete, move left / right).',
+        },
+        {
+          name: 'phaseHeaderLabel / phaseResizeLabel',
+          type: 'string templates',
+          description:
+            'Accessible names of a phase header (<code>{index}</code>, <code>{name}</code>; default &quot;Phase {index}: {name}&quot;) and of its resize grip (<code>{name}</code>).',
+        },
+        {
+          name: 'legendVisible / legendPosition / legendTop / legendBottom / laneColor',
+          type: 'string',
+          description:
+            'The legend toggle and position select, and the lane / pool background color field.',
+        },
+        {
+          name: 'announcements',
+          type: '{ phaseAdded; phaseRemoved; phaseDenied; phaseResized; shapeChanged }',
+          description:
+            'Live-region texts after a phase is added, removed, dropped outside a pool, resized (<code>{name}</code>, <code>{width}</code>) and after a shape change (<code>{shape}</code>).',
         },
       ],
     },
@@ -1063,6 +1248,12 @@ export const OGE_BPMN_CONFIG_API: ApiSections = {
           type: 'OgeBpmnConfig / OgeBpmnMessages',
           description:
             'The built-in defaults — handy as a base for wholesale message replacement.',
+        },
+        {
+          name: 'OGE_DEFAULT_BPMN_FLOWCHART_MESSAGES',
+          type: 'OgeBpmnFlowchartMessages',
+          description:
+            'The English flowchart strings that fill a missing or partial <code>messages.flowchart</code> block.',
         },
         {
           name: 'OGE_DEFAULT_BPMN_COLOR_PRESETS',

@@ -238,6 +238,11 @@
           "role=\"application\" canvas",
           "Tab / Shift+Tab · arrows (Shift = 1px) · C · A · H / L / S · F2 / Enter · Delete · Ctrl+Z / Ctrl+Y · Ctrl+C / Ctrl+X / Ctrl+V · Ctrl+A · Ctrl+F · + / − / F · Escape",
           "Tab cycles elements (never trapped on an empty selection — leave with Escape then Tab, announced in the canvas hint), arrows move the selection by one grid step, `C` arms the connect tool (Tab/arrows walk candidate targets, Enter commits), `A` appends a connected task, `H`/`L`/`S` switch to the hand / lasso / space tool (edit mode only), `F` zooms to fit, `F2`/Enter edit the label, Ctrl+C/X/V copy/cut/paste via the internal clipboard, Ctrl+A selects all, Ctrl+F opens the element search overlay, Escape cancels the active tool or drag. The selected element is exposed via `aria-activedescendant` and every action is narrated in a polite live region."
+        ],
+        [
+          "Phase column headers (flowchart)",
+          "Enter / F2 · Delete · Alt+ArrowLeft / Alt+ArrowRight · Shift+ArrowLeft / Shift+ArrowRight · ArrowLeft / ArrowRight · Escape",
+          "Each phase header is a focusable button named by `messages.flowchart.phaseHeaderLabel` (\"Phase {index}: {name}\"). `Enter`/`F2` opens the inline rename field (Enter commits, Escape cancels), `Delete` removes the column, `Alt+Arrow` moves it one position left / right, `Shift+Arrow` narrows / widens it by 10 diagram units (never below `PHASE_MIN_WIDTH`), a plain arrow moves focus to the neighbour column and `Escape` deselects. The drag grip on the right edge resizes with the pointer. Read-only and view mode keep focus and neighbour navigation only."
         ]
       ]
     },

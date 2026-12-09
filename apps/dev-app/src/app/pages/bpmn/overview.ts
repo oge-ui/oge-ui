@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   afterNextRender,
   inject,
   signal,
@@ -25,11 +26,14 @@ import {
 import {
   AUTOSAVE_SNIPPET,
   CONFIG_SNIPPET,
+  EXPORT_BRANDING_SNIPPET,
+  FLOWCHART_SNIPPET,
   GETTING_STARTED_SNIPPET,
   IMPORT_EXPORT_SNIPPET,
   OVERLAYS_SNIPPET,
   READONLY_SNIPPET,
   SAMPLE_BPMN_XML,
+  SAMPLE_FLOWCHART_XML,
 } from './overview-snippets';
 
 const SECTIONS = [
@@ -38,6 +42,8 @@ const SECTIONS = [
   'Autosave & persistence',
   'Overlays & monitoring',
   'Read-only viewer',
+  'Flowchart profile',
+  'Export branding',
   'Configuration & i18n',
 ] as const;
 
@@ -299,6 +305,58 @@ const BADGE_HTML = (count: number): string =>
       </app-demo-card>
 
       <app-demo-card
+        [chips]="['profile', 'phase columns', 'legend', 'line styles']"
+        heading="Flowchart profile"
+        description='<code>profile="flowchart"</code> turns the modeler into an algorithm-chart editor: the palette offers start / end terminators, process, decision, data input, document, manual operation, merge / split and note shapes plus pools and phase columns; the properties panel switches shapes and edge line styles (solid, dashed, dotted) and moves edge labels along the path. Phase columns are header bands above a pool — click a header to select it, <code>Enter</code> / <code>F2</code> renames, <code>Delete</code> removes, <code>Alt+Arrow</code> reorders and <code>Shift+Arrow</code> resizes. The legend lists every shape and line style in use. Everything is stored in <code>oge:</code> attributes and an <code>&amp;lt;oge:flowchart&amp;gt;</code> extension element, so the file stays valid BPMN 2.0 and opens in any modeler; the profile also swaps in flowchart lint rules (labelled decision branches, named phases).'
+        [code]="flowchartSnippet"
+        language="ts"
+      >
+        <oge-bpmn-editor
+          #flow
+          style="height: 520px"
+          profile="flowchart"
+          [lint]="true"
+          [messages]="{ canvasLabel: 'Flowchart diagram' }"
+        />
+      </app-demo-card>
+
+      <app-demo-card
+        [chips]="['exportPng', 'exportSvg', 'company logo', 'title']"
+        heading="Export branding"
+        description='<code>exportSvg()</code> and <code>exportPng()</code> take an optional header: a company logo (the editor&#39;s <code>brandLogoUrl</code>, or <code>logoUrl</code> per export) and a <code>title</code> in a band above the diagram. The small OGE UI mark sits in the bottom-right corner by default and is removed only with <code>[showBranding]="false"</code>. Logos must be <code>data:image/*</code> or <code>http(s)</code> URLs; the PNG export fetches and inlines an <code>http(s)</code> logo first (the server must allow CORS), and leaves it out when that fails.'
+        [code]="exportBrandingSnippet"
+        language="ts"
+      >
+        <oge-bpmn-editor
+          #branded
+          style="height: 360px"
+          profile="flowchart"
+          [readOnly]="true"
+          [messages]="{ canvasLabel: 'Export branding diagram' }"
+        />
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            data-testid="bpmn-export-png"
+            class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-[13px] font-medium text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20"
+            (click)="exportBranded()"
+          >
+            Export PNG
+          </button>
+          <p class="text-sm text-gray-500 dark:text-gray-400">
+            {{ exportStatus() }}
+          </p>
+        </div>
+        @if (exportPreview(); as preview) {
+          <img
+            class="mt-3 max-w-full rounded-lg border border-gray-200 bg-white dark:border-gray-700"
+            alt="Exported PNG with company logo, title and OGE UI mark"
+            [src]="preview"
+          />
+        }
+      </app-demo-card>
+
+      <app-demo-card
         [chips]="['[messages]', 'provideOgeBpmnConfig', 'i18n']"
         heading="Configuration & i18n"
         description="Every user-facing string — palette labels, tool strip, align flyout, search overlay, properties panel, context-pad actions, live-region announcement templates, the canvas name and hint — lives in <code>OgeBpmnMessages</code>. Override per instance with <code>[messages]</code> (Turkish below) or app-wide with <code>provideOgeBpmnConfig()</code>, which also sets <code>gridSize</code>, <code>snapThreshold</code>, the zoom bounds, <code>autoSaveDebounceMs</code> and the panel&#39;s fill <code>colorPresets</code>."
@@ -360,6 +418,8 @@ export class BpmnOverviewPage {
   protected readonly overlaysSnippet = OVERLAYS_SNIPPET;
   protected readonly readonlySnippet = READONLY_SNIPPET;
   protected readonly configSnippet = CONFIG_SNIPPET;
+  protected readonly flowchartSnippet = FLOWCHART_SNIPPET;
+  protected readonly exportBrandingSnippet = EXPORT_BRANDING_SNIPPET;
 
   protected readonly zoom = signal(1);
   protected readonly zoomPct = () => Math.round(this.zoom() * 100);
@@ -371,11 +431,17 @@ export class BpmnOverviewPage {
     'Nothing saved yet — place an element to trigger the stream.',
   );
   protected readonly overlayStatus = signal('No badges yet.');
+  protected readonly exportStatus = signal(
+    'Exports the diagram above with the site logo and a title.',
+  );
+  protected readonly exportPreview = signal<string | null>(null);
 
   private readonly io = viewChild<OgeBpmnEditor>('io');
   private readonly saver = viewChild<OgeBpmnEditor>('saver');
   private readonly monitor = viewChild<OgeBpmnEditor>('monitor');
   private readonly viewer = viewChild<OgeBpmnEditor>('viewer');
+  private readonly flow = viewChild<OgeBpmnEditor>('flow');
+  private readonly branded = viewChild<OgeBpmnEditor>('branded');
 
   private badgeCount = 0;
 
@@ -413,7 +479,38 @@ export class BpmnOverviewPage {
     afterNextRender(() => {
       void this.viewer()?.importXml(SAMPLE_BPMN_XML);
       void this.monitor()?.importXml(SAMPLE_BPMN_XML);
+      void this.flow()?.importXml(SAMPLE_FLOWCHART_XML);
+      void this.branded()?.importXml(SAMPLE_FLOWCHART_XML);
     });
+    inject(DestroyRef).onDestroy(() => this.revokePreview());
+  }
+
+  /** PNG export with a header band: the site logo (absolute URL) and a title. */
+  protected async exportBranded(): Promise<void> {
+    const editor = this.branded();
+    if (!editor) {
+      return;
+    }
+    const png = await editor.exportPng({
+      title: 'Change request',
+      // relative URLs are ignored — export logos are data: or http(s) only
+      logoUrl: new URL('/favicon-192.png', document.baseURI).href,
+      logoHeight: 28,
+    });
+    if (png === null) {
+      this.exportStatus.set('No canvas available in this environment.');
+      return;
+    }
+    this.revokePreview();
+    this.exportPreview.set(URL.createObjectURL(png));
+    this.exportStatus.set(`Exported ${png.size} bytes.`);
+  }
+
+  private revokePreview(): void {
+    const url = this.exportPreview();
+    if (url !== null) {
+      URL.revokeObjectURL(url);
+    }
   }
 
   protected onXmlInput(event: Event): void {
