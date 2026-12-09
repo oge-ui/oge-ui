@@ -142,7 +142,7 @@ import {
 } from './geometry';
 import type { BpmnDiagramJson } from './bpmn-json';
 import { fromBpmnJson, toBpmnJson } from './bpmn-json';
-import { renderDiagramSvg } from './svg-export';
+import { inlineBpmnLogoUrl, renderDiagramSvg } from './svg-export';
 import { wrapBpmnLabel } from './label-wrap';
 export { wrapBpmnLabel } from './label-wrap';
 import {
@@ -529,6 +529,22 @@ export interface OgeBpmnEditorHost {
   contextPadProvider?(): OgeBpmnContextPadProvider | undefined;
   /** Per-type shape overrides (`renderers`). */
   renderers?(): OgeBpmnRenderers | undefined;
+  /** Whether the OGE UI mark is shown (badge and exports). Default true. */
+  showBranding?(): boolean;
+}
+
+/** Options of the editor's `exportSvg()` / `exportPng()`. */
+export interface OgeBpmnSvgExportRequest {
+  /** Padding in diagram units around the content. Default 20. */
+  readonly padding?: number;
+  /** Draws the flowchart legend band; default: the diagram's legend setting. */
+  readonly legend?: boolean;
+  /** Title printed next to the company logo in the export header. */
+  readonly title?: string;
+  /** Company logo for this export; default: the editor's `brandLogoUrl`. */
+  readonly logoUrl?: string;
+  /** Logo height in diagram units. Default 32. */
+  readonly logoHeight?: number;
 }
 
 const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
@@ -1220,11 +1236,34 @@ export class OgeBpmnEditorCore {
    * (neutral hardcoded colors, no grid or selection) via `renderDiagramSvg`,
    * with the `renderers` overrides applied.
    */
-  exportSvg(options: { readonly padding?: number } = {}): string {
+  exportSvg(options: OgeBpmnSvgExportRequest = {}): string {
     return renderDiagramSvg(this.diagram(), {
-      ...options,
+      padding: options.padding,
+      ...(options.legend !== undefined ? { legend: options.legend } : {}),
       renderers: this.host.renderers?.(),
+      branding: {
+        ogeMark: this.host.showBranding?.() ?? true,
+        logoUrl: options.logoUrl ?? this.brandLogoSrc(),
+        ...(options.title !== undefined ? { title: options.title } : {}),
+        ...(options.logoHeight !== undefined
+          ? { logoHeight: options.logoHeight }
+          : {}),
+      },
     });
+  }
+
+  /**
+   * The SVG export prepared for rasterizing: an `http(s)` company logo is
+   * fetched and inlined as a `data:` URL first (a canvas never loads
+   * external resources); when that fails the logo is left out.
+   */
+  async exportSvgForRaster(
+    options: OgeBpmnSvgExportRequest = {},
+  ): Promise<string> {
+    const logoUrl = await inlineBpmnLogoUrl(
+      options.logoUrl ?? this.brandLogoSrc(),
+    );
+    return this.exportSvg({ ...options, logoUrl: logoUrl ?? '' });
   }
 
   /**

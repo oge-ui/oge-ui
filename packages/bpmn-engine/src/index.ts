@@ -345,7 +345,11 @@ export {
 } from './lib/bpmn-json';
 export {
   bpmnSvgSize,
+  EXPORT_HEADER_HEIGHT,
+  inlineBpmnLogoUrl,
+  isSafeBpmnLogoUrl,
   renderDiagramSvg,
+  type OgeBpmnExportBranding,
   type BpmnSvgExportOptions,
   type OgeBpmnPngExportOptions,
 } from './lib/svg-export';
@@ -427,6 +431,7 @@ export {
   type BpmnWheelInput,
   type OgeBpmnEditorEmitter,
   type OgeBpmnEditorHost,
+  type OgeBpmnSvgExportRequest,
   type OgeBpmnEditorMode,
 } from './lib/editor-core';
 export {

@@ -36,6 +36,7 @@ import {
   type OgeBpmnOverlay,
   type OgeBpmnSelectionEvent,
   ogeCheckBpmnLicense,
+  type OgeBpmnSvgExportRequest,
 } from '@oge-ui/bpmn-engine';
 import { useOgeBpmnConfig } from './bpmn-config';
 import { BpmnPalette } from './bpmn-palette';
@@ -152,9 +153,11 @@ export interface OgeBpmnEditorHandle {
   /** Validates and loads a JSON envelope; returns the error on failure. */
   importJson(value: unknown): { error?: string };
   /** Renders the current diagram as a self-contained static SVG string. */
-  exportSvg(): string;
+  exportSvg(options?: OgeBpmnSvgExportRequest): string;
   /** Rasterizes the SVG export to a PNG blob (null without a canvas). */
-  exportPng(options?: OgeBpmnPngExportOptions): Promise<Blob | null>;
+  exportPng(
+    options?: OgeBpmnPngExportOptions & OgeBpmnSvgExportRequest,
+  ): Promise<Blob | null>;
   /** Validates the diagram and returns every issue (live linting or not). */
   validate(): readonly OgeBpmnLintIssue[];
   /** Replaces the diagram with an empty one and resets history and viewport. */
@@ -268,6 +271,7 @@ export const OgeBpmnEditor = forwardRef<
       },
       snapEnabled: () => latest.current.props.snapEnabled ?? true,
       brandLogoUrl: () => latest.current.props.brandLogoUrl,
+      showBranding: () => latest.current.props.showBranding ?? true,
       messages: () => latest.current.props.messages ?? {},
       config: () => latest.current.config,
       hostElement: () => hostRef.current,
@@ -346,14 +350,9 @@ export const OgeBpmnEditor = forwardRef<
       exportXml: () => core.exportXml(),
       exportJson: () => core.exportJson(),
       importJson: (value) => core.importJson(value),
-      exportSvg: () => core.exportSvg(),
-      exportPng: (options = {}) =>
-        rasterizeBpmnSvg(
-          core.exportSvg(
-            options.padding !== undefined ? { padding: options.padding } : {},
-          ),
-          options,
-        ),
+      exportSvg: (options = {}) => core.exportSvg(options),
+      exportPng: async (options = {}) =>
+        rasterizeBpmnSvg(await core.exportSvgForRaster(options), options),
       validate: () => core.validate(),
       newDiagram: () => core.newDiagram(),
       zoomToFit: () => core.zoomToFit(),

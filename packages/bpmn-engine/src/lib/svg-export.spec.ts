@@ -8,7 +8,9 @@ function count(svg: string, pattern: RegExp): number {
 
 describe('renderDiagramSvg', () => {
   it('renders every shape and edge of the demo model with a fitted viewBox', () => {
-    const svg = renderDiagramSvg(DEMO_EXPECTED_MODEL);
+    const svg = renderDiagramSvg(DEMO_EXPECTED_MODEL, {
+      branding: { ogeMark: false },
+    });
     expect(svg).toMatch(
       /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="-?\d+ -?\d+ \d+ \d+"/,
     );

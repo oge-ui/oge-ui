@@ -41,6 +41,7 @@ import {
   type OgeBpmnReactivity,
   type OgeBpmnSelectionEvent,
   ogeCheckBpmnLicense,
+  type OgeBpmnSvgExportRequest,
 } from '@oge-ui/bpmn-engine';
 import { OGE_BPMN_CONFIG } from '../config';
 import { OgeBpmnPalette } from './bpmn-palette';
@@ -1681,6 +1682,7 @@ export class OgeBpmnEditor {
     setMode: (mode) => this.mode.set(mode),
     snapEnabled: () => this.snapEnabled(),
     brandLogoUrl: () => this.brandLogoUrl(),
+    showBranding: () => this.showBranding(),
     messages: () => this.messages(),
     config: () => this.config,
     hostElement: () => this.hostRef.nativeElement,
@@ -1787,19 +1789,19 @@ export class OgeBpmnEditor {
    * Renders the current diagram as a self-contained static SVG string
    * (neutral hardcoded colors, no grid or selection) via `renderDiagramSvg`.
    */
-  exportSvg(): string {
-    return this.core.exportSvg();
+  exportSvg(options: OgeBpmnSvgExportRequest = {}): string {
+    return this.core.exportSvg(options);
   }
 
   /**
    * Rasterizes the SVG export to a PNG blob (canvas, no library). Resolves
    * null where there is no canvas (server rendering, tests).
    */
-  exportPng(options: OgeBpmnPngExportOptions = {}): Promise<Blob | null> {
+  async exportPng(
+    options: OgeBpmnPngExportOptions & OgeBpmnSvgExportRequest = {},
+  ): Promise<Blob | null> {
     return rasterizeBpmnSvg(
-      this.core.exportSvg(
-        options.padding !== undefined ? { padding: options.padding } : {},
-      ),
+      await this.core.exportSvgForRaster(options),
       options,
     );
   }
