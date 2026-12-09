@@ -1,3 +1,4 @@
+import { lowerFlowchart } from './flowchart';
 import type {
   BpmnDiagram,
   BpmnEdge,
@@ -82,7 +83,8 @@ const DEFAULT_ROOT = '\u0000default';
  * participant with a `processRef`, grouping nodes by their `poolId`; single-process models
  * serialize exactly as before.
  */
-export function writeBpmnXml(model: BpmnDiagram): string {
+export function writeBpmnXml(input: BpmnDiagram): string {
+  const model = lowerFlowchart(input);
   const lines: string[] = [];
   lines.push('<?xml version="1.0" encoding="UTF-8"?>');
 
@@ -122,7 +124,8 @@ export function writeBpmnXml(model: BpmnDiagram): string {
     pools.length > 0 &&
     (byParent.get(DEFAULT_ROOT) ?? []).length === 0 &&
     model.processName === undefined &&
-    !model.isExecutable;
+    !model.isExecutable &&
+    (model.processExtensionElements ?? []).length === 0;
   if (!skipDefault) {
     lines.push(
       `  <bpmn:process${formatAttrs([

@@ -114,6 +114,57 @@ export type BpmnEdgeType =
   'sequenceFlow' | 'association' | 'messageFlow' | 'dataAssociation';
 
 /**
+ * Flowchart shape of a node (flowchart profile). Each shape keeps a BPMN
+ * semantic type (see `FLOW_SHAPE_TYPES`), so files stay valid BPMN 2.0; the
+ * shape is persisted as `oge:shape` and only changes how the node is drawn.
+ */
+export type BpmnFlowShape =
+  | 'terminator'
+  | 'process'
+  | 'decision'
+  | 'data'
+  | 'document'
+  | 'manual'
+  | 'junction'
+  | 'note';
+
+/** Stroke style of a flowchart edge, persisted as `oge:lineStyle`. */
+export type BpmnLineStyle = 'solid' | 'dashed' | 'dotted';
+
+/**
+ * A vertical phase column of a pool (flowchart profile): a header band above
+ * the pool plus a separator, purely visual — nodes are never owned by a phase.
+ */
+export interface BpmnPhase {
+  readonly id: string;
+  readonly name: string;
+  /** Column width in diagram units. */
+  readonly width: number;
+}
+
+/** The ordered phase columns of one pool, left to right. */
+export interface BpmnPhaseSet {
+  readonly poolId: string;
+  /** Height of the header band drawn above the pool. */
+  readonly headerHeight: number;
+  readonly phases: readonly BpmnPhase[];
+}
+
+/** Placement of the flowchart legend band. */
+export type BpmnLegendPosition = 'top' | 'bottom';
+
+/** Diagram-level flowchart data, persisted as `<oge:flowchart>` in the process extension elements. */
+export interface BpmnFlowchartMeta {
+  /** The editor profile the diagram was authored with. */
+  readonly profile?: 'bpmn' | 'flowchart';
+  readonly phaseSets: readonly BpmnPhaseSet[];
+  readonly legend?: {
+    readonly visible: boolean;
+    readonly position: BpmnLegendPosition;
+  };
+}
+
+/**
  * A non-annotation node of the diagram: a flow node (event, activity or
  * gateway), a data element (`dataObject`/`dataStore`) or a `group` artifact.
  * Data elements and groups reuse this interface for their shared fields
@@ -155,6 +206,8 @@ export interface BpmnFlowNode {
   readonly collapsed?: boolean;
   /** Activity markers (loop / multi-instance / compensation), rendered bottom-center. */
   readonly markers?: readonly BpmnActivityMarker[];
+  /** Flowchart shape (`oge:shape`); undefined = the standard BPMN rendering. */
+  readonly shape?: Exclude<BpmnFlowShape, 'note'>;
   /** Serialized child fragments preserved verbatim for round-trip fidelity. */
   readonly foreignChildren?: readonly string[];
   /** Unknown attributes preserved verbatim by qualified name (e.g. `camunda:asyncBefore`). */
@@ -166,6 +219,8 @@ export interface BpmnTextAnnotation {
   readonly id: string;
   readonly type: 'textAnnotation';
   readonly text: string;
+  /** `'note'` draws a boxed flowchart note instead of the open bracket. */
+  readonly shape?: 'note';
   /** `<bpmn:documentation>` text. */
   readonly documentation?: string;
   /** Id of the containing sub-process; undefined = direct child of the process. */
@@ -189,6 +244,13 @@ export interface BpmnSequenceFlow {
   readonly targetRef: string;
   readonly name?: string;
   readonly conditionExpression?: string;
+  /** Flowchart stroke style (`oge:lineStyle`); undefined = solid. */
+  readonly lineStyle?: BpmnLineStyle;
+  /**
+   * Flowchart label anchor along the path, 0 (source) … 1 (target)
+   * (`oge:labelPosition`); undefined = the default label placement.
+   */
+  readonly labelPosition?: number;
   /** `<bpmn:documentation>` text. */
   readonly documentation?: string;
   /** Content of `<bpmn:extensionElements>` as an editable element tree. */
@@ -205,6 +267,13 @@ export interface BpmnAssociation {
   readonly type: 'association';
   readonly sourceRef: string;
   readonly targetRef: string;
+  /** Flowchart stroke style (`oge:lineStyle`); undefined = solid. */
+  readonly lineStyle?: BpmnLineStyle;
+  /**
+   * Flowchart label anchor along the path, 0 (source) … 1 (target)
+   * (`oge:labelPosition`); undefined = the default label placement.
+   */
+  readonly labelPosition?: number;
   /** `<bpmn:documentation>` text. */
   readonly documentation?: string;
   /** Serialized child fragments preserved verbatim for round-trip fidelity. */
@@ -367,6 +436,8 @@ export interface BpmnDiagram {
    * document order — what event definitions reference by id.
    */
   readonly rootElements?: readonly BpmnRootElement[];
+  /** Flowchart profile data (phase columns, legend); undefined for plain BPMN diagrams. */
+  readonly flowchart?: BpmnFlowchartMeta;
 }
 
 /** Default shape sizes per node type, matching bpmn-js conventions. */
