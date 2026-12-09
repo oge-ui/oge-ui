@@ -19,8 +19,16 @@ import {
   bpmnPresetLabel,
   bpmnRemoveLaneLabel,
   buildBpmnPropertiesModel,
+  PHASE_MIN_WIDTH,
   morphNodeCommand,
+  movePhaseCommand,
   removeLaneCommand,
+  removePhasesCommand,
+  renamePhaseCommand,
+  resizePhaseCommand,
+  setEdgeStyleCommand,
+  setFlowShapeCommand,
+  setLegendCommand,
   renameLaneCommand,
   setBoundaryInterruptingCommand,
   setCalledElementCommand,
@@ -34,6 +42,10 @@ import {
   type BpmnDiagram,
   type BpmnEventDefinitionKind,
   type BpmnFlowNodeType,
+  type BpmnFlowShape,
+  type BpmnFlowchartPropertiesView,
+  type BpmnLineStyle,
+  type OgeBpmnFlowchartMessages,
   type OgeBpmnListRow,
   type OgeBpmnMessages,
   type OgeBpmnPropertiesEntry,
@@ -43,6 +55,7 @@ import {
 import {
   NativeCheckbox,
   NativeColor,
+  NativeNumber,
   NativeSelect,
   NativeTextField,
 } from './native-field';
@@ -70,6 +83,10 @@ export interface BpmnPropertiesProps {
   selection: readonly string[];
   messages: OgeBpmnMessages;
   colorPresets: readonly string[];
+  /** The flowchart section of the selection (null hides it). */
+  flowchart?: BpmnFlowchartPropertiesView | null;
+  /** Flowchart profile: pools offer a background color per lane. */
+  flowchartProfile?: boolean;
   style?: CSSProperties;
   onCommandRequested: (command: BpmnCommand) => void;
 }
@@ -87,6 +104,8 @@ export function BpmnProperties({
   selection,
   messages,
   colorPresets,
+  flowchart = null,
+  flowchartProfile = false,
   style,
   groups = [],
   renderEntry,
@@ -98,6 +117,8 @@ export function BpmnProperties({
   );
   const msg = messages.properties;
   const view = p.view;
+  const resolved = fillBpmnMessages(messages);
+  const fc = resolved.flowchart;
 
   const idRow = (id: string) => (
     <div className="oge-bpmn-props-field">
@@ -400,6 +421,31 @@ export function BpmnProperties({
           >
             {msg.addLane}
           </button>
+          {flowchartProfile &&
+            pool.lanes.map((lane) => (
+              <div
+                key={lane.id}
+                className="oge-bpmn-props-field oge-bpmn-props-lane-color"
+              >
+                <label
+                  className="oge-bpmn-props-label"
+                  htmlFor={`${uid}-lanefill-${lane.id}`}
+                >
+                  {`${fc.laneColor} — ${lane.name || lane.id}`}
+                </label>
+                <NativeColor
+                  id={`${uid}-lanefill-${lane.id}`}
+                  className="oge-bpmn-props-color"
+                  value={bpmnColorInputValue(
+                    diagram.shapeDi[lane.id]?.fill ?? '',
+                    '#ffffff',
+                  )}
+                  onCommit={(next) =>
+                    emit(setElementColorsCommand([lane.id], { fill: next }))
+                  }
+                />
+              </div>
+            ))}
         </>
       );
       break;
@@ -414,7 +460,6 @@ export function BpmnProperties({
       break;
   }
 
-  const resolved = fillBpmnMessages(messages);
   const commitEntry = (
     entry: OgeBpmnPropertiesEntry,
     value: OgeBpmnPropertiesValue,
@@ -601,6 +646,178 @@ export function BpmnProperties({
     </div>
   ));
 
+  const fcv = flowchart;
+  const flowBlock = fcv &&
+    (fcv.shape || fcv.edge || fcv.phase || fcv.legend) && (
+      <div
+        className="oge-bpmn-props-group oge-bpmn-props-flowchart"
+        role="group"
+        aria-labelledby={`${uid}-fc`}
+      >
+        <h3 className="oge-bpmn-props-heading" id={`${uid}-fc`}>
+          {fcv.phase ? fc.phase : fc.legend.title}
+        </h3>
+        {fcv.phase && (
+          <PhaseFields uid={uid} phase={fcv.phase} messages={fc} emit={emit} />
+        )}
+        {fcv.shape && (
+          <>
+            <div className="oge-bpmn-props-field">
+              <label
+                className="oge-bpmn-props-label"
+                htmlFor={`${uid}-fcshape`}
+              >
+                {fc.shape}
+              </label>
+              <NativeSelect
+                id={`${uid}-fcshape`}
+                className="oge-bpmn-props-input oge-bpmn-props-select oge-bpmn-props-flow-shape"
+                value={fcv.shape.current}
+                onCommit={(next) =>
+                  fcv.shape &&
+                  emit(
+                    setFlowShapeCommand(
+                      fcv.shape.id,
+                      next === '' ? undefined : (next as BpmnFlowShape),
+                    ),
+                  )
+                }
+              >
+                {fcv.shape.options.map((option) => (
+                  <option
+                    key={option.value}
+                    value={option.value}
+                    disabled={option.disabled}
+                  >
+                    {option.label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+            {fcv.shape.terminator !== null && (
+              <div className="oge-bpmn-props-field">
+                <label
+                  className="oge-bpmn-props-label"
+                  htmlFor={`${uid}-fcterm`}
+                >
+                  {fc.terminatorKind}
+                </label>
+                <NativeSelect
+                  id={`${uid}-fcterm`}
+                  className="oge-bpmn-props-input oge-bpmn-props-select oge-bpmn-props-terminator"
+                  value={fcv.shape.terminator}
+                  onCommit={(next) =>
+                    fcv.shape &&
+                    emit(
+                      setFlowShapeCommand(fcv.shape.id, 'terminator', {
+                        terminator: next === 'end' ? 'end' : 'start',
+                      }),
+                    )
+                  }
+                >
+                  <option value="start">{fc.palette['flow:start']}</option>
+                  <option value="end">{fc.palette['flow:end']}</option>
+                </NativeSelect>
+              </div>
+            )}
+          </>
+        )}
+        {fcv.edge && (
+          <>
+            <div className="oge-bpmn-props-field">
+              <label className="oge-bpmn-props-label" htmlFor={`${uid}-fcline`}>
+                {fc.lineStyle}
+              </label>
+              <NativeSelect
+                id={`${uid}-fcline`}
+                className="oge-bpmn-props-input oge-bpmn-props-select oge-bpmn-props-line-style"
+                value={fcv.edge.lineStyle}
+                onCommit={(next) =>
+                  fcv.edge &&
+                  emit(
+                    setEdgeStyleCommand(fcv.edge.ids, {
+                      lineStyle:
+                        next === 'solid' ? null : (next as BpmnLineStyle),
+                    }),
+                  )
+                }
+              >
+                {fcv.lineStyles.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+            {fcv.edge.hasLabel && (
+              <div className="oge-bpmn-props-field">
+                <label
+                  className="oge-bpmn-props-label"
+                  htmlFor={`${uid}-fcpos`}
+                >
+                  {fc.labelPosition}
+                </label>
+                <NativeNumber
+                  id={`${uid}-fcpos`}
+                  className="oge-bpmn-props-range oge-bpmn-props-label-position"
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={fcv.edge.labelPosition}
+                  onCommit={(next) =>
+                    fcv.edge &&
+                    emit(
+                      setEdgeStyleCommand(fcv.edge.ids, {
+                        labelPosition: next,
+                      }),
+                    )
+                  }
+                />
+              </div>
+            )}
+          </>
+        )}
+        {fcv.legend && (
+          <>
+            <label className="oge-bpmn-props-check">
+              <NativeCheckbox
+                className="oge-bpmn-props-legend-visible"
+                checked={fcv.legend.visible}
+                onCommit={(checked) =>
+                  emit(setLegendCommand({ visible: checked }))
+                }
+              />
+              {fc.legendVisible}
+            </label>
+            <div className="oge-bpmn-props-field">
+              <label
+                className="oge-bpmn-props-label"
+                htmlFor={`${uid}-fclegpos`}
+              >
+                {fc.legendPosition}
+              </label>
+              <NativeSelect
+                id={`${uid}-fclegpos`}
+                className="oge-bpmn-props-input oge-bpmn-props-select oge-bpmn-props-legend-position"
+                value={fcv.legend.position}
+                onCommit={(next) =>
+                  emit(
+                    setLegendCommand({
+                      position: next === 'bottom' ? 'bottom' : 'top',
+                    }),
+                  )
+                }
+              >
+                <option value="top">{fc.legendTop}</option>
+                <option value="bottom">{fc.legendBottom}</option>
+              </NativeSelect>
+            </div>
+          </>
+        )}
+      </div>
+    );
+
   const ap = p.appearance;
   return (
     // Composite name keeps sibling editors' panels distinguishable (axe
@@ -614,6 +831,7 @@ export function BpmnProperties({
       style={style}
     >
       {body}
+      {flowBlock}
       {groupBlocks}
       {ap && (
         <>
@@ -671,5 +889,74 @@ export function BpmnProperties({
         </>
       )}
     </div>
+  );
+}
+
+/** The phase column fields: name, width, move left / right and delete. */
+function PhaseFields({
+  uid,
+  phase,
+  messages: fc,
+  emit,
+}: {
+  uid: string;
+  phase: NonNullable<BpmnFlowchartPropertiesView['phase']>;
+  messages: OgeBpmnFlowchartMessages;
+  emit: (command: BpmnCommand) => void;
+}): ReactNode {
+  return (
+    <>
+      <div className="oge-bpmn-props-field">
+        <label className="oge-bpmn-props-label" htmlFor={`${uid}-phname`}>
+          {fc.phaseName}
+        </label>
+        <NativeTextField
+          id={`${uid}-phname`}
+          className="oge-bpmn-props-input oge-bpmn-props-phase-name"
+          value={phase.name}
+          onCommit={(next) => emit(renamePhaseCommand(phase.id, next.trim()))}
+        />
+      </div>
+      <div className="oge-bpmn-props-field">
+        <label className="oge-bpmn-props-label" htmlFor={`${uid}-phwidth`}>
+          {fc.phaseWidth}
+        </label>
+        <NativeNumber
+          id={`${uid}-phwidth`}
+          className="oge-bpmn-props-input oge-bpmn-props-phase-width"
+          min={PHASE_MIN_WIDTH}
+          step={10}
+          value={phase.width}
+          onCommit={(next) => {
+            if (next > 0) emit(resizePhaseCommand(phase.id, Math.round(next)));
+          }}
+        />
+      </div>
+      <div className="oge-bpmn-props-row">
+        <button
+          type="button"
+          className="oge-bpmn-props-btn oge-bpmn-props-phase-left"
+          disabled={phase.index === 0}
+          onClick={() => emit(movePhaseCommand(phase.id, phase.index - 1))}
+        >
+          {fc.phaseMoveLeft}
+        </button>
+        <button
+          type="button"
+          className="oge-bpmn-props-btn oge-bpmn-props-phase-right"
+          disabled={phase.index >= phase.count - 1}
+          onClick={() => emit(movePhaseCommand(phase.id, phase.index + 1))}
+        >
+          {fc.phaseMoveRight}
+        </button>
+      </div>
+      <button
+        type="button"
+        className="oge-bpmn-props-clear oge-bpmn-props-phase-delete"
+        onClick={() => emit(removePhasesCommand([phase.id]))}
+      >
+        {fc.phaseDelete}
+      </button>
+    </>
   );
 }

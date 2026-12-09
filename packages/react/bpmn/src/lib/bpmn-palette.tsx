@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from 'react';
 import {
+  bpmnFlowPaletteGlyph,
   bpmnPaletteNavIndex,
   type BpmnCustomEntryView,
   type BpmnPaletteDragStart,
@@ -26,6 +27,18 @@ export interface BpmnPaletteProps {
 
 /** The glyph of one palette entry — the same SVG the Angular palette draws. */
 function PaletteGlyph({ item }: { item: BpmnPaletteItemType }): ReactNode {
+  const flow = bpmnFlowPaletteGlyph(item);
+  if (flow !== null) {
+    return (
+      <g transform={flow.transform || undefined}>
+        <path
+          d={flow.path}
+          fill={flow.filled ? 'currentColor' : 'none'}
+          stroke="currentColor"
+        />
+      </g>
+    );
+  }
   const thin = 'oge-bpmn-glyph-thin';
   const taskRect = (
     <rect x="4" y="6" width="16" height="12" rx="3" className={thin} />
@@ -181,6 +194,8 @@ function PaletteGlyph({ item }: { item: BpmnPaletteItemType }): ReactNode {
           <path d="M12 9h7M12 12h7M12 15h5" className="oge-bpmn-glyph-hair" />
         </>
       );
+    default:
+      return null;
   }
 }
 

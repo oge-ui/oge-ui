@@ -194,3 +194,45 @@ export function NativeColor({
     />
   );
 }
+
+/** A number or range input committing on the native `change` event. */
+export function NativeNumber({
+  id,
+  className,
+  type = 'number',
+  value,
+  min,
+  max,
+  step,
+  onCommit,
+}: {
+  id: string;
+  className: string;
+  type?: 'number' | 'range';
+  value: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  onCommit: (value: number) => void;
+}): ReactNode {
+  const ref = useNativeChange<HTMLInputElement>((el) => {
+    const next = Number(el.value);
+    if (el.value.trim() !== '' && Number.isFinite(next)) onCommit(next);
+  });
+  useIsomorphicLayoutEffect(() => {
+    if (ref.current) ref.current.value = String(value);
+  }, [value]);
+  return (
+    <input
+      ref={ref}
+      id={id}
+      className={className}
+      type={type}
+      min={min}
+      max={max}
+      step={step}
+      defaultValue={value}
+      onKeyDown={(event) => event.stopPropagation()}
+    />
+  );
+}
