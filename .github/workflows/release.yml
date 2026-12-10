@@ -100,7 +100,7 @@ jobs:
           mkdir -p release-artifacts
           for dir in $(node tools/release/publish-order.mjs); do
             name="$(node -p "require('./$dir/package.json').name")"
-            tarball="release-artifacts/$(npm pack "$dir" --pack-destination release-artifacts --json | node -p "JSON.parse(require('fs').readFileSync(0))[0].filename")"
+            tarball="./release-artifacts/$(npm pack "$dir" --pack-destination release-artifacts --json | node -p "JSON.parse(require('fs').readFileSync(0))[0].filename")"
             if npm view "$name@$VERSION" version >/dev/null 2>&1; then
               echo "$name@$VERSION is already on npm — skipping"
               continue
