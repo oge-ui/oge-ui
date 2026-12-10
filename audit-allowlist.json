@@ -18,6 +18,12 @@
       "package": "glob",
       "reason": "Reached only through exceljs 4.4.0 (latest) → archiver 5 / archiver-utils, which pin glob 7/8; the fix is only in glob >14.0.5, a different API those packages cannot load. exceljs is a dev dependency here and an optional peer of the engine packages (consumers install their own copy; nothing is bundled), and exceljs uses archiver to stream zip entries, never to glob a directory with a user-supplied root or absolute ignore pattern.",
       "expires": "2026-12-31"
+    },
+    {
+      "id": "GHSA-2756-j7rr-9464",
+      "package": "unzipper",
+      "reason": "Reached only through exceljs 4.4.0 (latest), which pins unzipper ^0.10 and uses only unzip.Parse() in its streaming workbook reader; the Zip Slip is in Extract(), which writes entries to disk and is never called. Overriding to 0.12.5 is not an option: it imports @aws-sdk/client-s3, which breaks the dev-app browser bundle. exceljs is a dev dependency here and an optional peer of the engine packages (nothing is bundled into a published package).",
+      "expires": "2026-12-31"
     }
   ]
 }
