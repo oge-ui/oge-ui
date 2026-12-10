@@ -5,6 +5,9 @@
  * exact same values (ADR 0003). Framework-free: no injection token lives
  * here, only data and the pure merge.
  */
+import type { BpmnFlowPaletteItem } from './commands-flowchart';
+import type { OgeBpmnFlowchartLegendLabels } from './flowchart';
+import { OGE_FLOWCHART_LEGEND_LABELS } from './flowchart';
 import type {
   BpmnActivityMarker,
   BpmnEdgeType,
@@ -18,7 +21,120 @@ import type {
  * Everything the palette can place: node types plus the `'pool'`
  * pseudo-entry, which creates a collaboration participant.
  */
-export type BpmnPaletteItemType = BpmnNodeType | 'pool';
+/** The standard BPMN palette entries (node types plus `'pool'`). */
+export type BpmnStandardPaletteItemType = BpmnNodeType | 'pool';
+
+/**
+ * Every placeable palette entry: the BPMN node types, `'pool'`, the
+ * flowchart shapes (`'flow:*'`) and the flowchart `'phase'` column.
+ */
+export type BpmnPaletteItemType =
+  BpmnStandardPaletteItemType | BpmnFlowPaletteItem | 'phase';
+
+/** Strings of the flowchart profile (optional block, English fallback). */
+export interface OgeBpmnFlowchartMessages {
+  /** Palette labels of the flowchart entries. */
+  palette: Readonly<Record<BpmnFlowPaletteItem | 'phase', string>>;
+  /** Legend title, shape names and line style names (also used in exports). */
+  legend: OgeBpmnFlowchartLegendLabels;
+  /** Properties panel: the shape select label. */
+  shape: string;
+  /** Shape select option that returns to the standard BPMN look. */
+  shapeNone: string;
+  /** Properties panel: start/end select of a terminator. */
+  terminatorKind: string;
+  /** Properties panel: line style select label. */
+  lineStyle: string;
+  /** Properties panel: label position slider label. */
+  labelPosition: string;
+  /** Properties panel / header: the phase column group title. */
+  phase: string;
+  /** Phase name field label. */
+  phaseName: string;
+  /** Phase width field label. */
+  phaseWidth: string;
+  /** Context pad / header: add a phase column to the pool. */
+  phaseAdd: string;
+  /** Delete the selected phase column. */
+  phaseDelete: string;
+  /** Move the selected phase column left / right. */
+  phaseMoveLeft: string;
+  phaseMoveRight: string;
+  /** Accessible name of a phase header: `{name}` is the phase name, `{index}` its 1-based position. */
+  phaseHeaderLabel: string;
+  /** Accessible name of a phase resize grip. */
+  phaseResizeLabel: string;
+  /** Legend toggle label. */
+  legendVisible: string;
+  /** Legend position select label and options. */
+  legendPosition: string;
+  legendTop: string;
+  legendBottom: string;
+  /** Diagram properties: lane / pool background color label. */
+  laneColor: string;
+  /** Live-region announcements. */
+  announcements: {
+    phaseAdded: string;
+    phaseRemoved: string;
+    phaseDenied: string;
+    phaseResized: string;
+    shapeChanged: string;
+  };
+}
+
+/** English flowchart strings. */
+export const OGE_DEFAULT_BPMN_FLOWCHART_MESSAGES: OgeBpmnFlowchartMessages = {
+  palette: {
+    'flow:start': 'Start',
+    'flow:end': 'End',
+    'flow:process': 'Process',
+    'flow:decision': 'Decision',
+    'flow:data': 'Data input',
+    'flow:document': 'Document / output',
+    'flow:manual': 'Manual operation',
+    'flow:junction': 'Merge / split',
+    'flow:note': 'Note',
+    phase: 'Phase column',
+  },
+  legend: OGE_FLOWCHART_LEGEND_LABELS,
+  shape: 'Shape',
+  shapeNone: 'Standard BPMN',
+  terminatorKind: 'Start or end',
+  lineStyle: 'Line style',
+  labelPosition: 'Label position',
+  phase: 'Phase column',
+  phaseName: 'Phase name',
+  phaseWidth: 'Width',
+  phaseAdd: 'Add phase column',
+  phaseDelete: 'Delete phase column',
+  phaseMoveLeft: 'Move phase left',
+  phaseMoveRight: 'Move phase right',
+  phaseHeaderLabel: 'Phase {index}: {name}',
+  phaseResizeLabel: 'Resize phase {name}',
+  legendVisible: 'Show legend',
+  legendPosition: 'Legend position',
+  legendTop: 'Top',
+  legendBottom: 'Bottom',
+  laneColor: 'Background color',
+  announcements: {
+    phaseAdded: 'Phase column added',
+    phaseRemoved: 'Phase column deleted',
+    phaseDenied: 'Drop a phase column onto a pool',
+    phaseResized: 'Phase {name} is {width} wide',
+    shapeChanged: 'Shape changed to {shape}',
+  },
+};
+
+/** The display label of a palette entry (standard labels, else the flowchart block). */
+export function bpmnPaletteLabel(
+  messages: OgeBpmnResolvedMessages,
+  item: BpmnPaletteItemType,
+): string {
+  if (item === 'phase' || item.startsWith('flow:')) {
+    return messages.flowchart.palette[item as BpmnFlowPaletteItem | 'phase'];
+  }
+  return messages.paletteLabels[item as BpmnStandardPaletteItemType];
+}
 
 /** Every key of `elementNames`: node/edge types plus pools and lanes. */
 export type BpmnElementNameKey = BpmnNodeType | BpmnEdgeType | 'pool' | 'lane';
@@ -278,6 +394,12 @@ export interface OgeBpmnLintRuleMessages {
   readonly boundaryOutgoing: string;
   /** No path from a start event reaches the element. */
   readonly unreachable: string;
+  /** Flowchart: a decision has fewer than two outgoing flows. */
+  readonly decisionBranches?: string;
+  /** Flowchart: a flow leaving a decision has no label (e.g. YES / NO). */
+  readonly decisionBranchLabel?: string;
+  /** Flowchart: a phase column has no name. */
+  readonly phaseName?: string;
 }
 
 /** Strings of the validation surfaces: badges, the problems panel and its toggle. */
@@ -402,7 +524,7 @@ export interface OgeBpmnMessages {
   /** Accessible name of the elements palette toolbar. */
   paletteLabel: string;
   /** Label (tooltip + aria label) of each palette entry, per palette item type. */
-  paletteLabels: Readonly<Record<BpmnPaletteItemType, string>>;
+  paletteLabels: Readonly<Record<BpmnStandardPaletteItemType, string>>;
   /** Labels of the tool strip below the palette. */
   tools: OgeBpmnToolsMessages;
   /** Labels of the align/distribute flyout on multi-element selections. */
@@ -433,6 +555,8 @@ export interface OgeBpmnMessages {
   extensions?: OgeBpmnExtensionMessages;
   /** Camunda / Zeebe provider strings (added in G5b — optional, English fallback). */
   camunda?: OgeBpmnCamundaMessages;
+  /** Flowchart profile strings (optional, English fallback). */
+  flowchart?: Partial<OgeBpmnFlowchartMessages>;
 }
 
 /** The catalog with every optional block filled from English (what the editor reads). */
@@ -440,6 +564,7 @@ export type OgeBpmnResolvedMessages = OgeBpmnMessages & {
   lint: OgeBpmnLintMessages;
   extensions: OgeBpmnExtensionMessages;
   camunda: OgeBpmnCamundaMessages;
+  flowchart: OgeBpmnFlowchartMessages;
 };
 
 /** English validation strings. */
@@ -469,6 +594,10 @@ export const OGE_DEFAULT_BPMN_LINT_MESSAGES: OgeBpmnLintMessages = {
     boundaryAttached: 'The boundary event is not attached to an activity',
     boundaryOutgoing: 'The boundary event has no outgoing flow',
     unreachable: 'No path from a start event reaches the element',
+    decisionBranches: 'A decision needs at least two outgoing flows',
+    decisionBranchLabel:
+      'A flow leaving a decision needs a label (for example Yes / No)',
+    phaseName: 'The phase column has no name',
   },
 };
 
@@ -570,6 +699,25 @@ export function fillBpmnMessages(
       },
     },
     camunda: { ...OGE_DEFAULT_BPMN_CAMUNDA_MESSAGES, ...messages.camunda },
+    flowchart: fillFlowchartMessages(messages.flowchart),
+  };
+}
+
+function fillFlowchartMessages(
+  partial: Partial<OgeBpmnFlowchartMessages> | undefined,
+): OgeBpmnFlowchartMessages {
+  const d = OGE_DEFAULT_BPMN_FLOWCHART_MESSAGES;
+  return {
+    ...d,
+    ...partial,
+    palette: { ...d.palette, ...partial?.palette },
+    legend: {
+      ...d.legend,
+      ...partial?.legend,
+      shapes: { ...d.legend.shapes, ...partial?.legend?.shapes },
+      lines: { ...d.legend.lines, ...partial?.legend?.lines },
+    },
+    announcements: { ...d.announcements, ...partial?.announcements },
   };
 }
 

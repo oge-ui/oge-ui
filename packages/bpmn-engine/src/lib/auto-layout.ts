@@ -1,3 +1,4 @@
+import { bpmnNodeSize, flowDockRect } from './flowchart';
 import type { BpmnDiagram, BpmnEdgeDi, BpmnShapeDi } from './bpmn-model';
 import {
   DEFAULT_SIZES,
@@ -89,7 +90,7 @@ export function placeMissingDi(model: BpmnDiagram): BpmnDiagram {
       if (!node) {
         return;
       }
-      const size = DEFAULT_SIZES[node.type];
+      const size = bpmnNodeSize(node.type, node.shape);
       const layer = layers.get(id) ?? 0;
       const rowKey = `${poolKey ?? ''}:${layer}`;
       const row = rowsUsed.get(rowKey) ?? 0;
@@ -171,7 +172,7 @@ export function placeMissingDi(model: BpmnDiagram): BpmnDiagram {
       if (!node || shapeDi[id] || hidden.has(id)) {
         continue;
       }
-      const size = DEFAULT_SIZES[node.type];
+      const size = bpmnNodeSize(node.type, node.shape);
       // Boundary events dock onto the host's bottom border.
       if (node.type !== 'textAnnotation' && node.attachedToRef !== undefined) {
         const hostDi = shapeDi[node.attachedToRef];
@@ -271,7 +272,10 @@ export function placeMissingDi(model: BpmnDiagram): BpmnDiagram {
         continue;
       }
       edgeDi[id] = {
-        waypoints: routeOrthogonal(sourceDi.bounds, targetDi.bounds),
+        waypoints: routeOrthogonal(
+          flowDockRect(model.nodes[edge.sourceRef]?.shape, sourceDi.bounds),
+          flowDockRect(model.nodes[edge.targetRef]?.shape, targetDi.bounds),
+        ),
       };
     }
   }

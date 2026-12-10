@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Fragment,
   forwardRef,
   useEffect,
   useId,
@@ -14,7 +15,11 @@ import {
 import { sanitizeResourceUrl } from '@oge-ui/behavior';
 import {
   OGE_DEFAULT_BPMN_PALETTE_ITEMS,
+  OGE_FLOWCHART_PALETTE_ITEMS,
   OgeBpmnEditorCore,
+  bpmnPaletteLabels,
+  type BpmnLegendView,
+  type BpmnPhaseView,
   type BpmnDiagramJson,
   type BpmnImportResult,
   type BpmnLintBadge,
@@ -36,6 +41,7 @@ import {
   type OgeBpmnOverlay,
   type OgeBpmnSelectionEvent,
   ogeCheckBpmnLicense,
+  type OgeBpmnSvgExportRequest,
 } from '@oge-ui/bpmn-engine';
 import { useOgeBpmnConfig } from './bpmn-config';
 import { BpmnPalette } from './bpmn-palette';
@@ -77,8 +83,16 @@ export interface OgeBpmnEditorProps {
   gridVisible?: boolean;
   /** Enables grid and neighbor-alignment snapping while moving and placing. */
   snapEnabled?: boolean;
-  /** Palette items offered, in order; defaults to every placeable item. */
+  /**
+   * Palette items offered, in order; defaults to every placeable item
+   * (`OGE_FLOWCHART_PALETTE_ITEMS` in the flowchart profile).
+   */
   paletteItems?: readonly BpmnPaletteItemType[];
+  /**
+   * Editing profile. `'flowchart'` offers the algorithm-chart palette, phase
+   * columns, the legend and the flowchart properties. Default `'bpmn'`.
+   */
+  profile?: 'bpmn' | 'flowchart';
   /** Shows the right-side properties panel (always hidden in `readOnly`). */
   showPropertiesPanel?: boolean;
   /** Shows the bottom-right minimap overlay (hidden while the diagram is empty). */
@@ -152,9 +166,11 @@ export interface OgeBpmnEditorHandle {
   /** Validates and loads a JSON envelope; returns the error on failure. */
   importJson(value: unknown): { error?: string };
   /** Renders the current diagram as a self-contained static SVG string. */
-  exportSvg(): string;
+  exportSvg(options?: OgeBpmnSvgExportRequest): string;
   /** Rasterizes the SVG export to a PNG blob (null without a canvas). */
-  exportPng(options?: OgeBpmnPngExportOptions): Promise<Blob | null>;
+  exportPng(
+    options?: OgeBpmnPngExportOptions & OgeBpmnSvgExportRequest,
+  ): Promise<Blob | null>;
   /** Validates the diagram and returns every issue (live linting or not). */
   validate(): readonly OgeBpmnLintIssue[];
   /** Replaces the diagram with an empty one and resets history and viewport. */
@@ -221,7 +237,10 @@ export const OgeBpmnEditor = forwardRef<
     showHeader = true,
     showBranding = true,
     gridVisible = true,
-    paletteItems = OGE_DEFAULT_BPMN_PALETTE_ITEMS,
+    profile = 'bpmn',
+    paletteItems = profile === 'flowchart'
+      ? OGE_FLOWCHART_PALETTE_ITEMS
+      : OGE_DEFAULT_BPMN_PALETTE_ITEMS,
     showPropertiesPanel = true,
     showMinimap = true,
     className,
@@ -268,6 +287,8 @@ export const OgeBpmnEditor = forwardRef<
       },
       snapEnabled: () => latest.current.props.snapEnabled ?? true,
       brandLogoUrl: () => latest.current.props.brandLogoUrl,
+      profile: () => latest.current.props.profile ?? 'bpmn',
+      showBranding: () => latest.current.props.showBranding ?? true,
       messages: () => latest.current.props.messages ?? {},
       config: () => latest.current.config,
       hostElement: () => hostRef.current,
@@ -346,14 +367,9 @@ export const OgeBpmnEditor = forwardRef<
       exportXml: () => core.exportXml(),
       exportJson: () => core.exportJson(),
       importJson: (value) => core.importJson(value),
-      exportSvg: () => core.exportSvg(),
-      exportPng: (options = {}) =>
-        rasterizeBpmnSvg(
-          core.exportSvg(
-            options.padding !== undefined ? { padding: options.padding } : {},
-          ),
-          options,
-        ),
+      exportSvg: (options = {}) => core.exportSvg(options),
+      exportPng: async (options = {}) =>
+        rasterizeBpmnSvg(await core.exportSvgForRaster(options), options),
       validate: () => core.validate(),
       newDiagram: () => core.newDiagram(),
       zoomToFit: () => core.zoomToFit(),
@@ -401,6 +417,28 @@ export const OgeBpmnEditor = forwardRef<
   const problems = core.problemsView();
   const problemsOpen = core.problemsOpen();
   const dropContainerId = core.dropContainerId();
+  const phases = core.phaseViews();
+  const legend = core.legendView();
+  const selectedPhase = core.selectedPhase();
+  const editingPhase = core.editingPhase();
+  const phaseFocusPending = useRef<string | null>(null);
+  const editedPhase = phases.find((p) => p.editing);
+  const viewport = core.vp();
+
+  // keyboard focus follows the selected phase header (arrow keys, rename end)
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || editingPhase !== null) return;
+    const active = host.ownerDocument.activeElement;
+    const onHeader =
+      active instanceof Element &&
+      active.classList.contains('oge-bpmn-phase-header');
+    const target =
+      phaseFocusPending.current ?? (onHeader ? selectedPhase : null);
+    if (target === null) return;
+    phaseFocusPending.current = null;
+    focusPhaseHeader(host, target);
+  }, [selectedPhase, editingPhase]);
 
   const header = showHeader && (
     <div
@@ -612,7 +650,7 @@ export const OgeBpmnEditor = forwardRef<
           {!locked && (
             <BpmnPalette
               items={paletteItems}
-              labels={msg.paletteLabels}
+              labels={bpmnPaletteLabels(msg)}
               activeType={core.paletteActive()}
               label={msg.paletteLabel}
               onToolPicked={(type) => core.onToolPicked(type)}
@@ -845,6 +883,12 @@ export const OgeBpmnEditor = forwardRef<
                   );
                 })}
               </g>
+              {phases.length > 0 && (
+                <PhaseLayer phases={phases} locked={locked} core={core} />
+              )}
+              {legend && (
+                <LegendBand legend={legend} arrowId={`${uid}-arrow`} />
+              )}
               <g className="oge-bpmn-edges">
                 {core.edgeViews().map((e) => (
                   <g
@@ -869,7 +913,10 @@ export const OgeBpmnEditor = forwardRef<
                     <polyline className="oge-bpmn-edge-hit" points={e.points} />
                     <polyline
                       className="oge-bpmn-edge-line"
-                      style={{ stroke: e.stroke ?? undefined }}
+                      style={{
+                        stroke: e.stroke ?? undefined,
+                        strokeDasharray: e.dashArray ?? undefined,
+                      }}
                       points={e.points}
                       markerEnd={e.markerEnd ?? undefined}
                     />
@@ -1422,6 +1469,26 @@ export const OgeBpmnEditor = forwardRef<
               <BpmnOverlayContent html={o.html} />
             </div>
           ))}
+          {editedPhase && (
+            <PhaseRenameInput
+              key={editedPhase.id}
+              view={{
+                name: editedPhase.name,
+                x: viewport.x + editedPhase.x * viewport.zoom,
+                y: viewport.y + editedPhase.y * viewport.zoom,
+                width: editedPhase.width * viewport.zoom,
+                height: editedPhase.height * viewport.zoom,
+              }}
+              label={msg.flowchart.phaseName}
+              onKey={(value) => {
+                phaseFocusPending.current = core.editingPhase();
+                core.finishPhaseRename(value);
+              }}
+              onBlur={(value) => {
+                if (core.editingPhase() !== null) core.finishPhaseRename(value);
+              }}
+            />
+          )}
           {labelEdit && (
             <textarea
               ref={labelEditRef}
@@ -1463,6 +1530,8 @@ export const OgeBpmnEditor = forwardRef<
               selection={selection}
               messages={msg}
               colorPresets={core.colorPresets()}
+              flowchart={core.flowchartProperties()}
+              flowchartProfile={core.profile() === 'flowchart'}
               groups={core.propertiesGroups()}
               renderEntry={props.renderPropertiesEntry}
               style={{ inlineSize: `${core.propertiesWidth()}px` }}
@@ -1506,6 +1575,17 @@ export const OgeBpmnEditor = forwardRef<
     </div>
   );
 });
+
+/** Focuses the header of a phase column inside the canvas. */
+function focusPhaseHeader(root: HTMLElement | null, id: string): void {
+  const headers = root?.querySelectorAll<SVGGElement>('.oge-bpmn-phase-header');
+  for (const header of headers ?? []) {
+    if (header.getAttribute('data-phase') === id) {
+      header.focus();
+      return;
+    }
+  }
+}
 
 /** The validation badge of a shape, pool or edge (aria-hidden; the text is in the accessible name). */
 function LintBadge({ badge }: { badge: BpmnLintBadge | null }): ReactNode {
@@ -1638,6 +1718,7 @@ function LaneBand({
     <>
       <rect
         className="oge-bpmn-lane"
+        style={{ fill: lane.fill ?? undefined }}
         x={lane.x}
         y={lane.y}
         width={lane.width}
@@ -1666,6 +1747,19 @@ function NodeGlyph({
   const fill = n.fill ?? undefined;
   const stroke = n.stroke ?? undefined;
   switch (n.glyph) {
+    case 'flow': {
+      const junction = n.flowShape === 'junction';
+      return (
+        <path
+          className={cx(
+            'oge-bpmn-node oge-bpmn-flow',
+            junction && 'oge-bpmn-flow-junction',
+          )}
+          style={{ fill: junction ? stroke : fill, stroke }}
+          d={n.flowPath ?? undefined}
+        />
+      );
+    }
     case 'event':
       return (
         <>
@@ -1820,4 +1914,194 @@ function NodeGlyph({
         />
       );
   }
+}
+
+/**
+ * The phase columns of every pool: dashed column separators, the header
+ * bands (focusable, draggable, renamable in place) with their resize grips
+ * and the drag insertion marker.
+ */
+function PhaseLayer({
+  phases,
+  locked,
+  core,
+}: {
+  phases: readonly BpmnPhaseView[];
+  locked: boolean;
+  core: OgeBpmnEditorCore;
+}): ReactNode {
+  return (
+    <g className="oge-bpmn-phases">
+      {phases.map((p) => (
+        <Fragment key={p.id}>
+          {p.separator && (
+            <line
+              className="oge-bpmn-phase-separator"
+              x1={p.x}
+              y1={p.bodyY}
+              x2={p.x}
+              y2={p.bodyY + p.bodyHeight}
+            />
+          )}
+          <g
+            className={cx(
+              'oge-bpmn-phase-header',
+              p.selected && 'oge-bpmn-selected',
+            )}
+            data-phase={p.id}
+            tabIndex={0}
+            role="button"
+            aria-label={p.ariaLabel}
+            aria-pressed={p.selected}
+            onPointerDown={(e) => core.onPhasePointerDown(p.id, e)}
+            onDoubleClick={() => core.startPhaseRename(p.id)}
+            onKeyDown={(e) => core.onPhaseKeydown(p.id, e)}
+          >
+            <rect
+              className="oge-bpmn-phase-band"
+              x={p.x}
+              y={p.y}
+              width={p.width}
+              height={p.height}
+            />
+            {!p.editing &&
+              p.lines.map((line, i) => (
+                <text
+                  key={i}
+                  className="oge-bpmn-phase-name"
+                  x={p.x + p.width / 2}
+                  y={p.y + line.y}
+                >
+                  {line.text}
+                </text>
+              ))}
+          </g>
+          {!locked && (
+            <rect
+              className="oge-bpmn-phase-grip"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label={p.resizeLabel}
+              x={p.x + p.width - 3}
+              y={p.y}
+              width="6"
+              height={p.height}
+              onPointerDown={(e) => core.onPhaseResizePointerDown(p.id, e)}
+            />
+          )}
+          {(p.dropBefore || p.dropAfter) && (
+            <line
+              className="oge-bpmn-phase-drop"
+              x1={p.dropBefore ? p.x : p.x + p.width}
+              y1={p.y}
+              x2={p.dropBefore ? p.x : p.x + p.width}
+              y2={p.bodyY + p.bodyHeight}
+            />
+          )}
+        </Fragment>
+      ))}
+    </g>
+  );
+}
+
+/**
+ * The inline phase rename field over the header (screen coordinates):
+ * opens focused with its text selected; Enter commits, Escape cancels and
+ * blur commits.
+ */
+function PhaseRenameInput({
+  view,
+  label,
+  onKey,
+  onBlur,
+}: {
+  view: { x: number; y: number; width: number; height: number; name: string };
+  label: string;
+  onKey: (value: string | null) => void;
+  onBlur: (value: string) => void;
+}): ReactNode {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    ref.current?.focus();
+    ref.current?.select();
+  }, []);
+  return (
+    <input
+      ref={ref}
+      className="oge-bpmn-phase-edit"
+      type="text"
+      spellCheck={false}
+      autoComplete="off"
+      aria-label={label}
+      style={{
+        left: `${view.x}px`,
+        top: `${view.y}px`,
+        width: `${view.width}px`,
+        height: `${view.height}px`,
+      }}
+      defaultValue={view.name}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter' || e.key === 'Escape') {
+          e.preventDefault();
+          onKey(e.key === 'Enter' ? e.currentTarget.value : null);
+        }
+      }}
+      onBlur={(e) => onBlur(e.currentTarget.value)}
+    />
+  );
+}
+
+/** The flowchart legend band: shape outlines and line samples with their names. */
+function LegendBand({
+  legend,
+  arrowId,
+}: {
+  legend: BpmnLegendView;
+  arrowId: string;
+}): ReactNode {
+  return (
+    <g
+      className="oge-bpmn-legend"
+      role="img"
+      aria-label={legend.title}
+      transform={`translate(${legend.x} ${legend.y})`}
+    >
+      <rect
+        className="oge-bpmn-legend-band"
+        x="0"
+        y="0"
+        width={legend.width}
+        height={legend.height}
+      />
+      {legend.items.map((item) => (
+        <Fragment key={item.key}>
+          {item.path !== null ? (
+            <path
+              className={cx(
+                'oge-bpmn-legend-shape',
+                item.filled && 'oge-bpmn-legend-filled',
+              )}
+              transform={`translate(${item.glyphX} ${item.glyphY})`}
+              d={item.path}
+            />
+          ) : (
+            <line
+              className="oge-bpmn-legend-line"
+              x1={item.glyphX}
+              y1={legend.height / 2}
+              x2={item.glyphX + item.glyphWidth}
+              y2={legend.height / 2}
+              strokeDasharray={item.dashArray ?? undefined}
+              style={{ strokeDasharray: item.dashArray ?? undefined }}
+              markerEnd={`url(#${arrowId})`}
+            />
+          )}
+          <text className="oge-bpmn-legend-text" x={item.textX} y={item.textY}>
+            {item.label}
+          </text>
+        </Fragment>
+      ))}
+    </g>
+  );
 }

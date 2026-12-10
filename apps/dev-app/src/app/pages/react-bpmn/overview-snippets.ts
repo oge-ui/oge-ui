@@ -8,7 +8,7 @@ import {
  * `llms.txt` generator and the compile gate load this module in plain Node.
  *
  * Section-for-section mirror of `../bpmn/overview-snippets.ts`, per the
- * parity standard (`docs/REACT-PARITY.md`): the same six sections, same
+ * parity standard (`docs/REACT-PARITY.md`): the same eight sections, same
  * order, same example content, React idiom — a `ref` handle where the Angular
  * snippets use `viewChild`, controlled props where they bind `[(model)]`,
  * `<OgeBpmnConfigProvider>` where they call `provideOgeBpmnConfig()`.
@@ -165,6 +165,92 @@ useEffect(() => {
   void viewer.current?.importXml(PROCESS_XML);
 }, []);`,
       jsx: `<OgeBpmnEditor ref={viewer} style={{ height: 360 }} readOnly />`,
+    }),
+  },
+  {
+    title: 'Flowchart profile',
+    source: reactDemoSource({
+      react: ['useEffect', 'useRef'],
+      use: { '@oge-ui/react-bpmn': ['OgeBpmnEditor'] },
+      types: { '@oge-ui/react-bpmn': ['OgeBpmnEditorHandle'] },
+      name: 'Flowchart',
+      before: `const FLOWCHART_XML = \`<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:oge="http://ogeui.com/schema/bpmn/flowchart/1.0" ...>
+  <bpmn:collaboration id="Collaboration_change">
+    <bpmn:participant id="Pool_change" name="Change request" processRef="Process_change" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_change">
+    <bpmn:extensionElements>
+      <oge:flowchart profile="flowchart">
+        <oge:phases poolRef="Pool_change" headerHeight="36">
+          <oge:phase id="Phase_request" name="1. Request" width="420" />
+          <oge:phase id="Phase_review" name="2. Review" width="480" />
+        </oge:phases>
+        <oge:legend visible="true" position="top" />
+      </oge:flowchart>
+    </bpmn:extensionElements>
+    <!-- lanes "Requester" and "Quality" ... -->
+    <bpmn:startEvent id="Start_submit" name="Submit change" oge:shape="terminator" />
+    <bpmn:task id="Input_part" name="Enter part number" oge:shape="data" />
+    <bpmn:exclusiveGateway id="Decision_docs" name="Documents complete?" oge:shape="decision" />
+    <bpmn:task id="Manual_attach" name="Attach documents" oge:shape="manual" />
+    <bpmn:sequenceFlow id="Flow_yes" name="Yes" sourceRef="Decision_docs" targetRef="Doc_record" />
+    <bpmn:sequenceFlow id="Flow_no" name="No" sourceRef="Decision_docs" targetRef="Manual_attach"
+      oge:lineStyle="dashed" />
+    <bpmn:sequenceFlow id="Flow_recheck" name="1/hour" sourceRef="Manual_attach" targetRef="Input_part"
+      oge:lineStyle="dotted" />
+    <!-- ... document, end terminator, note and BPMN DI shapes/edges ... -->
+  </bpmn:process>
+</bpmn:definitions>\`;`,
+      body: `const editor = useRef<OgeBpmnEditorHandle>(null);
+
+// shapes, line styles, phases and the legend live in oge: attributes and
+// an <oge:flowchart> extension element — the file stays valid BPMN 2.0
+useEffect(() => {
+  void editor.current?.importXml(FLOWCHART_XML);
+}, []);`,
+      jsx: `// flowchart palette, phase columns, legend, shape + line style panel
+<OgeBpmnEditor ref={editor} style={{ height: 520 }} profile="flowchart" lint />`,
+    }),
+  },
+  {
+    title: 'Export branding',
+    source: reactDemoSource({
+      react: ['useRef'],
+      use: { '@oge-ui/react-bpmn': ['OgeBpmnEditor'] },
+      types: { '@oge-ui/react-bpmn': ['OgeBpmnEditorHandle'] },
+      name: 'BrandedExport',
+      body: `const editor = useRef<OgeBpmnEditorHandle>(null);
+
+const download = async () => {
+  // header band: company logo (brandLogoUrl, or logoUrl per export) and a
+  // title; the OGE UI mark sits bottom-right unless showBranding is false.
+  // data: and http(s) logos only — PNG export inlines an http(s) logo first.
+  const png = await editor.current?.exportPng({
+    title: 'Change request',
+    logoHeight: 28,
+    pixelRatio: 2,
+  });
+  if (png === null || png === undefined) return; // no canvas (server rendering)
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(png);
+  link.download = 'change-request.png';
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+
+// the same options shape the SVG export:
+// editor.current?.exportSvg({ title: 'Change request', logoUrl: 'data:image/png;base64,...' })`,
+      jsx: `<>
+  <OgeBpmnEditor
+    ref={editor}
+    style={{ height: 360 }}
+    profile="flowchart"
+    brandLogoUrl="https://example.com/logo.png"
+  />
+  <button type="button" onClick={download}>Download PNG</button>
+</>`,
     }),
   },
   {

@@ -631,3 +631,56 @@ export const CAMUNDA_FIXTURE_XML = `<?xml version="1.0" encoding="UTF-8"?>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>
 `;
+
+/**
+ * Flowchart profile fixture: one pool with two lanes, every flowchart shape,
+ * a dashed loop-back edge with a positioned label, two phase columns and a
+ * legend — authored with the `fc:` prefix to prove namespace-URI matching.
+ */
+export const FLOWCHART_FIXTURE_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:fc="http://ogeui.com/schema/bpmn/flowchart/1.0" id="Definitions_fc" targetNamespace="http://ogeui.com/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_fc">
+    <bpmn:participant id="Participant_fc" name="Henkaten" processRef="Process_fc" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_fc" isExecutable="false">
+    <bpmn:extensionElements>
+      <fc:flowchart profile="flowchart">
+        <fc:phases poolRef="Participant_fc" headerHeight="36">
+          <fc:phase id="Phase_1" name="1. Açılış" width="420" />
+          <fc:phase id="Phase_2" name="2. Kontrol Maddeleri" width="400" />
+        </fc:phases>
+        <fc:legend visible="true" position="top" />
+      </fc:flowchart>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_fc">
+      <bpmn:lane id="Lane_owner" name="Hat Sahibi">
+        <bpmn:flowNodeRef>Start_fc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Input_fc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Decision_fc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Doc_fc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Manual_fc</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_gl" name="GL">
+        <bpmn:flowNodeRef>Join_fc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_fc</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_fc" name="Henkaten aç" fc:shape="terminator" />
+    <bpmn:task id="Input_fc" name="Sicil no gir" fc:shape="data" />
+    <bpmn:exclusiveGateway id="Decision_fc" name="Belge eklenmiş mi?" fc:shape="decision" />
+    <bpmn:task id="Doc_fc" name="Ekranda uyarı çıkar" fc:shape="document" />
+    <bpmn:task id="Manual_fc" name="Belge ekle" fc:shape="manual" />
+    <bpmn:exclusiveGateway id="Join_fc" fc:shape="junction" />
+    <bpmn:endEvent id="End_fc" name="Henkaten kapanır" fc:shape="terminator" />
+    <bpmn:textAnnotation id="Note_fc" fc:shape="note">
+      <bpmn:text>FR54/FR55 eklenebilir</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_fc" targetRef="Input_fc" />
+    <bpmn:sequenceFlow id="F2" sourceRef="Input_fc" targetRef="Decision_fc" />
+    <bpmn:sequenceFlow id="F3" name="HAYIR" sourceRef="Decision_fc" targetRef="Doc_fc" fc:lineStyle="dashed" fc:labelPosition="0.25" />
+    <bpmn:sequenceFlow id="F4" name="EVET" sourceRef="Decision_fc" targetRef="Join_fc" />
+    <bpmn:sequenceFlow id="F5" sourceRef="Doc_fc" targetRef="Manual_fc" />
+    <bpmn:sequenceFlow id="F6" name="1/SAAT" sourceRef="Manual_fc" targetRef="Decision_fc" fc:lineStyle="dotted" />
+    <bpmn:sequenceFlow id="F7" sourceRef="Join_fc" targetRef="End_fc" />
+  </bpmn:process>
+</bpmn:definitions>`;

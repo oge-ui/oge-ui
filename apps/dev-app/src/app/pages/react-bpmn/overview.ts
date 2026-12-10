@@ -20,11 +20,14 @@ import {
 } from '@oge-ui/react-bpmn';
 import { DemoCard } from '../../shared/demo-card';
 import { ReactHost } from '../../shared/react-host';
-import { SAMPLE_BPMN_XML } from '../bpmn/overview-snippets';
+import {
+  SAMPLE_BPMN_XML,
+  SAMPLE_FLOWCHART_XML,
+} from '../bpmn/overview-snippets';
 import { BPMN_OVERVIEW_DEMOS } from './overview-snippets';
 
 /**
- * TOC of the React view — the same six sections as the Angular overview
+ * TOC of the React view — the same eight sections as the Angular overview
  * (`docs/REACT-PARITY.md`: pages mirror section for section).
  */
 export const REACT_BPMN_OVERVIEW_SECTIONS = [
@@ -33,6 +36,8 @@ export const REACT_BPMN_OVERVIEW_SECTIONS = [
   'Autosave & persistence',
   'Overlays & monitoring',
   'Read-only viewer',
+  'Flowchart profile',
+  'Export branding',
   'Configuration & i18n',
 ] as const;
 
@@ -303,6 +308,91 @@ function ReadOnlyDemo(): ReactNode {
   );
 }
 
+function FlowchartDemo(): ReactNode {
+  const editor = useRef<OgeBpmnEditorHandle>(null);
+  useEffect(() => {
+    void editor.current?.importXml(SAMPLE_FLOWCHART_XML);
+  }, []);
+  return withLogo(
+    createElement(OgeBpmnEditor, {
+      ref: editor,
+      style: { height: 520 },
+      profile: 'flowchart',
+      lint: true,
+      messages: { canvasLabel: 'Flowchart diagram' },
+    }),
+  );
+}
+
+function ExportBrandingDemo(): ReactNode {
+  const editor = useRef<OgeBpmnEditorHandle>(null);
+  const [status, setStatus] = useState(
+    'Exports the diagram above with the site logo and a title.',
+  );
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => {
+    void editor.current?.importXml(SAMPLE_FLOWCHART_XML);
+  }, []);
+  useEffect(
+    () => () => {
+      if (preview !== null) {
+        URL.revokeObjectURL(preview);
+      }
+    },
+    [preview],
+  );
+  const exportBranded = async () => {
+    const png = await editor.current?.exportPng({
+      title: 'Change request',
+      // relative URLs are ignored — export logos are data: or http(s) only
+      logoUrl: new URL('/favicon-192.png', document.baseURI).href,
+      logoHeight: 28,
+    });
+    if (png === null || png === undefined) {
+      setStatus('No canvas available in this environment.');
+      return;
+    }
+    setPreview(URL.createObjectURL(png));
+    setStatus(`Exported ${png.size} bytes.`);
+  };
+  return withLogo(
+    createElement(
+      'div',
+      null,
+      createElement(OgeBpmnEditor, {
+        ref: editor,
+        style: { height: 360 },
+        profile: 'flowchart',
+        readOnly: true,
+        messages: { canvasLabel: 'Export branding diagram' },
+      }),
+      createElement(
+        'div',
+        { className: 'mt-3 flex flex-wrap items-center gap-3' },
+        createElement(
+          'button',
+          {
+            type: 'button',
+            'data-testid': 'bpmn-export-png',
+            className: PRIMARY_BUTTON,
+            onClick: () => void exportBranded(),
+          },
+          'Export PNG',
+        ),
+        createElement('p', { className: MUTED }, status),
+      ),
+      preview !== null
+        ? createElement('img', {
+            className:
+              'mt-3 max-w-full rounded-lg border border-gray-200 bg-white dark:border-gray-700',
+            alt: 'Exported PNG with company logo, title and OGE UI mark',
+            src: preview,
+          })
+        : null,
+    ),
+  );
+}
+
 /** Turkish per-instance message override — `paletteLabels` is a full record. */
 const TURKISH: Partial<OgeBpmnMessages> = {
   canvasLabel: 'BPMN diyagram editörü',
@@ -343,7 +433,7 @@ function ConfigDemo(): ReactNode {
 }
 
 /**
- * The React half of the BPMN overview — the same six demo sections as the
+ * The React half of the BPMN overview — the same eight demo sections as the
  * Angular page, with the same example content, rendered as real React trees
  * inside `/components/bpmn` when the reader has chosen React (ADR 0002).
  */
@@ -407,10 +497,30 @@ function ConfigDemo(): ReactNode {
     </app-demo-card>
 
     <app-demo-card
+      [chips]="['profile', 'phase columns', 'legend', 'line styles']"
+      heading="Flowchart profile"
+      description='<code>profile="flowchart"</code> turns the modeler into an algorithm-chart editor: the palette offers start / end terminators, process, decision, data input, document, manual operation, merge / split and note shapes plus pools and phase columns; the properties panel switches shapes and edge line styles (solid, dashed, dotted) and moves edge labels along the path. Phase columns are header bands above a pool — click a header to select it, <code>Enter</code> / <code>F2</code> renames, <code>Delete</code> removes, <code>Alt+Arrow</code> reorders and <code>Shift+Arrow</code> resizes. The legend lists every shape and line style in use. Everything is stored in <code>oge:</code> attributes and an <code>&amp;lt;oge:flowchart&amp;gt;</code> extension element, so the file stays valid BPMN 2.0 and opens in any modeler; the profile also swaps in flowchart lint rules (labelled decision branches, named phases).'
+      [code]="demos[5].source"
+      language="tsx"
+    >
+      <app-react-host [render]="flowchart" />
+    </app-demo-card>
+
+    <app-demo-card
+      [chips]="['exportPng', 'exportSvg', 'company logo', 'title']"
+      heading="Export branding"
+      description="<code>exportSvg()</code> and <code>exportPng()</code> on the ref handle take an optional header: a company logo (the editor&#39;s <code>brandLogoUrl</code>, or <code>logoUrl</code> per export) and a <code>title</code> in a band above the diagram. The small OGE UI mark sits in the bottom-right corner by default and is removed only with <code>showBranding={false}</code>. Logos must be <code>data:image/*</code> or <code>http(s)</code> URLs; the PNG export fetches and inlines an <code>http(s)</code> logo first (the server must allow CORS), and leaves it out when that fails."
+      [code]="demos[6].source"
+      language="tsx"
+    >
+      <app-react-host [render]="exportBranding" />
+    </app-demo-card>
+
+    <app-demo-card
       [chips]="['messages', 'OgeBpmnConfigProvider', 'i18n']"
       heading="Configuration & i18n"
       description="Every user-facing string — palette labels, tool strip, align flyout, search overlay, properties panel, context-pad actions, live-region announcement templates, the canvas name and hint — lives in <code>OgeBpmnMessages</code>. Override per instance with <code>messages</code> (Turkish below) or for a subtree with <code>&amp;lt;OgeBpmnConfigProvider&amp;gt;</code>, which also sets <code>gridSize</code>, <code>snapThreshold</code>, the zoom bounds, <code>autoSaveDebounceMs</code> and the panel&#39;s fill <code>colorPresets</code>."
-      [code]="demos[5].source"
+      [code]="demos[7].source"
       language="tsx"
     >
       <app-react-host [render]="config" />
@@ -424,5 +534,7 @@ export class ReactBpmnOverviewDemos {
   protected readonly autosave = () => createElement(AutosaveDemo);
   protected readonly overlays = () => createElement(OverlaysDemo);
   protected readonly readOnly = () => createElement(ReadOnlyDemo);
+  protected readonly flowchart = () => createElement(FlowchartDemo);
+  protected readonly exportBranding = () => createElement(ExportBrandingDemo);
   protected readonly config = () => createElement(ConfigDemo);
 }

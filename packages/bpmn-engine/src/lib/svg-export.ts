@@ -19,6 +19,23 @@ import { escapeXmlAttribute, escapeXmlText } from './bpmn-xml-writer';
 import type { OgeBpmnRenderers } from './editor-extensions';
 import { bpmnCustomGlyph } from './editor-extensions';
 import { bpmnSvgToString } from './svg-node';
+import type { BpmnFlowShape, BpmnLineStyle } from './bpmn-model';
+import type { OgeBpmnFlowchartLegendLabels } from './flowchart';
+import {
+  LEGEND_BAND_HEIGHT,
+  OGE_FLOWCHART_LEGEND_LABELS,
+  bpmnLegendEntries,
+  bpmnLegendLayout,
+  edgeLabelPosition,
+  edgeLineStyle,
+  flowLabelBox,
+  flowShapePath,
+  isLegendVisible,
+  lineStyleDashArray,
+  phaseColumnRects,
+  polylinePointAt,
+} from './flowchart';
+import { wrapBpmnLabel } from './label-wrap';
 
 /** Options of {@link renderDiagramSvg}. */
 export interface BpmnSvgExportOptions {
@@ -29,6 +46,50 @@ export interface BpmnSvgExportOptions {
    * sanitized tree replaces the built-in shape; the label is still drawn.
    */
   readonly renderers?: OgeBpmnRenderers;
+  /**
+   * Draws the flowchart legend band. Default: the diagram's own legend
+   * setting (`flowchart.legend.visible`).
+   */
+  readonly legend?: boolean;
+  /** Legend texts (the editor passes its localized messages). */
+  readonly legendLabels?: OgeBpmnFlowchartLegendLabels;
+  /** Logos and title printed on the export (the OGE UI mark is on by default). */
+  readonly branding?: OgeBpmnExportBranding;
+}
+
+/**
+ * Branding of an exported SVG/PNG: an optional company logo and title in a
+ * header band above the diagram, plus the small OGE UI mark in the bottom
+ * right corner (on by default; a courtesy, never a license term).
+ */
+export interface OgeBpmnExportBranding {
+  /** Draws the OGE UI mark in the bottom-right corner. Default true. */
+  readonly ogeMark?: boolean;
+  /** Text next to the mark. Default `'OGE UI'`. */
+  readonly ogeMarkLabel?: string;
+  /**
+   * Company logo: a `data:image/*` URL (works everywhere, required for
+   * self-contained files) or an `http(s)` URL (SVG only — the render layers
+   * inline it before rasterizing a PNG). Any other scheme is ignored.
+   */
+  readonly logoUrl?: string;
+  /** Logo box height in diagram units. Default 32. */
+  readonly logoHeight?: number;
+  /** Logo box width in diagram units (aspect ratio is kept inside). Default 3 × height. */
+  readonly logoWidth?: number;
+  /** Title printed next to the logo, e.g. the diagram name. */
+  readonly title?: string;
+}
+
+/** Height of the export header band carrying the company logo and title. */
+export const EXPORT_HEADER_HEIGHT = 48;
+
+const SAFE_LOGO_URL =
+  /^(data:image\/(png|jpe?g|gif|webp|svg\+xml)(;[a-z0-9=.+-]+)*(;base64)?,|https?:\/\/)/i;
+
+/** True for logo URLs the export accepts (`data:image/*` or `http(s)`). */
+export function isSafeBpmnLogoUrl(url: string | undefined): url is string {
+  return url !== undefined && SAFE_LOGO_URL.test(url.trim());
 }
 
 // The exported artifact leaves the token system, so neutral colors are
@@ -36,6 +97,8 @@ export interface BpmnSvgExportOptions {
 const FILL = '#fff';
 const STROKE = '#334155';
 const EDGE = '#64748b';
+const PHASE_HEADER_FILL = '#0f5257';
+const PHASE_HEADER_TEXT = '#fff';
 
 /**
  * Renders the diagram as a self-contained static `<svg>` string: shapes,
@@ -50,22 +113,71 @@ export function renderDiagramSvg(
 ): string {
   const padding = options?.padding ?? 20;
   const rects: Rect[] = Object.values(model.shapeDi).map((di) => di.bounds);
+  for (const poolId of Object.keys(model.pools)) {
+    for (const column of phaseColumnRects(model, poolId)) {
+      rects.push(column.header);
+    }
+  }
   for (const di of Object.values(model.edgeDi)) {
     for (const p of di.waypoints) {
       rects.push({ x: p.x, y: p.y, width: 0, height: 0 });
     }
   }
-  const content = boundsOfRects(rects) ?? {
+  const diagramContent = boundsOfRects(rects) ?? {
     x: 0,
     y: 0,
     width: 100,
     height: 100,
   };
+  const legendEntries =
+    (options?.legend ?? isLegendVisible(model)) ? bpmnLegendEntries(model) : [];
+  const legendLayout =
+    legendEntries.length > 0
+      ? bpmnLegendLayout(legendEntries, options?.legendLabels)
+      : null;
+  const legendBottom = model.flowchart?.legend?.position === 'bottom';
+  const legendOrigin =
+    legendLayout === null
+      ? null
+      : {
+          x: diagramContent.x,
+          y: legendBottom
+            ? diagramContent.y + diagramContent.height + 12
+            : diagramContent.y - 12 - LEGEND_BAND_HEIGHT,
+        };
+  const content =
+    legendLayout === null || legendOrigin === null
+      ? diagramContent
+      : (boundsOfRects([
+          diagramContent,
+          {
+            x: legendOrigin.x,
+            y: legendOrigin.y,
+            width: legendLayout.width,
+            height: LEGEND_BAND_HEIGHT,
+          },
+        ]) ?? diagramContent);
+  const branding = options?.branding;
+  const logoUrl = isSafeBpmnLogoUrl(branding?.logoUrl)
+    ? branding.logoUrl.trim()
+    : undefined;
+  const title = branding?.title?.trim() ? branding.title.trim() : undefined;
+  const header =
+    logoUrl !== undefined || title !== undefined
+      ? {
+          x: content.x,
+          y: content.y - EXPORT_HEADER_HEIGHT - 8,
+          width: content.width,
+          height: EXPORT_HEADER_HEIGHT,
+        }
+      : null;
+  const framed =
+    header === null ? content : (boundsOfRects([content, header]) ?? content);
   const vb = {
-    x: Math.floor(content.x - padding),
-    y: Math.floor(content.y - padding),
-    width: Math.ceil(content.width + 2 * padding),
-    height: Math.ceil(content.height + 2 * padding),
+    x: Math.floor(framed.x - padding),
+    y: Math.floor(framed.y - padding),
+    width: Math.ceil(framed.width + 2 * padding),
+    height: Math.ceil(framed.height + 2 * padding),
   };
   const lines: string[] = [];
   lines.push(
@@ -84,6 +196,12 @@ export function renderDiagramSvg(
   for (const pool of Object.values(model.pools)) {
     renderPool(lines, model, pool.id);
   }
+  for (const pool of Object.values(model.pools)) {
+    renderPhases(lines, model, pool.id);
+  }
+  if (legendLayout !== null && legendOrigin !== null) {
+    renderLegend(lines, legendLayout, legendOrigin, options?.legendLabels);
+  }
   for (const id of model.order) {
     const edge = model.edges[id];
     const di = model.edgeDi[id];
@@ -97,14 +215,17 @@ export function renderDiagramSvg(
       continue;
     }
     const points = di.waypoints.map((p) => `${p.x},${p.y}`).join(' ');
+    const styleDash = lineStyleDashArray(edgeLineStyle(edge));
     const dash =
-      edge.type === 'association'
-        ? ' stroke-dasharray="4 4"'
-        : edge.type === 'messageFlow'
-          ? ' stroke-dasharray="8 5"'
-          : edge.type === 'dataAssociation'
-            ? ' stroke-dasharray="2 4"'
-            : '';
+      styleDash !== undefined
+        ? ` stroke-dasharray="${styleDash}"`
+        : edge.type === 'association'
+          ? ' stroke-dasharray="4 4"'
+          : edge.type === 'messageFlow'
+            ? ' stroke-dasharray="8 5"'
+            : edge.type === 'dataAssociation'
+              ? ' stroke-dasharray="2 4"'
+              : '';
     const marker =
       edge.type === 'association'
         ? ''
@@ -127,7 +248,15 @@ export function renderDiagramSvg(
       (edge.type === 'sequenceFlow' || edge.type === 'messageFlow') &&
       edge.name
     ) {
-      const anchor = edgeLabelAnchor(di.waypoints);
+      const position = edgeLabelPosition(edge);
+      const anchor = di.labelBounds
+        ? {
+            x: di.labelBounds.x + di.labelBounds.width / 2,
+            y: di.labelBounds.y + 17,
+          }
+        : position !== undefined
+          ? polylinePointAt(di.waypoints, position)
+          : edgeLabelAnchor(di.waypoints);
       lines.push(
         `  <text x="${anchor.x}" y="${anchor.y - 6}" text-anchor="middle" ` +
           `font-size="11" fill="${STROKE}">${escapeXmlText(edge.name)}</text>`,
@@ -155,6 +284,17 @@ export function renderDiagramSvg(
       label(lines, node, b.x + b.width / 2, b.y + b.height / 2 + 4, 'middle');
       continue;
     }
+    if (node.shape !== undefined) {
+      renderFlowNode(
+        lines,
+        node,
+        node.shape,
+        di.bounds,
+        di.fill !== undefined ? escapeXmlAttribute(di.fill) : FILL,
+        di.stroke !== undefined ? escapeXmlAttribute(di.stroke) : STROKE,
+      );
+      continue;
+    }
     renderNode(
       lines,
       node,
@@ -163,8 +303,142 @@ export function renderDiagramSvg(
       di.stroke !== undefined ? escapeXmlAttribute(di.stroke) : STROKE,
     );
   }
+  if (header !== null) {
+    renderHeader(lines, header, logoUrl, title, branding);
+  }
+  if (branding?.ogeMark !== false) {
+    renderOgeMark(lines, vb, branding?.ogeMarkLabel ?? 'OGE UI');
+  }
   lines.push('</svg>');
   return lines.join('\n') + '\n';
+}
+
+/** Renders the company logo and title band above the diagram. */
+function renderHeader(
+  lines: string[],
+  header: Rect,
+  logoUrl: string | undefined,
+  title: string | undefined,
+  branding: OgeBpmnExportBranding | undefined,
+): void {
+  let x = header.x;
+  if (logoUrl !== undefined) {
+    const h = Math.min(branding?.logoHeight ?? 32, header.height);
+    const w = branding?.logoWidth ?? h * 3;
+    lines.push(
+      `  <image href="${escapeXmlAttribute(logoUrl)}" x="${x}" y="${header.y + (header.height - h) / 2}" ` +
+        `width="${w}" height="${h}" preserveAspectRatio="xMinYMid meet" />`,
+    );
+    x += w + 12;
+  }
+  if (title !== undefined) {
+    lines.push(
+      `  <text x="${x}" y="${header.y + header.height / 2 + 6}" font-size="18" font-weight="700" ` +
+        `fill="${PHASE_HEADER_FILL}">${escapeXmlText(title)}</text>`,
+    );
+  }
+  lines.push(
+    `  <line x1="${header.x}" y1="${header.y + header.height}" x2="${header.x + header.width}" ` +
+      `y2="${header.y + header.height}" stroke="${PHASE_HEADER_FILL}" stroke-width="2" />`,
+  );
+}
+
+/** Renders the small OGE UI mark inside the bottom-right padding. */
+function renderOgeMark(
+  lines: string[],
+  vb: { x: number; y: number; width: number; height: number },
+  label: string,
+): void {
+  const right = vb.x + vb.width - 6;
+  const baseline = vb.y + vb.height - 6;
+  const textWidth = label.length * 9 * 0.58;
+  const cx = right - textWidth - 9;
+  const cy = baseline - 3.5;
+  lines.push(
+    `  <g aria-label="${escapeXmlAttribute(label)}" opacity="0.7">` +
+      `<circle cx="${cx}" cy="${cy}" r="4.5" fill="none" stroke="${EDGE}" stroke-width="1.2" />` +
+      `<path d="M${cx} ${cy - 2.2}v2.2h2.2" fill="none" stroke="${EDGE}" stroke-width="1.2" />` +
+      `<text x="${right}" y="${baseline}" text-anchor="end" font-size="9" fill="${EDGE}">${escapeXmlText(label)}</text>` +
+      '</g>',
+  );
+}
+
+/**
+ * Turns an `http(s)` logo URL into a `data:` URL so a rasterized PNG can
+ * draw it (an SVG drawn on a canvas never loads external resources). The
+ * server must allow CORS; on any failure resolves undefined (logo omitted).
+ * `data:` URLs pass through unchanged.
+ */
+/** How long `inlineBpmnLogoUrl` waits for a logo before leaving it out. */
+export const BPMN_LOGO_FETCH_TIMEOUT_MS = 8000;
+/** The largest logo `inlineBpmnLogoUrl` embeds (2 MiB). */
+export const BPMN_LOGO_MAX_BYTES = 2 * 1024 * 1024;
+
+export async function inlineBpmnLogoUrl(
+  url: string | undefined,
+  fetcher: (input: string, init?: RequestInit) => Promise<Response> = (
+    input,
+    init,
+  ) => fetch(input, init),
+): Promise<string | undefined> {
+  if (!isSafeBpmnLogoUrl(url)) {
+    return undefined;
+  }
+  const trimmed = url.trim();
+  if (trimmed.toLowerCase().startsWith('data:')) {
+    return trimmed;
+  }
+  const controller =
+    typeof AbortController === 'function' ? new AbortController() : undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => {
+      controller?.abort();
+      resolve(undefined);
+    }, BPMN_LOGO_FETCH_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([
+      fetchLogoAsDataUrl(trimmed, fetcher, controller?.signal),
+      timeout,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchLogoAsDataUrl(
+  url: string,
+  fetcher: (input: string, init?: RequestInit) => Promise<Response>,
+  signal: AbortSignal | undefined,
+): Promise<string | undefined> {
+  try {
+    const response = await fetcher(url, signal ? { signal } : undefined);
+    if (!response.ok) {
+      return undefined;
+    }
+    const length = Number(response.headers.get('content-length'));
+    if (Number.isFinite(length) && length > BPMN_LOGO_MAX_BYTES) {
+      return undefined;
+    }
+    const type = (response.headers.get('content-type') ?? '')
+      .split(';')[0]
+      .trim();
+    if (!/^image\/(png|jpe?g|gif|webp|svg\+xml)$/i.test(type)) {
+      return undefined;
+    }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.length > BPMN_LOGO_MAX_BYTES) {
+      return undefined;
+    }
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return `data:${type};base64,${btoa(binary)}`;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Renders one pool band with its name strip, lanes and dividers. */
@@ -200,9 +474,11 @@ function renderPool(lines: string[], model: BpmnDiagram, poolId: string): void {
       continue;
     }
     const lb = laneDi.bounds;
+    const laneFill =
+      laneDi.fill !== undefined ? escapeXmlAttribute(laneDi.fill) : 'none';
     lines.push(
       `  <rect x="${lb.x}" y="${lb.y}" width="${lb.width}" height="${lb.height}" ` +
-        `fill="none" stroke="${stroke}" stroke-width="1" />`,
+        `fill="${laneFill}" stroke="${stroke}" stroke-width="1" />`,
     );
     if (lane.name) {
       const lx = lb.x + 10;
@@ -353,6 +629,119 @@ function renderNode(
   } else {
     label(lines, node, cx, cy + 4, 'middle');
   }
+}
+
+/** Renders the phase column headers and dashed separators of a pool. */
+function renderPhases(
+  lines: string[],
+  model: BpmnDiagram,
+  poolId: string,
+): void {
+  const columns = phaseColumnRects(model, poolId);
+  columns.forEach((column, index) => {
+    const h = column.header;
+    lines.push(
+      `  <rect x="${h.x}" y="${h.y}" width="${h.width}" height="${h.height}" ` +
+        `fill="${PHASE_HEADER_FILL}" stroke="${STROKE}" stroke-width="1" />`,
+    );
+    if (column.phase.name.trim() !== '') {
+      const wrapped = wrapBpmnLabel(
+        column.phase.name,
+        h.width - 12,
+        Math.max(1, Math.floor(h.height / 14)),
+      );
+      wrapped.forEach((text, i) => {
+        const y = h.y + h.height / 2 - (wrapped.length - 1) * 7 + i * 14 + 4;
+        lines.push(
+          `  <text x="${h.x + h.width / 2}" y="${y}" text-anchor="middle" font-size="12" ` +
+            `font-weight="600" fill="${PHASE_HEADER_TEXT}">${escapeXmlText(text)}</text>`,
+        );
+      });
+    }
+    if (index > 0) {
+      lines.push(
+        `  <line x1="${h.x}" y1="${column.body.y}" x2="${h.x}" y2="${column.body.y + column.body.height}" ` +
+          `stroke="${EDGE}" stroke-width="1" stroke-dasharray="4 4" />`,
+      );
+    }
+  });
+}
+
+/** Renders the flowchart legend band. */
+function renderLegend(
+  lines: string[],
+  layout: ReturnType<typeof bpmnLegendLayout>,
+  origin: { readonly x: number; readonly y: number },
+  labels: OgeBpmnFlowchartLegendLabels | undefined,
+): void {
+  const title = (labels ?? OGE_FLOWCHART_LEGEND_LABELS).title;
+  lines.push(
+    `  <g transform="translate(${origin.x} ${origin.y})" aria-label="${escapeXmlAttribute(title)}">`,
+  );
+  lines.push(
+    `    <rect x="0" y="0" width="${layout.width}" height="${LEGEND_BAND_HEIGHT}" ` +
+      `fill="${FILL}" stroke="${STROKE}" stroke-width="1" />`,
+  );
+  for (const item of layout.items) {
+    const g = item.glyph;
+    if (item.entry.kind === 'line') {
+      const dash = lineStyleDashArray(item.entry.value as BpmnLineStyle);
+      const cy = LEGEND_BAND_HEIGHT / 2;
+      lines.push(
+        `    <line x1="${g.x}" y1="${cy}" x2="${g.x + g.width}" y2="${cy}" stroke="${EDGE}" ` +
+          `stroke-width="1.5"${dash !== undefined ? ` stroke-dasharray="${dash}"` : ''} ` +
+          'marker-end="url(#oge-bpmn-svg-arrow)" />',
+      );
+    } else {
+      const shape = item.entry.value as BpmnFlowShape;
+      lines.push(
+        `    <path transform="translate(${g.x} ${g.y})" d="${flowShapePath(shape, g.width, g.height)}" ` +
+          `fill="${shape === 'junction' ? STROKE : FILL}" stroke="${STROKE}" stroke-width="1" />`,
+      );
+    }
+    lines.push(
+      `    <text x="${item.textX}" y="${LEGEND_BAND_HEIGHT / 2 + 4}" font-size="11" ` +
+        `fill="${STROKE}">${escapeXmlText(item.label)}</text>`,
+    );
+  }
+  lines.push('  </g>');
+}
+
+/** Renders a flowchart-shaped node with its label wrapped inside the shape. */
+function renderFlowNode(
+  lines: string[],
+  node: BpmnNode,
+  shape: BpmnFlowShape,
+  b: Rect,
+  fill: string,
+  stroke: string,
+): void {
+  lines.push(
+    `  <path transform="translate(${b.x} ${b.y})" d="${flowShapePath(shape, b.width, b.height)}" ` +
+      `fill="${shape === 'junction' ? stroke : fill}" stroke="${stroke}" stroke-width="1.5" ` +
+      'stroke-linejoin="round" />',
+  );
+  const text = node.type === 'textAnnotation' ? node.text : (node.name ?? '');
+  if (text.trim() === '') {
+    return;
+  }
+  if (shape === 'junction') {
+    label(lines, node, b.x + b.width / 2, b.y + b.height + 14, 'middle');
+    return;
+  }
+  const box = flowLabelBox(shape, b);
+  const wrapped = wrapBpmnLabel(
+    text,
+    box.width,
+    Math.max(1, Math.floor(box.height / 14)),
+  );
+  wrapped.forEach((line, i) => {
+    const y = box.y + box.height / 2 - (wrapped.length - 1) * 7 + i * 14 + 4;
+    lines.push(
+      `  <text x="${box.x + box.width / 2}" y="${y}" text-anchor="middle" ` +
+        `font-size="12" fill="${STROKE}">${escapeXmlText(line)}</text>`,
+    );
+  });
 }
 
 function label(

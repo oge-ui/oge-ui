@@ -1,5 +1,6 @@
 import { bpmnParserInput } from './trusted-types';
 import { placeMissingDi } from './auto-layout';
+import { liftFlowchart } from './flowchart';
 import type {
   BpmnActivityMarker,
   BpmnDiagram,
@@ -334,7 +335,7 @@ export function readBpmnXml(xml: string): BpmnImportResult {
     }
   }
 
-  const model = placeMissingDi(base);
+  const model = placeMissingDi(liftFlowchart(base));
   return { model, warnings };
 }
 

@@ -235,3 +235,195 @@ protected clearBadges(): void {
   this.editor().clearOverlays(); // or clearOverlays(elementId)
 }`,
 });
+
+/**
+ * A complete flowchart-profile sample — one pool with two lanes and two phase
+ * columns, a decision with Yes / No branches, a dashed No back-edge, a dotted
+ * "1/hour" edge, a note and the legend switched on. Every flowchart detail is
+ * an `oge:` attribute or the `<oge:flowchart>` extension element, so the file
+ * stays valid BPMN 2.0. Fed to the live flowchart and export demos.
+ */
+export const SAMPLE_FLOWCHART_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:oge="http://ogeui.com/schema/bpmn/flowchart/1.0" id="Definitions_change" targetNamespace="http://ogeui.com/bpmn">
+  <bpmn:collaboration id="Collaboration_change">
+    <bpmn:participant id="Pool_change" name="Change request" processRef="Process_change" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_change" isExecutable="false">
+    <bpmn:extensionElements>
+      <oge:flowchart profile="flowchart">
+        <oge:phases poolRef="Pool_change" headerHeight="36">
+          <oge:phase id="Phase_request" name="1. Request" width="420" />
+          <oge:phase id="Phase_review" name="2. Review" width="480" />
+        </oge:phases>
+        <oge:legend visible="true" position="top" />
+      </oge:flowchart>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_change">
+      <bpmn:lane id="Lane_requester" name="Requester">
+        <bpmn:flowNodeRef>Start_submit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Input_part</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Decision_docs</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Doc_record</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_quality" name="Quality">
+        <bpmn:flowNodeRef>Manual_attach</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_approved</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_submit" name="Submit change" oge:shape="terminator" />
+    <bpmn:task id="Input_part" name="Enter part number" oge:shape="data" />
+    <bpmn:exclusiveGateway id="Decision_docs" name="Documents complete?" oge:shape="decision" />
+    <bpmn:task id="Doc_record" name="Write change record" oge:shape="document" />
+    <bpmn:task id="Manual_attach" name="Attach documents" oge:shape="manual" />
+    <bpmn:endEvent id="End_approved" name="Change approved" oge:shape="terminator" />
+    <bpmn:textAnnotation id="Note_reminder" oge:shape="note">
+      <bpmn:text>Re-checked every hour</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_reminder" sourceRef="Note_reminder" targetRef="Manual_attach" />
+    <bpmn:sequenceFlow id="Flow_submit" sourceRef="Start_submit" targetRef="Input_part" />
+    <bpmn:sequenceFlow id="Flow_check" sourceRef="Input_part" targetRef="Decision_docs" />
+    <bpmn:sequenceFlow id="Flow_yes" name="Yes" sourceRef="Decision_docs" targetRef="Doc_record" />
+    <bpmn:sequenceFlow id="Flow_no" name="No" sourceRef="Decision_docs" targetRef="Manual_attach" oge:lineStyle="dashed" oge:labelPosition="0.2" />
+    <bpmn:sequenceFlow id="Flow_recheck" name="1/hour" sourceRef="Manual_attach" targetRef="Input_part" oge:lineStyle="dotted" />
+    <bpmn:sequenceFlow id="Flow_done" sourceRef="Doc_record" targetRef="End_approved" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_change">
+    <bpmndi:BPMNPlane id="BPMNPlane_change" bpmnElement="Collaboration_change">
+      <bpmndi:BPMNShape id="Pool_change_di" bpmnElement="Pool_change" isHorizontal="true">
+        <dc:Bounds x="100" y="120" width="930" height="360" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_requester_di" bpmnElement="Lane_requester" isHorizontal="true">
+        <dc:Bounds x="130" y="120" width="900" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_quality_di" bpmnElement="Lane_quality" isHorizontal="true">
+        <dc:Bounds x="130" y="300" width="900" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_submit_di" bpmnElement="Start_submit">
+        <dc:Bounds x="150" y="190" width="120" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Input_part_di" bpmnElement="Input_part">
+        <dc:Bounds x="310" y="180" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decision_docs_di" bpmnElement="Decision_docs">
+        <dc:Bounds x="600" y="165" width="150" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Doc_record_di" bpmnElement="Doc_record">
+        <dc:Bounds x="800" y="175" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Manual_attach_di" bpmnElement="Manual_attach">
+        <dc:Bounds x="310" y="360" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_approved_di" bpmnElement="End_approved">
+        <dc:Bounds x="810" y="370" width="120" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_reminder_di" bpmnElement="Note_reminder">
+        <dc:Bounds x="150" y="365" width="130" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_reminder_di" bpmnElement="Assoc_reminder">
+        <di:waypoint x="280" y="390" />
+        <di:waypoint x="310" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_submit_di" bpmnElement="Flow_submit">
+        <di:waypoint x="270" y="210" />
+        <di:waypoint x="310" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_check_di" bpmnElement="Flow_check">
+        <di:waypoint x="450" y="210" />
+        <di:waypoint x="600" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_yes_di" bpmnElement="Flow_yes">
+        <di:waypoint x="750" y="210" />
+        <di:waypoint x="800" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_no_di" bpmnElement="Flow_no">
+        <di:waypoint x="675" y="255" />
+        <di:waypoint x="675" y="390" />
+        <di:waypoint x="450" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_recheck_di" bpmnElement="Flow_recheck">
+        <di:waypoint x="380" y="360" />
+        <di:waypoint x="380" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_done_di" bpmnElement="Flow_done">
+        <di:waypoint x="870" y="245" />
+        <di:waypoint x="870" y="370" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
+`;
+
+export const FLOWCHART_SNIPPET = demoSource({
+  use: { '@oge-ui/bpmn': ['OgeBpmnEditor'] },
+  template: `<!-- flowchart palette, phase columns, legend, shape + line style panel -->
+<oge-bpmn-editor #editor style="height: 520px" profile="flowchart" [lint]="true" />`,
+  body: `private readonly editor = viewChild.required(OgeBpmnEditor);
+
+constructor() {
+  // shapes, line styles, phases and the legend live in oge: attributes and
+  // an <oge:flowchart> extension element — the file stays valid BPMN 2.0
+  afterNextRender(() => {
+    void this.editor().importXml(FLOWCHART_XML);
+  });
+}`,
+  before: `const FLOWCHART_XML = \`<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:oge="http://ogeui.com/schema/bpmn/flowchart/1.0" ...>
+  <bpmn:collaboration id="Collaboration_change">
+    <bpmn:participant id="Pool_change" name="Change request" processRef="Process_change" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_change">
+    <bpmn:extensionElements>
+      <oge:flowchart profile="flowchart">
+        <oge:phases poolRef="Pool_change" headerHeight="36">
+          <oge:phase id="Phase_request" name="1. Request" width="420" />
+          <oge:phase id="Phase_review" name="2. Review" width="480" />
+        </oge:phases>
+        <oge:legend visible="true" position="top" />
+      </oge:flowchart>
+    </bpmn:extensionElements>
+    <!-- lanes "Requester" and "Quality" ... -->
+    <bpmn:startEvent id="Start_submit" name="Submit change" oge:shape="terminator" />
+    <bpmn:task id="Input_part" name="Enter part number" oge:shape="data" />
+    <bpmn:exclusiveGateway id="Decision_docs" name="Documents complete?" oge:shape="decision" />
+    <bpmn:task id="Manual_attach" name="Attach documents" oge:shape="manual" />
+    <bpmn:sequenceFlow id="Flow_yes" name="Yes" sourceRef="Decision_docs" targetRef="Doc_record" />
+    <bpmn:sequenceFlow id="Flow_no" name="No" sourceRef="Decision_docs" targetRef="Manual_attach"
+      oge:lineStyle="dashed" />
+    <bpmn:sequenceFlow id="Flow_recheck" name="1/hour" sourceRef="Manual_attach" targetRef="Input_part"
+      oge:lineStyle="dotted" />
+    <!-- ... document, end terminator, note and BPMN DI shapes/edges ... -->
+  </bpmn:process>
+</bpmn:definitions>\`;`,
+});
+
+export const EXPORT_BRANDING_SNIPPET = demoSource({
+  use: { '@oge-ui/bpmn': ['OgeBpmnEditor'] },
+  template: `<oge-bpmn-editor
+  #editor
+  style="height: 360px"
+  profile="flowchart"
+  brandLogoUrl="https://example.com/logo.png"
+/>
+<button type="button" (click)="download()">Download PNG</button>`,
+  body: `private readonly editor = viewChild.required(OgeBpmnEditor);
+
+protected async download(): Promise<void> {
+  // header band: company logo (brandLogoUrl, or logoUrl per export) and a
+  // title; the OGE UI mark sits bottom-right unless showBranding is false.
+  // data: and http(s) logos only — PNG export inlines an http(s) logo first.
+  const png = await this.editor().exportPng({
+    title: 'Change request',
+    logoHeight: 28,
+    pixelRatio: 2,
+  });
+  if (png === null) return; // no canvas (server rendering)
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(png);
+  link.download = 'change-request.png';
+  link.click();
+  URL.revokeObjectURL(link.href);
+}`,
+  after: `// the same options shape the SVG export:
+// editor.exportSvg({ title: 'Change request', logoUrl: 'data:image/png;base64,...' })`,
+});

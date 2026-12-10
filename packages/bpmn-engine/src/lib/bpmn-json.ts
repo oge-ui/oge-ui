@@ -1,4 +1,5 @@
 import type { BpmnDiagram } from './bpmn-model';
+import { validateFlowchartJson } from './flowchart';
 
 /**
  * Versioned JSON envelope for persisting a diagram to an application database.
@@ -200,6 +201,10 @@ export function fromBpmnJson(value: unknown): BpmnJsonParseResult {
   )
     ? (diagram['foreignDefinitionsChildren'] as string[])
     : [];
+  const flowchartError = validateFlowchartJson(diagram, nodes, edges, pools);
+  if (flowchartError !== undefined) {
+    return fail(flowchartError);
+  }
   const model: BpmnDiagram = structuredClone({
     ...(diagram as unknown as BpmnDiagram),
     // Envelopes written before v0.4 carry no pools map; default to none.

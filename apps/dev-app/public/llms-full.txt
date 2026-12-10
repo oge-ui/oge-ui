@@ -3758,8 +3758,8 @@ Gzip size of each package's main entry point, as baselined by the CI size gate (
 | --- | --- |
 | `@oge-ui/ai` | 16.1 kB |
 | `@oge-ui/behavior` | 380.2 kB |
-| `@oge-ui/bpmn` | 46.0 kB |
-| `@oge-ui/bpmn-engine` | 96.9 kB |
+| `@oge-ui/bpmn` | 52.1 kB |
+| `@oge-ui/bpmn-engine` | 118.1 kB |
 | `@oge-ui/buttons` | 17.0 kB |
 | `@oge-ui/charts` | 107.3 kB |
 | `@oge-ui/charts-engine` | 100.8 kB |
@@ -3781,7 +3781,7 @@ Gzip size of each package's main entry point, as baselined by the CI size gate (
 | `@oge-ui/pivot-engine` | 34.7 kB |
 | `@oge-ui/react` | 2.3 kB |
 | `@oge-ui/react-ai` | 5.2 kB |
-| `@oge-ui/react-bpmn` | 14.7 kB |
+| `@oge-ui/react-bpmn` | 17.4 kB |
 | `@oge-ui/react-buttons` | 7.4 kB |
 | `@oge-ui/react-charts` | 22.2 kB |
 | `@oge-ui/react-editor` | 5.6 kB |
@@ -30168,7 +30168,7 @@ Docs: https://www.ogeui.com/components/bpmn
 `@oge-ui/bpmn`
 
 - values: `OGE_BPMN_CAMUNDA7_PROVIDER`, `OGE_BPMN_CAMUNDA_PROVIDERS`, `OGE_BPMN_CONFIG`, `OGE_BPMN_DEFAULT_LINT_RULES`, `OGE_BPMN_ZEEBE_PROVIDER`, `OGE_DEFAULT_BPMN_COLOR_PRESETS`, `OGE_DEFAULT_BPMN_CONFIG`, `OGE_DEFAULT_BPMN_MESSAGES`, `OgeBpmnEditor`, `OgeBpmnPropertiesEntryTemplate`, `VALID_EVENT_DEFINITIONS`, `alignElements`, `applyElementTemplateCommand`, `bpmnElementTemplatesProvider`, `bpmnForeignAttribute`, `bpmnSvg`, `createEmptyDiagram`, `distributeElements`, `fromBpmnJson`, `lintBpmnDiagram`, `provideOgeBpmnConfig`, `readBpmnXml`, `renderDiagramSvg`, `setDocumentationCommand`, `setElementColorsCommand`, `setForeignAttributeCommand`, `toBpmnJson`, `writeBpmnXml`
-- types: `BpmnActivityMarker`, `BpmnAlignMode`, `BpmnClipboard`, `BpmnDataNodeType`, `BpmnDiagram`, `BpmnDiagramJson`, `BpmnDistributeAxis`, `BpmnEdge`, `BpmnEdgeType`, `BpmnElementNameKey`, `BpmnEventDefinitionKind`, `BpmnImportResult`, `BpmnImportWarning`, `BpmnImportWarningCode`, `BpmnJsonParseResult`, `BpmnLane`, `BpmnMessageFlow`, `BpmnNode`, `BpmnNodeType`, `BpmnPaletteItemType`, `BpmnPool`, `BpmnSubProcessType`, `BpmnSvgExportOptions`, `OgeBpmnAnnouncementMessages`, `OgeBpmnCamundaMessages`, `OgeBpmnChangeSource`, `OgeBpmnConfig`, `OgeBpmnConfigInput`, `OgeBpmnContextPadEntry`, `OgeBpmnContextPadMessages`, `OgeBpmnContextPadProvider`, `OgeBpmnDiagramChangedEvent`, `OgeBpmnEditorApi`, `OgeBpmnElementInfo`, `OgeBpmnElementRenderer`, `OgeBpmnElementTemplate`, `OgeBpmnElementsChangedEvent`, `OgeBpmnExtensionMessages`, `OgeBpmnHeaderMessages`, `OgeBpmnImportEvent`, `OgeBpmnLintChangedEvent`, `OgeBpmnLintIssue`, `OgeBpmnLintMessages`, `OgeBpmnLintRule`, `OgeBpmnLintRuleMessages`, `OgeBpmnLintRuleOverride`, `OgeBpmnLintRulesInput`, `OgeBpmnLintSeverity`, `OgeBpmnMessages`, `OgeBpmnOverlay`, `OgeBpmnPaletteEntry`, `OgeBpmnPaletteItem`, `OgeBpmnPaletteProvider`, `OgeBpmnPngExportOptions`, `OgeBpmnPropertiesEntry`, `OgeBpmnPropertiesEntryContext`, `OgeBpmnPropertiesGroup`, `OgeBpmnPropertiesMessages`, `OgeBpmnPropertiesProvider`, `OgeBpmnPropertiesValue`, `OgeBpmnRenderContext`, `OgeBpmnRenderers`, `OgeBpmnSelectionEvent`, `OgeBpmnSvgNode`, `OgeBpmnTemplateProperty`, `Point`, `Rect`
+- types: `BpmnActivityMarker`, `BpmnAlignMode`, `BpmnClipboard`, `BpmnDataNodeType`, `BpmnDiagram`, `BpmnDiagramJson`, `BpmnDistributeAxis`, `BpmnEdge`, `BpmnEdgeType`, `BpmnElementNameKey`, `BpmnEventDefinitionKind`, `BpmnImportResult`, `BpmnImportWarning`, `BpmnImportWarningCode`, `BpmnJsonParseResult`, `BpmnLane`, `BpmnMessageFlow`, `BpmnNode`, `BpmnNodeType`, `BpmnPaletteItemType`, `BpmnPool`, `BpmnSubProcessType`, `BpmnSvgExportOptions`, `OgeBpmnAnnouncementMessages`, `OgeBpmnCamundaMessages`, `OgeBpmnChangeSource`, `OgeBpmnConfig`, `OgeBpmnConfigInput`, `OgeBpmnContextPadEntry`, `OgeBpmnContextPadMessages`, `OgeBpmnContextPadProvider`, `OgeBpmnDiagramChangedEvent`, `OgeBpmnEditorApi`, `OgeBpmnElementInfo`, `OgeBpmnElementRenderer`, `OgeBpmnElementTemplate`, `OgeBpmnElementsChangedEvent`, `OgeBpmnExportBranding`, `OgeBpmnExtensionMessages`, `OgeBpmnFlowchartMessages`, `OgeBpmnHeaderMessages`, `OgeBpmnImportEvent`, `OgeBpmnLintChangedEvent`, `OgeBpmnLintIssue`, `OgeBpmnLintMessages`, `OgeBpmnLintRule`, `OgeBpmnLintRuleMessages`, `OgeBpmnLintRuleOverride`, `OgeBpmnLintRulesInput`, `OgeBpmnLintSeverity`, `OgeBpmnMessages`, `OgeBpmnOverlay`, `OgeBpmnPaletteEntry`, `OgeBpmnPaletteItem`, `OgeBpmnPaletteProvider`, `OgeBpmnPngExportOptions`, `OgeBpmnPropertiesEntry`, `OgeBpmnPropertiesEntryContext`, `OgeBpmnPropertiesGroup`, `OgeBpmnPropertiesMessages`, `OgeBpmnPropertiesProvider`, `OgeBpmnPropertiesValue`, `OgeBpmnRenderContext`, `OgeBpmnRenderers`, `OgeBpmnSelectionEvent`, `OgeBpmnSvgExportRequest`, `OgeBpmnSvgNode`, `OgeBpmnTemplateProperty`, `Point`, `Rect`
 
 ### OgeBpmnEditor — `<oge-bpmn-editor>`
 
@@ -30179,14 +30179,15 @@ Docs: https://www.ogeui.com/components/bpmn
 | `readOnly` | `boolean` | `false` | Disables every mutation: palette, context pad, keyboard editing and drags. Selection, pan, zoom and element search keep working. |
 | `gridVisible` | `boolean` | `true` | Shows the dotted background grid. |
 | `snapEnabled` | `boolean` | `true` | Enables grid and neighbor-alignment snapping (with guide lines) while moving and placing. |
-| `paletteItems` | `readonly BpmnPaletteItemType[]` | `all 18 entries` | Palette entries offered, in render order: every placeable node type plus the `'pool'` pseudo-entry, which creates a collaboration participant. Event sub-processes and transactions are reached by morphing a sub-process via the panel type select. |
+| `paletteItems` | `readonly BpmnPaletteItemType[]` | `all 18 entries` | Palette entries offered, in render order: every placeable node type plus the `'pool'` pseudo-entry, which creates a collaboration participant. Event sub-processes and transactions are reached by morphing a sub-process via the panel type select. Left at the default under `profile="flowchart"`, it is replaced by `OGE_FLOWCHART_PALETTE_ITEMS`; an explicit list (which may mix `'flow:*'`, `'phase'` and BPMN entries) is always kept. |
+| `profile` | `'bpmn' \| 'flowchart'` | `'bpmn'` | Editor profile. `'flowchart'` turns on the flowchart toolset: the flowchart palette (start / end terminators, process, decision, data input, document, manual operation, merge / split, note, pool and phase column), phase-column headers with rename / reorder / resize, the legend, shape / line-style / label-position editing in the properties panel and the flowchart lint rules (`OGE_FLOWCHART_LINT_RULES`). `'bpmn'` still renders the flowchart data a diagram carries. Files stay valid BPMN 2.0 either way (see _Engine — flowchart profile_). |
 | `showPropertiesPanel` | `boolean` | `true` | Shows the right-side properties panel (always hidden in `readOnly`). |
 | `showMinimap` | `boolean` | `true` | Shows the bottom-right minimap overlay (hidden while the diagram is empty). Click or drag the minimap to pan the main viewport. |
 | `showHeader` | `boolean` | `true` | Shows the header toolbar: the inline-editable diagram name, undo/redo, zoom out / percentage (fit) / zoom in, the properties-panel collapse toggle, the optional edit/view mode toggle and the fullscreen button (native Fullscreen API with a fixed-position maximized fallback). |
 | `mode` | `model<'edit' \| 'view'>` | `'edit'` | The UI mode — two-way. `'view'` locks every mutating surface exactly like `readOnly`; zoom, pan, search and fullscreen stay available. |
 | `allowModeToggle` | `boolean` | `false` | Shows the edit/view toggle in the header (hidden while `readOnly` — the app-level lock always wins). |
-| `showBranding` | `boolean` | `true` | The badge in the canvas corner — a bare logo with no chrome, removable exclusively from code via `false`. Branding is a courtesy, never a license term (unlike bpmn-js's mandatory watermark). |
-| `brandLogoUrl` | `string \| undefined` | `—` | Badge image URL (per instance, or app-wide via `provideOgeBpmnConfig({ brandLogoUrl })`); unset renders the built-in drawn mark — no bundled bitmap, no network dependency by default. |
+| `showBranding` | `boolean` | `true` | The badge in the canvas corner — a bare logo with no chrome, removable exclusively from code via `false` — and the small OGE UI mark in the bottom-right corner of `exportSvg()` / `exportPng()`, which `false` removes too. Branding is a courtesy, never a license term (unlike bpmn-js's mandatory watermark). |
+| `brandLogoUrl` | `string \| undefined` | `—` | Badge image URL (per instance, or app-wide via `provideOgeBpmnConfig({ brandLogoUrl })`); unset renders the built-in drawn mark — no bundled bitmap, no network dependency by default. Also the default company logo in the export header band when it is a `data:image/*` or `http(s)` URL (relative URLs are ignored by the export). |
 | `Panel resizing` | `built-in` | `—` | The palette rail and the properties panel carry `role="separator"` drag handles — pointer drag (Escape cancels) or Tab + Arrow keys / Home / End, the APG window-splitter keys. The header panel-toggle collapses the properties panel entirely. |
 | `messages` | `Partial<OgeBpmnMessages>` | `{}` | Per-instance message overrides, merged over the `provideOgeBpmnConfig()` defaults. |
 | `zoom` | `model<number>` | `1` | Two-way zoom factor (`[(zoom)]`); wheel zooming writes it back. Clamped to the configured `zoomMin`/`zoomMax`. |
@@ -30208,6 +30209,7 @@ _Canvas keyboard_
 | Name | Type | Description |
 | --- | --- | --- |
 | `role="application" canvas` | `Tab / Shift+Tab · arrows (Shift = 1px) · C · A · H / L / S · F2 / Enter · Delete · Ctrl+Z / Ctrl+Y · Ctrl+C / Ctrl+X / Ctrl+V · Ctrl+A · Ctrl+F · + / − / F · Escape` | Tab cycles elements (never trapped on an empty selection — leave with Escape then Tab, announced in the canvas hint), arrows move the selection by one grid step, `C` arms the connect tool (Tab/arrows walk candidate targets, Enter commits), `A` appends a connected task, `H`/`L`/`S` switch to the hand / lasso / space tool (edit mode only), `F` zooms to fit, `F2`/Enter edit the label, Ctrl+C/X/V copy/cut/paste via the internal clipboard, Ctrl+A selects all, Ctrl+F opens the element search overlay, Escape cancels the active tool or drag. The selected element is exposed via `aria-activedescendant` and every action is narrated in a polite live region. |
+| `Phase column headers (flowchart)` | `Enter / F2 · Delete · Alt+ArrowLeft / Alt+ArrowRight · Shift+ArrowLeft / Shift+ArrowRight · ArrowLeft / ArrowRight · Escape` | Each phase header is a focusable button named by `messages.flowchart.phaseHeaderLabel` ("Phase {index}: {name}"). `Enter`/`F2` opens the inline rename field (Enter commits, Escape cancels), `Delete` removes the column, `Alt+Arrow` moves it one position left / right, `Shift+Arrow` narrows / widens it by 10 diagram units (never below `PHASE_MIN_WIDTH`), a plain arrow moves focus to the neighbour column and `Escape` deselects. The drag grip on the right edge resizes with the pointer. Read-only and view mode keep focus and neighbour navigation only. |
 
 #### Methods
 
@@ -30219,8 +30221,8 @@ _Import & export_
 | `exportXml()` | `string` | Serializes the current diagram to deterministic BPMN 2.0 XML — same model, same bytes. |
 | `exportJson()` | `BpmnDiagramJson` | Wraps the current diagram in the versioned JSON persistence envelope — the shape to store in an application database and the payload of the `diagramChanged` autosave stream. |
 | `importJson(value: unknown)` | `{ error?: string }` | Validates a JSON persistence envelope (see `fromBpmnJson`) and loads it, resetting undo history and fitting the viewport exactly like `importXml`. On a validation error the current diagram is left untouched and the error message is returned. |
-| `exportSvg()` | `string` | Renders the current diagram as a self-contained static SVG string (neutral hardcoded colors, no grid or selection, `viewBox` fitted to the content) via `renderDiagramSvg` — writable to a file or embeddable as-is. |
-| `exportPng(options?: OgeBpmnPngExportOptions)` | `Promise<Blob \| null>` | Rasterizes the SVG export onto a canvas and resolves a PNG blob (`pixelRatio` default 2, `background` default white, `padding`) — no library, nothing leaves the page. Resolves `null` where there is no canvas (server rendering, jsdom). |
+| `exportSvg(options?: OgeBpmnSvgExportRequest)` | `string` | Renders the current diagram as a self-contained static SVG string (neutral hardcoded colors, no grid or selection, `viewBox` fitted to the content) via `renderDiagramSvg` — writable to a file or embeddable as-is. Options: `padding`, `legend` (default: the diagram's legend setting), and a header band above the diagram with a company logo — the editor's `brandLogoUrl`, or `logoUrl` for this export, `logoHeight` default 32 — and a `title`. The small OGE UI mark is drawn in the bottom-right corner by default and removed only with `showBranding` set to `false`. Logos must be `data:image/*` or `http(s)` URLs; anything else is ignored (an `http(s)` logo stays a reference in the SVG). |
+| `exportPng(options?: OgeBpmnPngExportOptions & OgeBpmnSvgExportRequest)` | `Promise<Blob \| null>` | Rasterizes the SVG export onto a canvas and resolves a PNG blob (`pixelRatio` default 2, `background` default white, `padding`) — no library, nothing leaves the page. Takes the same header options as `exportSvg()` (`title`, `logoUrl`, `logoHeight`, `legend`); an `http(s)` logo is fetched and inlined as a `data:` URL first (a canvas never loads external images — the server must allow CORS) and left out when that fails. Resolves `null` where there is no canvas (server rendering, jsdom). |
 | `newDiagram()` | `void` | Replaces the diagram with an empty one and resets history and viewport. |
 
 _Validation_
@@ -30277,7 +30279,8 @@ _Event payloads & overlays_
 | `OgeBpmnImportEvent` | `{ warnings: readonly BpmnImportWarning[] }` | Payload of `importCompleted`: the fidelity warnings collected during import. |
 | `OgeBpmnOverlay` | `{ elementId: string; html: string; position: 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right' \| 'center'; offset?: Point }` | A programmatic HTML badge attached to a diagram element (process-monitoring overlays), registered via `addOverlay()`. `position` picks which corner (or the center) of the element's bounds the badge anchors to; `offset` is extra diagram-unit displacement applied before the screen transform. `html` is bound through Angular's sanitizing `[innerHTML]` — script tags and inline event handlers are stripped; a link that keeps `target` always gets `rel="noopener noreferrer"` and `role` is dropped, matching the React layer. |
 | `OgeBpmnPaletteItem` | `{ type: BpmnPaletteItemType }` | One entry of the elements palette. |
-| `BpmnPaletteItemType` | `BpmnNodeType \| 'pool'` | Everything the palette can place: node types plus the `'pool'` pseudo-entry, which creates a collaboration participant. |
+| `BpmnPaletteItemType` | `BpmnStandardPaletteItemType \| BpmnFlowPaletteItem \| 'phase'` | Everything the palette can place: the BPMN node types and the `'pool'` pseudo-entry (`BpmnStandardPaletteItemType`), the flowchart shapes (`'flow:start'`, `'flow:end'`, `'flow:process'`, `'flow:decision'`, `'flow:data'`, `'flow:document'`, `'flow:manual'`, `'flow:junction'`, `'flow:note'`) and the `'phase'` column, which is dropped onto a pool. |
+| `OgeBpmnSvgExportRequest` | `{ padding?: number; legend?: boolean; title?: string; logoUrl?: string; logoHeight?: number }` | Options of `exportSvg()` (and, merged with `OgeBpmnPngExportOptions`, of `exportPng()`): padding, legend band on/off, and the header band's title, company logo (default: `brandLogoUrl`) and logo height. |
 
 _Engine — import & export_
 
@@ -30288,7 +30291,9 @@ _Engine — import & export_
 | `toBpmnJson(model: BpmnDiagram)` | `BpmnDiagramJson` | Wraps the diagram model in the versioned JSON persistence envelope — the standalone twin of `OgeBpmnEditor.exportJson()`. |
 | `fromBpmnJson(value: unknown)` | `BpmnJsonParseResult` | Structurally validates a value produced by `toBpmnJson` (typically after a `JSON.parse` round trip through a database) and returns the diagram model, or an error describing the first problem found. Unknown extra keys are tolerated for forward compatibility; version mismatches, missing required maps and broken id cross-references are not. |
 | `renderDiagramSvg(model, options?)` | `(model: BpmnDiagram, options?: BpmnSvgExportOptions) => string` | Renders the diagram as a self-contained static `<svg>` string: shapes, edges (with arrowhead markers) and labels re-rendered with inline fill/stroke attributes, `viewBox` fitted to the content bounds plus padding. No grid, no selection state, no external CSS. |
-| `BpmnSvgExportOptions` | `{ padding?: number }` | Options of `renderDiagramSvg`: padding in diagram units added around the content bounds (default 20). |
+| `BpmnSvgExportOptions` | `{ padding?: number; renderers?: OgeBpmnRenderers; legend?: boolean; legendLabels?: OgeBpmnFlowchartLegendLabels; branding?: OgeBpmnExportBranding }` | Options of `renderDiagramSvg`: padding in diagram units added around the content bounds (default 20), custom shape renderers, the flowchart legend band (default: the diagram's own setting) with its localized texts, and the export branding. |
+| `OgeBpmnExportBranding` | `{ ogeMark?: boolean; ogeMarkLabel?: string; logoUrl?: string; logoHeight?: number; logoWidth?: number; title?: string }` | Branding of an exported SVG/PNG: an optional company logo and title in a header band (`EXPORT_HEADER_HEIGHT`, 48 units) above the diagram, plus the small OGE UI mark in the bottom-right corner — `ogeMark` default true, `ogeMarkLabel` default `'OGE UI'`; a courtesy, never a license term. `logoHeight` defaults to 32, `logoWidth` to 3 × the height (aspect ratio kept inside the box). The editor fills it from `showBranding`, `brandLogoUrl` and the export options. |
+| `isSafeBpmnLogoUrl(url) / inlineBpmnLogoUrl(url, fetcher?)` | `(url: string \| undefined) => boolean · Promise<string \| undefined>` | The logo URL gate — true only for `data:image/(png\|jpeg\|gif\|webp\|svg+xml)` and `http(s)` URLs — and the PNG helper that fetches an `http(s)` logo and returns it as a `data:` URL (resolves `undefined` on any failure; `data:` URLs pass through). |
 | `createEmptyDiagram(processId?)` | `BpmnDiagram` | A fresh empty diagram model with default `<definitions>` attributes. |
 | `BpmnDiagramJson` | `{ version: 1; diagram: BpmnDiagram }` | Versioned JSON envelope for persisting a diagram to an application database; `version` guards forward compatibility of the envelope shape. |
 | `BpmnJsonParseResult` | `{ model: BpmnDiagram \| null; error?: string }` | Result of `fromBpmnJson`: the model, or null plus an error message. |
@@ -30321,6 +30326,26 @@ _Engine — model_
 | `BpmnClipboard` | `interface` | A deep-cloned diagram subgraph held by the editor's internal clipboard: the copied nodes plus every edge whose both endpoints were copied, with their DI. Ids still refer to the source diagram; pasting remaps them. |
 | `Point / Rect` | `{ x, y } · { x, y, width, height }` | Geometry primitives used by DI bounds and waypoints. |
 
+_Engine — flowchart profile_
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `BpmnFlowShape / BPMN_FLOW_SHAPES` | `'terminator' \| 'process' \| 'decision' \| 'data' \| 'document' \| 'manual' \| 'junction' \| 'note'` | The flowchart shapes. Each keeps a BPMN semantic type (`FLOW_SHAPE_TYPES`) so the file stays valid BPMN 2.0: a terminator is a `startEvent` or `endEvent` (rounded capsule), process / data (parallelogram) / document (wavy bottom) / manual operation (trapezoid) are `task`s, a decision is an `exclusiveGateway` (diamond), a junction (merge / split dot) an `exclusiveGateway` or `parallelGateway`, and a note a boxed `textAnnotation`. `FLOW_SHAPE_ALLOWED_TYPES` lists every type a shape may be stored as; `FLOW_SHAPE_SIZES` / `FLOW_SHAPE_MIN_SIZES` the default and minimum sizes. Stored on the node as `shape`. |
+| `BpmnLineStyle / BPMN_LINE_STYLES` | `'solid' \| 'dashed' \| 'dotted'` | Stroke style of a sequence flow or association (`lineStyle`; undefined = solid). The legend's default meanings: solid "Flow / yes", dashed "No / loop back", dotted "Reference". `labelPosition` (0 = source … 1 = target) anchors an edge label along its path; `lineStyleDashArray(style)` gives the SVG dash pattern. |
+| `BpmnPhase / BpmnPhaseSet` | `{ id; name; width } · { poolId; headerHeight; phases }` | Phase columns: header bands drawn above a pool (default `PHASE_HEADER_HEIGHT` 40, width `PHASE_DEFAULT_WIDTH` 240, minimum `PHASE_MIN_WIDTH` 80) with separators down through every lane. Purely visual — nodes are never owned by a phase; the last column stretches to the pool's right edge. `phaseSetOf(model, poolId)`, `phaseColumnRects(model, poolId)` and `phaseSetWidth(set)` read the geometry. |
+| `BpmnFlowchartMeta` | `{ profile?: 'bpmn' \| 'flowchart'; phaseSets: readonly BpmnPhaseSet[]; legend?: { visible: boolean; position: 'top' \| 'bottom' } }` | Diagram-level flowchart data (`BpmnDiagram.flowchart`; undefined for plain BPMN): the authoring profile, the phase sets and the legend band. `isFlowchartDiagram(model)` tells whether a diagram carries flowchart data. |
+| `Legend` | `bpmnLegendEntries(model) · bpmnLegendLayout(entries, labels?) · isLegendVisible(model)` | The legend band (`LEGEND_BAND_HEIGHT` 34) lists every flowchart shape and line style in use, in canonical order (terminators split into start / end when both occur), above or below the diagram. Shown on the canvas and in exports; texts come from `messages.flowchart.legend` (`OgeBpmnFlowchartLegendLabels`, English defaults `OGE_FLOWCHART_LEGEND_LABELS`). |
+| `OGE_FLOWCHART_NAMESPACE` | `'http://ogeui.com/schema/bpmn/flowchart/1.0'` | The persistence namespace. Shapes, line styles and label positions are `oge:shape` / `oge:lineStyle` / `oge:labelPosition` attributes; phases and the legend live in an `<oge:flowchart>` process extension element (`<oge:phases poolRef headerHeight><oge:phase id name width /></oge:phases><oge:legend visible position />`). Every file stays valid BPMN 2.0 — other modelers show the plain BPMN elements and keep the attributes. Any prefix bound to the namespace is read; the writer uses `oge`. |
+| `liftFlowchart(model) / lowerFlowchart(model)` | `(model: BpmnDiagram) => BpmnDiagram` | The reader's and writer's halves of the mapping: `liftFlowchart` moves the namespaced attributes and the extension element into the typed fields (`shape`, `lineStyle`, `labelPosition`, `flowchart`); `lowerFlowchart` folds them back and declares the namespace when it is used. A diagram without flowchart data passes through unchanged, so plain BPMN output stays byte-identical. The JSON envelope carries the typed fields as is. |
+| `setFlowShapeCommand(id, shape, options?)` | `(id: string, shape: BpmnFlowShape \| undefined, options?: { terminator?: 'start' \| 'end' }) => BpmnCommand` | Gives a node a flowchart shape, or with `undefined` back the standard BPMN look. When the node's type cannot carry the shape it is morphed (a task becomes an exclusive gateway for a decision; a terminator becomes a start or end event from its connections or the `terminator` option); the node keeps its center, takes the shape's default size and its edges are re-routed. `canSetFlowShape(model, id, shape)` returns the denial reason (`BpmnFlowShapeDenial`) or null. |
+| `setEdgeStyleCommand(ids, patch)` | `(ids: readonly string[], patch: BpmnEdgeStylePatch) => BpmnCommand` | Sets the `lineStyle` and/or `labelPosition` of sequence flows and associations (other edge kinds are skipped); `null` clears a field, `'solid'` is stored as no style, positions are clamped to 0 … 1. |
+| `addPhaseCommand / renamePhaseCommand / resizePhaseCommand / movePhaseCommand / removePhasesCommand` | `(poolId, options?: BpmnAddPhaseOptions) · (phaseId, name) · (phaseId, width) · (phaseId, toIndex) · (phaseIds)` | Phase column editing, one undo step each. `addPhaseCommand` creates the pool's phase set on first use, takes the still-uncovered pool width (or the default) and grows the pool when the columns no longer fit (`{ id?, name?, width?, afterId? }`); resize clamps to `PHASE_MIN_WIDTH`; removing the last column drops the set. `findPhase(model, phaseId)` and `generatePhaseId(model)` help; `pruneFlowchart` runs after every delete so phase data never dangles. |
+| `setLegendCommand(patch) / setFlowchartProfileCommand(profile)` | `({ visible?: boolean; position?: 'top' \| 'bottom' }) · ('bpmn' \| 'flowchart') => BpmnCommand` | Switches the legend on / off or moves it, and records which profile the diagram was authored with (`<oge:flowchart profile>`). |
+| `OGE_FLOWCHART_PALETTE_ITEMS` | `readonly BpmnPaletteItemType[]` | The flowchart palette, in order: `'flow:start'`, `'flow:end'`, `'flow:process'`, `'flow:decision'`, `'flow:data'`, `'flow:document'`, `'flow:manual'`, `'flow:junction'`, `'flow:note'`, `'pool'`, `'phase'`. `flowPaletteTarget(item)` maps an entry to the node type and shape it places; `isFlowPaletteItem(item)` tests for `'flow:*'`. |
+| `bpmnPaletteLabels(messages) / bpmnPaletteLabel(messages, item)` | `Readonly<Record<BpmnPaletteItemType, string>> · string` | Every palette label — `messages.paletteLabels` for BPMN entries merged with `messages.flowchart.palette` for `'flow:*'` and `'phase'` — handy for custom palettes. |
+| `bpmnFlowPaletteGlyph(item)` | `(item: BpmnPaletteItemType) => BpmnFlowPaletteGlyph \| null` | The 24×24 palette icon of a `'flow:*'` or `'phase'` entry (`{ path, transform, filled }`), or null for BPMN entries. |
+| `CSS variables` | `--oge-bpmn-phase-header-bg · --oge-bpmn-phase-header-color` | Fill and text color of the phase column headers on the canvas (defaults `#0f5257` and `#fff`). Exports use the same fixed colors so files look identical everywhere. |
+
 _Validation_
 
 | Name | Type | Description |
@@ -30332,6 +30357,7 @@ _Validation_
 | `OgeBpmnLintChangedEvent` | `{ issues; errors; warnings; infos }` | Payload of `lintChanged`. |
 | `OgeBpmnLintSeverity` | `'error' \| 'warning' \| 'info'` | Severity of a rule and its issues. |
 | `OGE_BPMN_DEFAULT_LINT_RULES` | `readonly OgeBpmnLintRule[]` | The bpmnlint-like built-ins: `start-event-required`, `end-event-required`, `no-disconnected`, `superfluous-gateway` (a gateway must fork or join), `conditional-flows` (exclusive-gateway conditions and default flow), `no-implicit-split`, `no-implicit-join`, `label-required`, `no-duplicate-ids`, `sub-process-start-event`, `message-flow-pools`, `boundary-event-attached` and `no-unreachable`. |
+| `OGE_FLOWCHART_LINT_RULES` | `readonly OgeBpmnLintRule[]` | The flowchart profile's rule set (used instead of the defaults when `profile` is `'flowchart'`; `lintRules` still merges over it): `start-event-required`, `end-event-required`, `no-disconnected`, a flowchart `label-required` (junction dots and terminators exempt), `decision-branches` (a decision forks into two or more flows, each labelled, e.g. Yes / No), `phase-name` (info), `no-duplicate-ids` and `no-unreachable`. Gateway-semantics rules (conditions, implicit split / join, superfluous gateway) do not apply to algorithm charts. |
 | `lintBpmnDiagram(model, rules?, messages?)` | `readonly OgeBpmnLintIssue[]` | The engine function behind `validate()` — usable without an editor (`lintBpmnDiagram(readBpmnXml(xml).model)`). `resolveBpmnLintRules(input)` applies a `lintRules` list to the defaults. |
 
 _Extensibility_
@@ -30396,7 +30422,7 @@ _OgeBpmnMessages_
 | `canvasLabel / canvasHint` | `string` | Accessible name of the `role="application"` canvas, and the focus hint explaining how to leave the diagram (appended to the label). |
 | `emptyText` | `string` | Centered hint shown while the diagram has no elements. |
 | `paletteLabel` | `string` | Accessible name of the elements palette toolbar. |
-| `paletteLabels` | `Readonly<Record<BpmnPaletteItemType, string>>` | Label (tooltip + aria label) of each palette entry, per palette item type (including `'pool'`) — a full record, so an override supplies every key. |
+| `paletteLabels` | `Readonly<Record<BpmnStandardPaletteItemType, string>>` | Label (tooltip + aria label) of each BPMN palette entry, per palette item type (including `'pool'`) — a full record, so an override supplies every key. The flowchart entries are labelled by `flowchart.palette`. |
 | `tools` | `OgeBpmnToolsMessages` | Labels of the tool strip below the palette: `label` (the toolbar's accessible name), `hand`, `lasso`, `space`, `globalConnect` and `search`. |
 | `align` | `OgeBpmnAlignMessages` | Labels of the align/distribute flyout on multi-element selections: `menuLabel`, the six `align*` entries and `distributeHorizontal`/`distributeVertical` (equal gaps, 3+ elements). |
 | `search` | `OgeBpmnSearchMessages` | Labels of the element search overlay (Ctrl+F): `label`, `placeholder` and `noResults`. |
@@ -30404,6 +30430,7 @@ _OgeBpmnMessages_
 | `contextPad` | `OgeBpmnContextPadMessages` | Aria labels and titles of the context-pad actions: `connect`, `appendTask`, `appendGateway`, `appendEndEvent`, `editLabel`, `toggleDefault`, `deleteElement`. |
 | `announcements` | `OgeBpmnAnnouncementMessages` | Live-region announcement templates; `{token}` placeholders are substituted. |
 | `elementNames` | `Readonly<Record<BpmnElementNameKey, string>>` | Fallback display name per element type — node/edge types plus pools and lanes — used when an element has no name. |
+| `flowchart` | `Partial<OgeBpmnFlowchartMessages>` | The flowchart profile strings — palette labels of the `'flow:*'` and `'phase'` entries, legend texts, the shape / line-style / label-position / phase / legend fields of the properties panel, the phase header and resize-grip names and the phase announcements. Optional and partial: missing keys (nested `palette`, `legend.shapes`, `legend.lines` and `announcements` included) fall back to `OGE_DEFAULT_BPMN_FLOWCHART_MESSAGES`. |
 | `lint / extensions / camunda` | `OgeBpmnLintMessages / OgeBpmnExtensionMessages / OgeBpmnCamundaMessages` | The G5b strings — badges, problems panel and rule messages; documentation, "Move to", event details, list fields and templates; the Camunda / Zeebe fields. Optional blocks: a catalog without them (or with a partial block) is filled key by key from English (`fillBpmnMessages`). |
 | `properties` | `OgeBpmnPropertiesMessages` | Labels of the properties panel: headings, field labels and templates. |
 
@@ -30417,6 +30444,18 @@ _OgeBpmnPropertiesMessages_
 | `typeLabel / eventDefinition / noneOption / eventDefinitionNames` | `string · Readonly<Record<BpmnEventDefinitionKind, string>>` | The element type (morph) select, the event definition select on events, the shared "None" option and the display name per event definition kind. |
 | `interrupting / collapsed / marker / markerNames / forCompensation / calledElement` | `string · Readonly<Record<marker, string>>` | The boundary event "Interrupting" checkbox, the sub-process "Collapsed" checkbox, the activity marker select with its per-marker display names, the "For compensation" checkbox and the call activity "Called element" field. |
 | `lanesHeading / addLane / removeLane / laneName` | `string` | The lanes section of the pool panel: heading, "Add lane" button, per-lane "Remove" button (`{name}`) and lane name input aria label (`{name}`). |
+
+_OgeBpmnFlowchartMessages_
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `palette` | `Readonly<Record<BpmnFlowPaletteItem \| 'phase', string>>` | Palette labels: Start, End, Process, Decision, Data input, Document / output, Manual operation, Merge / split, Note and Phase column. |
+| `legend` | `OgeBpmnFlowchartLegendLabels` | Legend texts, also used in exports and as shape names in the UI: `title`, `start`, `end`, `shapes` (per `BpmnFlowShape`) and `lines` (per `BpmnLineStyle`). |
+| `shape / shapeNone / terminatorKind / lineStyle / labelPosition` | `string` | Properties panel: the shape select, its "Standard BPMN" option, the start / end select of a terminator, the line style select and the label position slider. |
+| `phase / phaseName / phaseWidth / phaseAdd / phaseDelete / phaseMoveLeft / phaseMoveRight` | `string` | The phase column group of the panel and its actions (add, delete, move left / right). |
+| `phaseHeaderLabel / phaseResizeLabel` | `string templates` | Accessible names of a phase header (`{index}`, `{name}`; default "Phase {index}: {name}") and of its resize grip (`{name}`). |
+| `legendVisible / legendPosition / legendTop / legendBottom / laneColor` | `string` | The legend toggle and position select, and the lane / pool background color field. |
+| `announcements` | `{ phaseAdded; phaseRemoved; phaseDenied; phaseResized; shapeChanged }` | Live-region texts after a phase is added, removed, dropped outside a pool, resized (`{name}`, `{width}`) and after a shape change (`{shape}`). |
 
 _OgeBpmnAnnouncementMessages_
 
@@ -30442,6 +30481,7 @@ _OgeBpmnAnnouncementMessages_
 | `OgeBpmnConfigInput` | `Partial<OgeBpmnConfig> with Partial<OgeBpmnMessages>` | Argument shape of `provideOgeBpmnConfig()`. |
 | `OGE_BPMN_CONFIG` | `InjectionToken<OgeBpmnConfig>` | The DI token the editor reads; defaults to `OGE_DEFAULT_BPMN_CONFIG`. |
 | `OGE_DEFAULT_BPMN_CONFIG / OGE_DEFAULT_BPMN_MESSAGES` | `OgeBpmnConfig / OgeBpmnMessages` | The built-in defaults — handy as a base for wholesale message replacement. |
+| `OGE_DEFAULT_BPMN_FLOWCHART_MESSAGES` | `OgeBpmnFlowchartMessages` | The English flowchart strings that fill a missing or partial `messages.flowchart` block. |
 | `OGE_DEFAULT_BPMN_COLOR_PRESETS` | `readonly string[]` | The default fill presets of the properties panel's appearance section: eight soft pastel tones that keep dark strokes and labels readable. Override per app via `colorPresets`. |
 | `BpmnElementNameKey` | `BpmnNodeType \| BpmnEdgeType \| 'pool' \| 'lane'` | Every key of `elementNames`: node/edge types plus pools and lanes. |
 | `OgeBpmnContextPadMessages / OgeBpmnToolsMessages / OgeBpmnAlignMessages / OgeBpmnSearchMessages / OgeBpmnPropertiesMessages / OgeBpmnHeaderMessages` | `interfaces` | The message blocks referenced above — context-pad actions, tool strip, align/distribute flyout, search overlay and properties panel. |
@@ -30938,6 +30978,109 @@ export const appConfig = {
 };
 ```
 
+#### Export branding
+
+```ts
+import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
+import { OgeBpmnEditor } from '@oge-ui/bpmn';
+
+@Component({
+  selector: 'demo-root',
+  imports: [OgeBpmnEditor],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <oge-bpmn-editor
+      #editor
+      style="height: 360px"
+      profile="flowchart"
+      brandLogoUrl="https://example.com/logo.png"
+    />
+    <button type="button" (click)="download()">Download PNG</button>
+  `,
+})
+export class Demo {
+  private readonly editor = viewChild.required(OgeBpmnEditor);
+
+  protected async download(): Promise<void> {
+    // header band: company logo (brandLogoUrl, or logoUrl per export) and a
+    // title; the OGE UI mark sits bottom-right unless showBranding is false.
+    // data: and http(s) logos only — PNG export inlines an http(s) logo first.
+    const png = await this.editor().exportPng({
+      title: 'Change request',
+      logoHeight: 28,
+      pixelRatio: 2,
+    });
+    if (png === null) return; // no canvas (server rendering)
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(png);
+    link.download = 'change-request.png';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+}
+
+// the same options shape the SVG export:
+// editor.exportSvg({ title: 'Change request', logoUrl: 'data:image/png;base64,...' })
+```
+
+#### Flowchart
+
+```ts
+import { ChangeDetectionStrategy, Component, afterNextRender, viewChild } from '@angular/core';
+import { OgeBpmnEditor } from '@oge-ui/bpmn';
+
+const FLOWCHART_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:oge="http://ogeui.com/schema/bpmn/flowchart/1.0" ...>
+  <bpmn:collaboration id="Collaboration_change">
+    <bpmn:participant id="Pool_change" name="Change request" processRef="Process_change" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_change">
+    <bpmn:extensionElements>
+      <oge:flowchart profile="flowchart">
+        <oge:phases poolRef="Pool_change" headerHeight="36">
+          <oge:phase id="Phase_request" name="1. Request" width="420" />
+          <oge:phase id="Phase_review" name="2. Review" width="480" />
+        </oge:phases>
+        <oge:legend visible="true" position="top" />
+      </oge:flowchart>
+    </bpmn:extensionElements>
+    <!-- lanes "Requester" and "Quality" ... -->
+    <bpmn:startEvent id="Start_submit" name="Submit change" oge:shape="terminator" />
+    <bpmn:task id="Input_part" name="Enter part number" oge:shape="data" />
+    <bpmn:exclusiveGateway id="Decision_docs" name="Documents complete?" oge:shape="decision" />
+    <bpmn:task id="Manual_attach" name="Attach documents" oge:shape="manual" />
+    <bpmn:sequenceFlow id="Flow_yes" name="Yes" sourceRef="Decision_docs" targetRef="Doc_record" />
+    <bpmn:sequenceFlow id="Flow_no" name="No" sourceRef="Decision_docs" targetRef="Manual_attach"
+      oge:lineStyle="dashed" />
+    <bpmn:sequenceFlow id="Flow_recheck" name="1/hour" sourceRef="Manual_attach" targetRef="Input_part"
+      oge:lineStyle="dotted" />
+    <!-- ... document, end terminator, note and BPMN DI shapes/edges ... -->
+  </bpmn:process>
+</bpmn:definitions>`;
+
+@Component({
+  selector: 'demo-root',
+  imports: [OgeBpmnEditor],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <!-- flowchart palette, phase columns, legend, shape + line style panel -->
+    <oge-bpmn-editor #editor style="height: 520px" profile="flowchart" [lint]="true" />
+  `,
+})
+export class Demo {
+  private readonly editor = viewChild.required(OgeBpmnEditor);
+
+  constructor() {
+    // shapes, line styles, phases and the legend live in oge: attributes and
+    // an <oge:flowchart> extension element — the file stays valid BPMN 2.0
+    afterNextRender(() => {
+      void this.editor().importXml(FLOWCHART_XML);
+    });
+  }
+}
+```
+
 #### Getting started
 
 ```ts
@@ -31147,6 +31290,120 @@ export class Demo {
 
 ```
 
+#### Sample flowchart xml
+
+```ts
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:oge="http://ogeui.com/schema/bpmn/flowchart/1.0" id="Definitions_change" targetNamespace="http://ogeui.com/bpmn">
+  <bpmn:collaboration id="Collaboration_change">
+    <bpmn:participant id="Pool_change" name="Change request" processRef="Process_change" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_change" isExecutable="false">
+    <bpmn:extensionElements>
+      <oge:flowchart profile="flowchart">
+        <oge:phases poolRef="Pool_change" headerHeight="36">
+          <oge:phase id="Phase_request" name="1. Request" width="420" />
+          <oge:phase id="Phase_review" name="2. Review" width="480" />
+        </oge:phases>
+        <oge:legend visible="true" position="top" />
+      </oge:flowchart>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="LaneSet_change">
+      <bpmn:lane id="Lane_requester" name="Requester">
+        <bpmn:flowNodeRef>Start_submit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Input_part</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Decision_docs</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Doc_record</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_quality" name="Quality">
+        <bpmn:flowNodeRef>Manual_attach</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_approved</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_submit" name="Submit change" oge:shape="terminator" />
+    <bpmn:task id="Input_part" name="Enter part number" oge:shape="data" />
+    <bpmn:exclusiveGateway id="Decision_docs" name="Documents complete?" oge:shape="decision" />
+    <bpmn:task id="Doc_record" name="Write change record" oge:shape="document" />
+    <bpmn:task id="Manual_attach" name="Attach documents" oge:shape="manual" />
+    <bpmn:endEvent id="End_approved" name="Change approved" oge:shape="terminator" />
+    <bpmn:textAnnotation id="Note_reminder" oge:shape="note">
+      <bpmn:text>Re-checked every hour</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_reminder" sourceRef="Note_reminder" targetRef="Manual_attach" />
+    <bpmn:sequenceFlow id="Flow_submit" sourceRef="Start_submit" targetRef="Input_part" />
+    <bpmn:sequenceFlow id="Flow_check" sourceRef="Input_part" targetRef="Decision_docs" />
+    <bpmn:sequenceFlow id="Flow_yes" name="Yes" sourceRef="Decision_docs" targetRef="Doc_record" />
+    <bpmn:sequenceFlow id="Flow_no" name="No" sourceRef="Decision_docs" targetRef="Manual_attach" oge:lineStyle="dashed" oge:labelPosition="0.2" />
+    <bpmn:sequenceFlow id="Flow_recheck" name="1/hour" sourceRef="Manual_attach" targetRef="Input_part" oge:lineStyle="dotted" />
+    <bpmn:sequenceFlow id="Flow_done" sourceRef="Doc_record" targetRef="End_approved" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_change">
+    <bpmndi:BPMNPlane id="BPMNPlane_change" bpmnElement="Collaboration_change">
+      <bpmndi:BPMNShape id="Pool_change_di" bpmnElement="Pool_change" isHorizontal="true">
+        <dc:Bounds x="100" y="120" width="930" height="360" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_requester_di" bpmnElement="Lane_requester" isHorizontal="true">
+        <dc:Bounds x="130" y="120" width="900" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_quality_di" bpmnElement="Lane_quality" isHorizontal="true">
+        <dc:Bounds x="130" y="300" width="900" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_submit_di" bpmnElement="Start_submit">
+        <dc:Bounds x="150" y="190" width="120" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Input_part_di" bpmnElement="Input_part">
+        <dc:Bounds x="310" y="180" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Decision_docs_di" bpmnElement="Decision_docs">
+        <dc:Bounds x="600" y="165" width="150" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Doc_record_di" bpmnElement="Doc_record">
+        <dc:Bounds x="800" y="175" width="140" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Manual_attach_di" bpmnElement="Manual_attach">
+        <dc:Bounds x="310" y="360" width="140" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_approved_di" bpmnElement="End_approved">
+        <dc:Bounds x="810" y="370" width="120" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_reminder_di" bpmnElement="Note_reminder">
+        <dc:Bounds x="150" y="365" width="130" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Assoc_reminder_di" bpmnElement="Assoc_reminder">
+        <di:waypoint x="280" y="390" />
+        <di:waypoint x="310" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_submit_di" bpmnElement="Flow_submit">
+        <di:waypoint x="270" y="210" />
+        <di:waypoint x="310" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_check_di" bpmnElement="Flow_check">
+        <di:waypoint x="450" y="210" />
+        <di:waypoint x="600" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_yes_di" bpmnElement="Flow_yes">
+        <di:waypoint x="750" y="210" />
+        <di:waypoint x="800" y="210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_no_di" bpmnElement="Flow_no">
+        <di:waypoint x="675" y="255" />
+        <di:waypoint x="675" y="390" />
+        <di:waypoint x="450" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_recheck_di" bpmnElement="Flow_recheck">
+        <di:waypoint x="380" y="360" />
+        <di:waypoint x="380" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_done_di" bpmnElement="Flow_done">
+        <di:waypoint x="870" y="245" />
+        <di:waypoint x="870" y="370" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
+
+```
+
 #### Custom rules
 
 ```ts
@@ -31311,12 +31568,12 @@ Framework-free engine of the BPMN editor (ADR 0003): the diagram model, BPMN XML
 
 `@oge-ui/bpmn-engine`
 
-- values: `BPMN_CAMUNDA_NAMESPACE`, `BPMN_CANVAS_KEY_SHORTCUTS`, `BPMN_GRID_SIZE`, `BPMN_MODEL_NAMESPACE`, `BPMN_OVERLAY_ALLOWED_TAGS`, `BPMN_OVERLAY_URL_ATTRIBUTES`, `BPMN_PROCESS_TARGET`, `BPMN_RESERVED_HOTKEYS`, `BPMN_SVG_ALLOWED_ATTRIBUTES`, `BPMN_SVG_ALLOWED_TAGS`, `BPMN_ZEEBE_NAMESPACE`, `BpmnCommandStack`, `DEFAULT_SIZES`, `LANE_DEFAULT_HEIGHT`, `MIN_SIZES`, `MORPH_GROUPS`, `OGE_BPMN_CAMUNDA7_PROVIDER`, `OGE_BPMN_CAMUNDA_PROVIDERS`, `OGE_BPMN_DEFAULT_LINT_RULES`, `OGE_BPMN_DEFAULT_PROPERTIES_PROVIDERS`, `OGE_BPMN_TRUSTED_TYPES_POLICY`, `OGE_BPMN_ZEEBE_PROVIDER`, `OGE_DEFAULT_BPMN_CAMUNDA_MESSAGES`, `OGE_DEFAULT_BPMN_COLOR_PRESETS`, `OGE_DEFAULT_BPMN_CONFIG`, `OGE_DEFAULT_BPMN_EXTENSION_MESSAGES`, `OGE_DEFAULT_BPMN_LINT_MESSAGES`, `OGE_DEFAULT_BPMN_MESSAGES`, `OGE_DEFAULT_BPMN_PALETTE_ITEMS`, `OgeBpmnEditorCore`, `POOL_DEFAULT_SIZE`, `POOL_HEADER_WIDTH`, `POOL_MIN_SIZE`, `SUBPROCESS_EXPANDED_SIZE`, `VALID_EVENT_DEFINITIONS`, `activityMarkerPaths`, `addLaneCommand`, `addNodeCommand`, `addPoolCommand`, `addRootElementCommand`, `alignElements`, `alignElementsCommand`, `applyElementTemplateCommand`, `boundsOfRects`, `bpmnAppearanceView`, `bpmnAppliedTemplateId`, `bpmnBindingValue`, `bpmnCamundaInputOutput`, `bpmnClearColorsCommand`, `bpmnColorInputValue`, `bpmnCompensationCommand`, `bpmnContainerAt`, `bpmnContainerOf`, `bpmnCustomGlyph`, `bpmnDefaultFlowCommand`, `bpmnElementTemplatesProvider`, `bpmnFieldKey`, `bpmnForeignAttribute`, `bpmnHotkey`, `bpmnLaneNameLabel`, `bpmnLintSummary`, `bpmnListCellLabel`, `bpmnListRemoveLabel`, `bpmnListWithCell`, `bpmnListWithRow`, `bpmnListWithout`, `bpmnMarkerCommand`, `bpmnMoveTargets`, `bpmnOverlayLinkRel`, `bpmnPaletteNavIndex`, `bpmnPresetCommand`, `bpmnPresetLabel`, `bpmnPropertiesTarget`, `bpmnPropertiesView`, `bpmnRemoveLaneLabel`, `bpmnRootElements`, `bpmnSvg`, `bpmnSvgSize`, `bpmnSvgToString`, `bpmnTemplateApplies`, `bpmnWorstSeverity`, `bpmnXmlChild`, `bpmnXmlChildren`, `bpmnXmlFind`, `bpmnXmlReplace`, `bpmnXmlWithAttribute`, `bpmnZeebeIoMapping`, `bpmnZeebeTaskDefinition`, `bpmnZeebeTaskHeaders`, `buildBpmnPropertiesGroups`, `buildBpmnPropertiesModel`, `canConnect`, `canMorph`, `canReparent`, `chooseDockSides`, `collapsedMarkerPath`, `connectCommand`, `connectionKindFor`, `createEmptyDiagram`, `createPlainBpmnReactivity`, `dataObjectPath`, `dataStorePath`, `declareBpmnNamespace`, `deleteElementsCommand`, `diagramToScreen`, `distanceToSegment`, `distributeElements`, `distributeElementsCommand`, `dockPoint`, `edgeHitTest`, `edgeLabelAnchor`, `effectivePoolId`, `estimateLabelBounds`, `eventDefinitionFilled`, `eventDefinitionPath`, `expandMoveSet`, `extractClipboard`, `fillBpmnMessages`, `fitViewport`, `fromBpmnJson`, `generateBpmnId`, `hiddenByCollapsed`, `idPrefixFor`, `inflateRect`, `isBpmnActivityType`, `isBpmnDataNodeType`, `isBpmnEventType`, `isBpmnFlowNodeType`, `isBpmnSubProcessType`, `lintBpmnDiagram`, `makeSpaceCommand`, `morphGroupOf`, `morphNodeCommand`, `moveElementsCommand`, `moveLabelCommand`, `moveToContainerCommand`, `nearestPointOnRectPerimeter`, `newBpmnRootElementId`, `ogeCheckBpmnLicense`, `pasteCommand`, `placeMissingDi`, `poolAtPoint`, `readBpmnXml`, `rectCenter`, `rectContainsPoint`, `rectsIntersect`, `removeElementTemplateCommand`, `removeLaneCommand`, `renameLaneCommand`, `renderDiagramSvg`, `reparentElementsCommand`, `resizeNodeCommand`, `resolveBpmnLintRules`, `resolveBpmnPropertiesProviders`, `resolveOgeBpmnConfig`, `routeOrthogonal`, `sanitizeBpmnOverlayHtml`, `sanitizeBpmnSvg`, `screenToDiagram`, `setActivityMarkersCommand`, `setBoundaryInterruptingCommand`, `setBpmnBindingCommand`, `setCalledElementCommand`, `setCamundaAttributeCommand`, `setCamundaInputOutputCommand`, `setConditionCommand`, `setDefaultFlowCommand`, `setDocumentationCommand`, `setElementColorsCommand`, `setEventDefinitionCommand`, `setEventDetailsCommand`, `setExtensionElementsCommand`, `setForeignAttributeCommand`, `setZeebeIoMappingCommand`, `setZeebeTaskDefinitionCommand`, `setZeebeTaskHeadersCommand`, `snapPoint`, `snapToNeighbors`, `snapValue`, `syncLaneMembership`, `takenIds`, `toBpmnJson`, `toggleSubProcessCollapseCommand`, `translateRect`, `updateLabelCommand`, `updateProcessCommand`, `updateRootElementCommand`, `updateWaypointsCommand`, `wrapBpmnLabel`, `writeBpmnXml`, `zoomAt`
-- types: `BpmnActivityMarker`, `BpmnActivityType`, `BpmnAddNodeOptions`, `BpmnAlignMode`, `BpmnAppearanceView`, `BpmnAssociation`, `BpmnCamundaParameter`, `BpmnClipboard`, `BpmnColorPatch`, `BpmnCommand`, `BpmnCommandStackListener`, `BpmnCommandStackSource`, `BpmnConnectDenialReason`, `BpmnContainerRef`, `BpmnCustomEntryView`, `BpmnDataAssociation`, `BpmnDataNodeType`, `BpmnDiagram`, `BpmnDiagramJson`, `BpmnDistributeAxis`, `BpmnDragState`, `BpmnEdge`, `BpmnEdgeDi`, `BpmnEdgeType`, `BpmnEdgeView`, `BpmnElementNameKey`, `BpmnEventDefinitionKind`, `BpmnEventDefinitionView`, `BpmnEventDetails`, `BpmnEventDetailsPatch`, `BpmnEventType`, `BpmnFlowNode`, `BpmnFlowNodeType`, `BpmnGatewayType`, `BpmnGuideLine`, `BpmnIdRect`, `BpmnImportResult`, `BpmnImportWarning`, `BpmnImportWarningCode`, `BpmnJsonParseResult`, `BpmnKeyInput`, `BpmnLabelEditView`, `BpmnLabelLine`, `BpmnLane`, `BpmnLaneView`, `BpmnLintBadge`, `BpmnLoopMarker`, `BpmnMarkerView`, `BpmnMessageFlow`, `BpmnMinimapView`, `BpmnMorphDenialReason`, `BpmnMorphView`, `BpmnMouseInput`, `BpmnMoveTarget`, `BpmnMultiPadView`, `BpmnNode`, `BpmnNodeType`, `BpmnNodeView`, `BpmnOverlayElementNode`, `BpmnOverlayNode`, `BpmnOverlayTextNode`, `BpmnOverlayView`, `BpmnPadView`, `BpmnPaletteDragStart`, `BpmnPaletteItemType`, `BpmnPanel`, `BpmnPointerInput`, `BpmnPool`, `BpmnPoolView`, `BpmnProblemView`, `BpmnPropertiesModel`, `BpmnPropertiesView`, `BpmnResizeCorner`, `BpmnRootElement`, `BpmnRootElementType`, `BpmnRuleResult`, `BpmnSearchResult`, `BpmnSequenceFlow`, `BpmnShapeDi`, `BpmnSnapGuide`, `BpmnSnapResult`, `BpmnStripTool`, `BpmnSubProcessType`, `BpmnSvgExportOptions`, `BpmnTextAnnotation`, `BpmnTimerKind`, `BpmnTool`, `BpmnViewport`, `BpmnWheelInput`, `BpmnXmlElement`, `BpmnZeebeHeader`, `BpmnZeebeMapping`, `OgeBpmnAlignMessages`, `OgeBpmnAnnouncementMessages`, `OgeBpmnCamundaMessages`, `OgeBpmnChangeSource`, `OgeBpmnConfig`, `OgeBpmnConfigInput`, `OgeBpmnContextPadEntry`, `OgeBpmnContextPadMessages`, `OgeBpmnContextPadProvider`, `OgeBpmnDiagramChangedEvent`, `OgeBpmnEditorApi`, `OgeBpmnEditorEmitter`, `OgeBpmnEditorHost`, `OgeBpmnEditorMode`, `OgeBpmnElementInfo`, `OgeBpmnElementRenderer`, `OgeBpmnElementTemplate`, `OgeBpmnElementsChangedEvent`, `OgeBpmnExtensionMessages`, `OgeBpmnHeaderMessages`, `OgeBpmnImportEvent`, `OgeBpmnLintChangedEvent`, `OgeBpmnLintContext`, `OgeBpmnLintIssue`, `OgeBpmnLintMessages`, `OgeBpmnLintReport`, `OgeBpmnLintRule`, `OgeBpmnLintRuleMessages`, `OgeBpmnLintRuleOverride`, `OgeBpmnLintRulesInput`, `OgeBpmnLintSeverity`, `OgeBpmnListColumn`, `OgeBpmnListRow`, `OgeBpmnMessages`, `OgeBpmnOverlay`, `OgeBpmnPaletteEntry`, `OgeBpmnPaletteItem`, `OgeBpmnPaletteProvider`, `OgeBpmnPngExportOptions`, `OgeBpmnPropertiesContext`, `OgeBpmnPropertiesEntry`, `OgeBpmnPropertiesFieldType`, `OgeBpmnPropertiesGroup`, `OgeBpmnPropertiesMessages`, `OgeBpmnPropertiesOption`, `OgeBpmnPropertiesProvider`, `OgeBpmnPropertiesTarget`, `OgeBpmnPropertiesValue`, `OgeBpmnPropertyBinding`, `OgeBpmnReactiveCell`, `OgeBpmnReactivity`, `OgeBpmnRenderContext`, `OgeBpmnRenderers`, `OgeBpmnResolvedMessages`, `OgeBpmnSearchMessages`, `OgeBpmnSelectionEvent`, `OgeBpmnSvgNode`, `OgeBpmnSvgTag`, `OgeBpmnTemplateProperty`, `OgeBpmnToolsMessages`, `Point`, `Rect`, `RectSide`
+- values: `BPMN_CAMUNDA_NAMESPACE`, `BPMN_CANVAS_KEY_SHORTCUTS`, `BPMN_FLOW_SHAPES`, `BPMN_GRID_SIZE`, `BPMN_LINE_STYLES`, `BPMN_MODEL_NAMESPACE`, `BPMN_OVERLAY_ALLOWED_TAGS`, `BPMN_OVERLAY_URL_ATTRIBUTES`, `BPMN_PROCESS_TARGET`, `BPMN_RESERVED_HOTKEYS`, `BPMN_SVG_ALLOWED_ATTRIBUTES`, `BPMN_SVG_ALLOWED_TAGS`, `BPMN_ZEEBE_NAMESPACE`, `BpmnCommandStack`, `DEFAULT_SIZES`, `EXPORT_HEADER_HEIGHT`, `FLOW_SHAPE_ALLOWED_TYPES`, `FLOW_SHAPE_MIN_SIZES`, `FLOW_SHAPE_SIZES`, `FLOW_SHAPE_TYPES`, `LANE_DEFAULT_HEIGHT`, `LEGEND_BAND_HEIGHT`, `MIN_SIZES`, `MORPH_GROUPS`, `OGE_BPMN_CAMUNDA7_PROVIDER`, `OGE_BPMN_CAMUNDA_PROVIDERS`, `OGE_BPMN_DEFAULT_LINT_RULES`, `OGE_BPMN_DEFAULT_PROPERTIES_PROVIDERS`, `OGE_BPMN_TRUSTED_TYPES_POLICY`, `OGE_BPMN_ZEEBE_PROVIDER`, `OGE_DEFAULT_BPMN_CAMUNDA_MESSAGES`, `OGE_DEFAULT_BPMN_COLOR_PRESETS`, `OGE_DEFAULT_BPMN_CONFIG`, `OGE_DEFAULT_BPMN_EXTENSION_MESSAGES`, `OGE_DEFAULT_BPMN_FLOWCHART_MESSAGES`, `OGE_DEFAULT_BPMN_LINT_MESSAGES`, `OGE_DEFAULT_BPMN_MESSAGES`, `OGE_DEFAULT_BPMN_PALETTE_ITEMS`, `OGE_FLOWCHART_LEGEND_LABELS`, `OGE_FLOWCHART_LINT_RULES`, `OGE_FLOWCHART_NAMESPACE`, `OGE_FLOWCHART_PALETTE_ITEMS`, `OgeBpmnEditorCore`, `PHASE_DEFAULT_WIDTH`, `PHASE_HEADER_HEIGHT`, `PHASE_MIN_WIDTH`, `POOL_DEFAULT_SIZE`, `POOL_HEADER_WIDTH`, `POOL_MIN_SIZE`, `SUBPROCESS_EXPANDED_SIZE`, `VALID_EVENT_DEFINITIONS`, `activityMarkerPaths`, `addLaneCommand`, `addNodeCommand`, `addPhaseCommand`, `addPoolCommand`, `addRootElementCommand`, `alignElements`, `alignElementsCommand`, `applyElementTemplateCommand`, `boundsOfRects`, `bpmnAppearanceView`, `bpmnAppliedTemplateId`, `bpmnBindingValue`, `bpmnCamundaInputOutput`, `bpmnClearColorsCommand`, `bpmnColorInputValue`, `bpmnCompensationCommand`, `bpmnContainerAt`, `bpmnContainerOf`, `bpmnCustomGlyph`, `bpmnDefaultFlowCommand`, `bpmnElementTemplatesProvider`, `bpmnFieldKey`, `bpmnFlowPaletteGlyph`, `bpmnForeignAttribute`, `bpmnHotkey`, `bpmnLaneNameLabel`, `bpmnLegendEntries`, `bpmnLegendLayout`, `bpmnLintSummary`, `bpmnListCellLabel`, `bpmnListRemoveLabel`, `bpmnListWithCell`, `bpmnListWithRow`, `bpmnListWithout`, `bpmnMarkerCommand`, `bpmnMoveTargets`, `bpmnNodeMinSize`, `bpmnNodeSize`, `bpmnOverlayLinkRel`, `bpmnPaletteLabel`, `bpmnPaletteLabels`, `bpmnPaletteNavIndex`, `bpmnPresetCommand`, `bpmnPresetLabel`, `bpmnPropertiesTarget`, `bpmnPropertiesView`, `bpmnRemoveLaneLabel`, `bpmnRootElements`, `bpmnSvg`, `bpmnSvgSize`, `bpmnSvgToString`, `bpmnTemplateApplies`, `bpmnWorstSeverity`, `bpmnXmlChild`, `bpmnXmlChildren`, `bpmnXmlFind`, `bpmnXmlReplace`, `bpmnXmlWithAttribute`, `bpmnZeebeIoMapping`, `bpmnZeebeTaskDefinition`, `bpmnZeebeTaskHeaders`, `buildBpmnPropertiesGroups`, `buildBpmnPropertiesModel`, `buildFlowchartPropertiesView`, `buildLegendView`, `buildPhaseViews`, `canConnect`, `canMorph`, `canReparent`, `canSetFlowShape`, `chooseDockSides`, `collapsedMarkerPath`, `connectCommand`, `connectionKindFor`, `createEmptyDiagram`, `createPlainBpmnReactivity`, `dataObjectPath`, `dataStorePath`, `declareBpmnNamespace`, `deleteElementsCommand`, `diagramToScreen`, `distanceToSegment`, `distributeElements`, `distributeElementsCommand`, `dockPoint`, `edgeHitTest`, `edgeLabelAnchor`, `edgeLabelPosition`, `edgeLineStyle`, `effectivePoolId`, `estimateLabelBounds`, `eventDefinitionFilled`, `eventDefinitionPath`, `expandMoveSet`, `extractClipboard`, `fillBpmnMessages`, `findPhase`, `fitViewport`, `flowDockRect`, `flowLabelBox`, `flowPaletteTarget`, `flowShapeOf`, `flowShapePath`, `flowShapeSkew`, `fromBpmnJson`, `generateBpmnId`, `generatePhaseId`, `hiddenByCollapsed`, `idPrefixFor`, `inflateRect`, `inlineBpmnLogoUrl`, `isBpmnActivityType`, `isBpmnDataNodeType`, `isBpmnEventType`, `isBpmnFlowNodeType`, `isBpmnSubProcessType`, `isFlowPaletteItem`, `isFlowchartDiagram`, `isLegendVisible`, `isSafeBpmnLogoUrl`, `liftFlowchart`, `lineStyleDashArray`, `lintBpmnDiagram`, `lowerFlowchart`, `makeSpaceCommand`, `morphGroupOf`, `morphNodeCommand`, `moveElementsCommand`, `moveLabelCommand`, `movePhaseCommand`, `moveToContainerCommand`, `nearestPointOnRectPerimeter`, `newBpmnRootElementId`, `ogeCheckBpmnLicense`, `pasteCommand`, `phaseColumnRects`, `phaseSetOf`, `phaseSetWidth`, `placeMissingDi`, `polylinePointAt`, `poolAtPoint`, `pruneFlowchart`, `readBpmnXml`, `rectCenter`, `rectContainsPoint`, `rectsIntersect`, `removeElementTemplateCommand`, `removeLaneCommand`, `removePhasesCommand`, `renameLaneCommand`, `renamePhaseCommand`, `renderDiagramSvg`, `reparentElementsCommand`, `resizeNodeCommand`, `resizePhaseCommand`, `resolveBpmnLintRules`, `resolveBpmnPropertiesProviders`, `resolveOgeBpmnConfig`, `routeOrthogonal`, `sanitizeBpmnOverlayHtml`, `sanitizeBpmnSvg`, `screenToDiagram`, `setActivityMarkersCommand`, `setBoundaryInterruptingCommand`, `setBpmnBindingCommand`, `setCalledElementCommand`, `setCamundaAttributeCommand`, `setCamundaInputOutputCommand`, `setConditionCommand`, `setDefaultFlowCommand`, `setDocumentationCommand`, `setEdgeStyleCommand`, `setElementColorsCommand`, `setEventDefinitionCommand`, `setEventDetailsCommand`, `setExtensionElementsCommand`, `setFlowShapeCommand`, `setFlowchartProfileCommand`, `setForeignAttributeCommand`, `setLegendCommand`, `setZeebeIoMappingCommand`, `setZeebeTaskDefinitionCommand`, `setZeebeTaskHeadersCommand`, `snapPoint`, `snapToNeighbors`, `snapValue`, `syncLaneMembership`, `takenIds`, `toBpmnJson`, `toggleSubProcessCollapseCommand`, `translateRect`, `updateLabelCommand`, `updateProcessCommand`, `updateRootElementCommand`, `updateWaypointsCommand`, `wrapBpmnLabel`, `writeBpmnXml`, `zoomAt`
+- types: `BpmnActivityMarker`, `BpmnActivityType`, `BpmnAddNodeOptions`, `BpmnAddPhaseOptions`, `BpmnAlignMode`, `BpmnAppearanceView`, `BpmnAssociation`, `BpmnCamundaParameter`, `BpmnClipboard`, `BpmnColorPatch`, `BpmnCommand`, `BpmnCommandStackListener`, `BpmnCommandStackSource`, `BpmnConnectDenialReason`, `BpmnContainerRef`, `BpmnCustomEntryView`, `BpmnDataAssociation`, `BpmnDataNodeType`, `BpmnDiagram`, `BpmnDiagramJson`, `BpmnDistributeAxis`, `BpmnDragState`, `BpmnEdge`, `BpmnEdgeDi`, `BpmnEdgeStylePatch`, `BpmnEdgeType`, `BpmnEdgeView`, `BpmnElementNameKey`, `BpmnEventDefinitionKind`, `BpmnEventDefinitionView`, `BpmnEventDetails`, `BpmnEventDetailsPatch`, `BpmnEventType`, `BpmnFlowNode`, `BpmnFlowNodeType`, `BpmnFlowPaletteGlyph`, `BpmnFlowPaletteItem`, `BpmnFlowShape`, `BpmnFlowShapeDenial`, `BpmnFlowShapeOption`, `BpmnFlowShapeOptions`, `BpmnFlowchartMeta`, `BpmnFlowchartPropertiesView`, `BpmnGatewayType`, `BpmnGuideLine`, `BpmnIdRect`, `BpmnImportResult`, `BpmnImportWarning`, `BpmnImportWarningCode`, `BpmnJsonParseResult`, `BpmnKeyInput`, `BpmnLabelEditView`, `BpmnLabelLine`, `BpmnLane`, `BpmnLaneView`, `BpmnLegendEntry`, `BpmnLegendItemLayout`, `BpmnLegendItemView`, `BpmnLegendPosition`, `BpmnLegendView`, `BpmnLineStyle`, `BpmnLintBadge`, `BpmnLoopMarker`, `BpmnMarkerView`, `BpmnMessageFlow`, `BpmnMinimapView`, `BpmnMorphDenialReason`, `BpmnMorphView`, `BpmnMouseInput`, `BpmnMoveTarget`, `BpmnMultiPadView`, `BpmnNode`, `BpmnNodeType`, `BpmnNodeView`, `BpmnOverlayElementNode`, `BpmnOverlayNode`, `BpmnOverlayTextNode`, `BpmnOverlayView`, `BpmnPadView`, `BpmnPaletteDragStart`, `BpmnPaletteItemType`, `BpmnPanel`, `BpmnPhase`, `BpmnPhaseColumnRect`, `BpmnPhaseLabelLine`, `BpmnPhaseSet`, `BpmnPhaseUiState`, `BpmnPhaseView`, `BpmnPointerInput`, `BpmnPool`, `BpmnPoolView`, `BpmnProblemView`, `BpmnPropertiesModel`, `BpmnPropertiesView`, `BpmnResizeCorner`, `BpmnRootElement`, `BpmnRootElementType`, `BpmnRuleResult`, `BpmnSearchResult`, `BpmnSequenceFlow`, `BpmnShapeDi`, `BpmnSnapGuide`, `BpmnSnapResult`, `BpmnStandardPaletteItemType`, `BpmnStripTool`, `BpmnSubProcessType`, `BpmnSvgExportOptions`, `BpmnTextAnnotation`, `BpmnTimerKind`, `BpmnTool`, `BpmnViewport`, `BpmnWheelInput`, `BpmnXmlElement`, `BpmnZeebeHeader`, `BpmnZeebeMapping`, `OgeBpmnAlignMessages`, `OgeBpmnAnnouncementMessages`, `OgeBpmnCamundaMessages`, `OgeBpmnChangeSource`, `OgeBpmnConfig`, `OgeBpmnConfigInput`, `OgeBpmnContextPadEntry`, `OgeBpmnContextPadMessages`, `OgeBpmnContextPadProvider`, `OgeBpmnDiagramChangedEvent`, `OgeBpmnEditorApi`, `OgeBpmnEditorEmitter`, `OgeBpmnEditorHost`, `OgeBpmnEditorMode`, `OgeBpmnElementInfo`, `OgeBpmnElementRenderer`, `OgeBpmnElementTemplate`, `OgeBpmnElementsChangedEvent`, `OgeBpmnExportBranding`, `OgeBpmnExtensionMessages`, `OgeBpmnFlowchartLegendLabels`, `OgeBpmnFlowchartMessages`, `OgeBpmnHeaderMessages`, `OgeBpmnImportEvent`, `OgeBpmnLintChangedEvent`, `OgeBpmnLintContext`, `OgeBpmnLintIssue`, `OgeBpmnLintMessages`, `OgeBpmnLintReport`, `OgeBpmnLintRule`, `OgeBpmnLintRuleMessages`, `OgeBpmnLintRuleOverride`, `OgeBpmnLintRulesInput`, `OgeBpmnLintSeverity`, `OgeBpmnListColumn`, `OgeBpmnListRow`, `OgeBpmnMessages`, `OgeBpmnOverlay`, `OgeBpmnPaletteEntry`, `OgeBpmnPaletteItem`, `OgeBpmnPaletteProvider`, `OgeBpmnPngExportOptions`, `OgeBpmnPropertiesContext`, `OgeBpmnPropertiesEntry`, `OgeBpmnPropertiesFieldType`, `OgeBpmnPropertiesGroup`, `OgeBpmnPropertiesMessages`, `OgeBpmnPropertiesOption`, `OgeBpmnPropertiesProvider`, `OgeBpmnPropertiesTarget`, `OgeBpmnPropertiesValue`, `OgeBpmnPropertyBinding`, `OgeBpmnReactiveCell`, `OgeBpmnReactivity`, `OgeBpmnRenderContext`, `OgeBpmnRenderers`, `OgeBpmnResolvedMessages`, `OgeBpmnSearchMessages`, `OgeBpmnSelectionEvent`, `OgeBpmnSvgExportRequest`, `OgeBpmnSvgNode`, `OgeBpmnSvgTag`, `OgeBpmnTemplateProperty`, `OgeBpmnToolsMessages`, `Point`, `Rect`, `RectSide`
 
 `@oge-ui/bpmn-engine/testing`
 
-- values: `CAMUNDA_FIXTURE_XML`, `CDATA_FIXTURE_XML`, `COLLABORATION_FIXTURE_XML`, `COLORED_FIXTURE_XML`, `DEMO_EXPECTED_MODEL`, `FOREIGN_FIXTURE_XML`, `MULTI_PROCESS_FIXTURE_XML`, `NO_DI_FIXTURE_XML`, `PRESERVE_FIXTURE_XML`, `V03_FIXTURE_XML`, `V04_FIXTURE_XML`, `demoProcessXml`
+- values: `CAMUNDA_FIXTURE_XML`, `CDATA_FIXTURE_XML`, `COLLABORATION_FIXTURE_XML`, `COLORED_FIXTURE_XML`, `DEMO_EXPECTED_MODEL`, `FLOWCHART_FIXTURE_XML`, `FOREIGN_FIXTURE_XML`, `MULTI_PROCESS_FIXTURE_XML`, `NO_DI_FIXTURE_XML`, `PRESERVE_FIXTURE_XML`, `V03_FIXTURE_XML`, `V04_FIXTURE_XML`, `demoProcessXml`
 
 ## @oge-ui/charts
 
@@ -67157,7 +67414,8 @@ Docs: https://www.ogeui.com/components/bpmn
 | `readOnly` | `boolean` | `false` | Disables every mutation: palette, context pad, keyboard editing and drags. Selection, pan, zoom and element search keep working. |
 | `gridVisible` | `boolean` | `true` | Shows the dotted background grid. |
 | `snapEnabled` | `boolean` | `true` | Enables grid and neighbor-alignment snapping (with guide lines) while moving and placing. |
-| `paletteItems` | `readonly BpmnPaletteItemType[]` | `all 18 entries` | Palette entries offered, in render order: every placeable node type plus the `'pool'` pseudo-entry, which creates a collaboration participant. Event sub-processes and transactions are reached by morphing a sub-process via the panel type select. |
+| `paletteItems` | `readonly BpmnPaletteItemType[]` | `all 18 entries` | Palette entries offered, in render order: every placeable node type plus the `'pool'` pseudo-entry, which creates a collaboration participant. Event sub-processes and transactions are reached by morphing a sub-process via the panel type select. Left at the default under `profile="flowchart"`, it is replaced by `OGE_FLOWCHART_PALETTE_ITEMS`; an explicit list (which may mix `'flow:*'`, `'phase'` and BPMN entries) is always kept. |
+| `profile` | `'bpmn' \| 'flowchart'` | `'bpmn'` | Editor profile. `'flowchart'` turns on the flowchart toolset: the flowchart palette (start / end terminators, process, decision, data input, document, manual operation, merge / split, note, pool and phase column), phase-column headers with rename / reorder / resize, the legend, shape / line-style / label-position editing in the properties panel and the flowchart lint rules (`OGE_FLOWCHART_LINT_RULES`). `'bpmn'` still renders the flowchart data a diagram carries. Files stay valid BPMN 2.0 either way (see _Engine — flowchart profile_). |
 | `showPropertiesPanel` | `boolean` | `true` | Shows the right-side properties panel (always hidden in `readOnly`). |
 | `showMinimap` | `boolean` | `true` | Shows the bottom-right minimap overlay (hidden while the diagram is empty). Click or drag the minimap to pan the main viewport. |
 | `showHeader` | `boolean` | `true` | Shows the header toolbar: the inline-editable diagram name, undo/redo, zoom out / percentage (fit) / zoom in, the properties-panel collapse toggle, the optional edit/view mode toggle and the fullscreen button (native Fullscreen API with a fixed-position maximized fallback). |
@@ -67165,7 +67423,7 @@ Docs: https://www.ogeui.com/components/bpmn
 | `defaultMode` | `'edit' \| 'view'` | `'edit'` | Initial mode when `mode` is uncontrolled. |
 | `onModeChange` | `(mode: 'edit' \| 'view') => void` | `—` | The header mode toggle was used — the controlled half of `mode`. |
 | `allowModeToggle` | `boolean` | `false` | Shows the edit/view toggle in the header (hidden while `readOnly` — the app-level lock always wins). |
-| `showBranding` | `boolean` | `true` | The badge in the canvas corner — a bare logo with no chrome, removable exclusively from code via `false`. Branding is a courtesy, never a license term (unlike bpmn-js's mandatory watermark). |
+| `showBranding` | `boolean` | `true` | The badge in the canvas corner — a bare logo with no chrome, removable exclusively from code via `false` — and the small OGE UI mark in the bottom-right corner of `exportSvg()` / `exportPng()`, which `false` removes too. Branding is a courtesy, never a license term (unlike bpmn-js's mandatory watermark). |
 | `brandLogoUrl` | `string \| undefined` | `—` | Badge image URL (per instance, or app-wide via `<OgeBpmnConfigProvider config={{ brandLogoUrl }}>`); unset renders the built-in drawn mark. Data-driven, so it goes through `sanitizeResourceUrl`. |
 | `Panel resizing` | `built-in` | `—` | The palette rail and the properties panel carry `role="separator"` drag handles — pointer drag (Escape cancels) or Tab + Arrow keys / Home / End, the APG window-splitter keys. The header panel-toggle collapses the properties panel entirely. |
 | `messages` | `Partial<OgeBpmnMessages>` | `{}` | Per-instance message overrides, merged over the `<OgeBpmnConfigProvider>` defaults. |
@@ -67192,6 +67450,7 @@ _Canvas keyboard_
 | Name | Type | Description |
 | --- | --- | --- |
 | `role="application" canvas` | `Tab / Shift+Tab · arrows (Shift = 1px) · C · A · H / L / S · F2 / Enter · Delete · Ctrl+Z / Ctrl+Y · Ctrl+C / Ctrl+X / Ctrl+V · Ctrl+A · Ctrl+F · + / − / F · Escape` | Tab cycles elements (never trapped on an empty selection — leave with Escape then Tab, announced in the canvas hint), arrows move the selection by one grid step, `C` arms the connect tool (Tab/arrows walk candidate targets, Enter commits), `A` appends a connected task, `H`/`L`/`S` switch to the hand / lasso / space tool (edit mode only), `F` zooms to fit, `F2`/Enter edit the label, Ctrl+C/X/V copy/cut/paste via the internal clipboard, Ctrl+A selects all, Ctrl+F opens the element search overlay, Escape cancels the active tool or drag. The selected element is exposed via `aria-activedescendant` and every action is narrated in a polite live region. |
+| `Phase column headers (flowchart)` | `Enter / F2 · Delete · Alt+ArrowLeft / Alt+ArrowRight · Shift+ArrowLeft / Shift+ArrowRight · ArrowLeft / ArrowRight · Escape` | Each phase header is a focusable button named by `messages.flowchart.phaseHeaderLabel` ("Phase {index}: {name}"). `Enter`/`F2` opens the inline rename field (Enter commits, Escape cancels), `Delete` removes the column, `Alt+Arrow` moves it one position left / right, `Shift+Arrow` narrows / widens it by 10 diagram units (never below `PHASE_MIN_WIDTH`), a plain arrow moves focus to the neighbour column and `Escape` deselects. The drag grip on the right edge resizes with the pointer. Read-only and view mode keep focus and neighbour navigation only. |
 
 #### Methods
 
@@ -67203,8 +67462,8 @@ _Import & export (on the ref handle, OgeBpmnEditorHandle)_
 | `exportXml()` | `string` | Serializes the current diagram to deterministic BPMN 2.0 XML — same model, same bytes. |
 | `exportJson()` | `BpmnDiagramJson` | Wraps the current diagram in the versioned JSON persistence envelope — the shape to store in an application database and the payload of the `diagramChanged` autosave stream. |
 | `importJson(value: unknown)` | `{ error?: string }` | Validates a JSON persistence envelope (see `fromBpmnJson`) and loads it, resetting undo history and fitting the viewport exactly like `importXml`. On a validation error the current diagram is left untouched and the error message is returned. |
-| `exportSvg()` | `string` | Renders the current diagram as a self-contained static SVG string (neutral hardcoded colors, no grid or selection, `viewBox` fitted to the content) via `renderDiagramSvg` — writable to a file or embeddable as-is. |
-| `exportPng(options?: OgeBpmnPngExportOptions)` | `Promise<Blob \| null>` | Rasterizes the SVG export onto a canvas and resolves a PNG blob (`pixelRatio` default 2, `background` default white, `padding`) — no library, nothing leaves the page. Resolves `null` where there is no canvas (server rendering, jsdom). |
+| `exportSvg(options?: OgeBpmnSvgExportRequest)` | `string` | Renders the current diagram as a self-contained static SVG string (neutral hardcoded colors, no grid or selection, `viewBox` fitted to the content) via `renderDiagramSvg` — writable to a file or embeddable as-is. Options: `padding`, `legend` (default: the diagram's legend setting), and a header band above the diagram with a company logo — the editor's `brandLogoUrl`, or `logoUrl` for this export, `logoHeight` default 32 — and a `title`. The small OGE UI mark is drawn in the bottom-right corner by default and removed only with `showBranding` set to `false`. Logos must be `data:image/*` or `http(s)` URLs; anything else is ignored (an `http(s)` logo stays a reference in the SVG). |
+| `exportPng(options?: OgeBpmnPngExportOptions & OgeBpmnSvgExportRequest)` | `Promise<Blob \| null>` | Rasterizes the SVG export onto a canvas and resolves a PNG blob (`pixelRatio` default 2, `background` default white, `padding`) — no library, nothing leaves the page. Takes the same header options as `exportSvg()` (`title`, `logoUrl`, `logoHeight`, `legend`); an `http(s)` logo is fetched and inlined as a `data:` URL first (a canvas never loads external images — the server must allow CORS) and left out when that fails. Resolves `null` where there is no canvas (server rendering, jsdom). |
 | `newDiagram()` | `void` | Replaces the diagram with an empty one and resets history and viewport. |
 
 _Validation_
@@ -67265,7 +67524,8 @@ _Event payloads & overlays_
 | `OgeBpmnImportEvent` | `{ warnings: readonly BpmnImportWarning[] }` | Payload of `importCompleted`: the fidelity warnings collected during import. |
 | `OgeBpmnOverlay` | `{ elementId: string; html: string; position: 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right' \| 'center'; offset?: Point }` | A programmatic HTML badge attached to a diagram element (process-monitoring overlays), registered via `addOverlay()`. `position` picks which corner (or the center) of the element's bounds the badge anchors to; `offset` is extra diagram-unit displacement applied before the screen transform. `html` is rendered without `dangerouslySetInnerHTML`: the engine parses it into an allow-listed node tree (the policy Angular's sanitizing `[innerHTML]` applies — no scripts, no `on*` handlers, no inline styles) and `href`/`src` go through `sanitizeUrl` / `sanitizeResourceUrl`; a link that keeps `target` always gets `rel="noopener noreferrer"` and `role` is dropped. |
 | `OgeBpmnPaletteItem` | `{ type: BpmnPaletteItemType }` | One entry of the elements palette. |
-| `BpmnPaletteItemType` | `BpmnNodeType \| 'pool'` | Everything the palette can place: node types plus the `'pool'` pseudo-entry, which creates a collaboration participant. |
+| `BpmnPaletteItemType` | `BpmnStandardPaletteItemType \| BpmnFlowPaletteItem \| 'phase'` | Everything the palette can place: the BPMN node types and the `'pool'` pseudo-entry (`BpmnStandardPaletteItemType`), the flowchart shapes (`'flow:start'`, `'flow:end'`, `'flow:process'`, `'flow:decision'`, `'flow:data'`, `'flow:document'`, `'flow:manual'`, `'flow:junction'`, `'flow:note'`) and the `'phase'` column, which is dropped onto a pool. |
+| `OgeBpmnSvgExportRequest` | `{ padding?: number; legend?: boolean; title?: string; logoUrl?: string; logoHeight?: number }` | Options of `exportSvg()` (and, merged with `OgeBpmnPngExportOptions`, of `exportPng()`): padding, legend band on/off, and the header band's title, company logo (default: `brandLogoUrl`) and logo height. |
 
 _Engine — import & export_
 
@@ -67276,7 +67536,9 @@ _Engine — import & export_
 | `toBpmnJson(model: BpmnDiagram)` | `BpmnDiagramJson` | Wraps the diagram model in the versioned JSON persistence envelope — the standalone twin of `OgeBpmnEditor.exportJson()`. |
 | `fromBpmnJson(value: unknown)` | `BpmnJsonParseResult` | Structurally validates a value produced by `toBpmnJson` (typically after a `JSON.parse` round trip through a database) and returns the diagram model, or an error describing the first problem found. Unknown extra keys are tolerated for forward compatibility; version mismatches, missing required maps and broken id cross-references are not. |
 | `renderDiagramSvg(model, options?)` | `(model: BpmnDiagram, options?: BpmnSvgExportOptions) => string` | Renders the diagram as a self-contained static `<svg>` string: shapes, edges (with arrowhead markers) and labels re-rendered with inline fill/stroke attributes, `viewBox` fitted to the content bounds plus padding. No grid, no selection state, no external CSS. |
-| `BpmnSvgExportOptions` | `{ padding?: number }` | Options of `renderDiagramSvg`: padding in diagram units added around the content bounds (default 20). |
+| `BpmnSvgExportOptions` | `{ padding?: number; renderers?: OgeBpmnRenderers; legend?: boolean; legendLabels?: OgeBpmnFlowchartLegendLabels; branding?: OgeBpmnExportBranding }` | Options of `renderDiagramSvg`: padding in diagram units added around the content bounds (default 20), custom shape renderers, the flowchart legend band (default: the diagram's own setting) with its localized texts, and the export branding. |
+| `OgeBpmnExportBranding` | `{ ogeMark?: boolean; ogeMarkLabel?: string; logoUrl?: string; logoHeight?: number; logoWidth?: number; title?: string }` | Branding of an exported SVG/PNG: an optional company logo and title in a header band (`EXPORT_HEADER_HEIGHT`, 48 units) above the diagram, plus the small OGE UI mark in the bottom-right corner — `ogeMark` default true, `ogeMarkLabel` default `'OGE UI'`; a courtesy, never a license term. `logoHeight` defaults to 32, `logoWidth` to 3 × the height (aspect ratio kept inside the box). The editor fills it from `showBranding`, `brandLogoUrl` and the export options. |
+| `isSafeBpmnLogoUrl(url) / inlineBpmnLogoUrl(url, fetcher?)` | `(url: string \| undefined) => boolean · Promise<string \| undefined>` | The logo URL gate — true only for `data:image/(png\|jpeg\|gif\|webp\|svg+xml)` and `http(s)` URLs — and the PNG helper that fetches an `http(s)` logo and returns it as a `data:` URL (resolves `undefined` on any failure; `data:` URLs pass through). |
 | `createEmptyDiagram(processId?)` | `BpmnDiagram` | A fresh empty diagram model with default `<definitions>` attributes. |
 | `BpmnDiagramJson` | `{ version: 1; diagram: BpmnDiagram }` | Versioned JSON envelope for persisting a diagram to an application database; `version` guards forward compatibility of the envelope shape. |
 | `BpmnJsonParseResult` | `{ model: BpmnDiagram \| null; error?: string }` | Result of `fromBpmnJson`: the model, or null plus an error message. |
@@ -67309,6 +67571,26 @@ _Engine — model_
 | `BpmnClipboard` | `interface` | A deep-cloned diagram subgraph held by the editor's internal clipboard: the copied nodes plus every edge whose both endpoints were copied, with their DI. Ids still refer to the source diagram; pasting remaps them. |
 | `Point / Rect` | `{ x, y } · { x, y, width, height }` | Geometry primitives used by DI bounds and waypoints. |
 
+_Engine — flowchart profile_
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `BpmnFlowShape / BPMN_FLOW_SHAPES` | `'terminator' \| 'process' \| 'decision' \| 'data' \| 'document' \| 'manual' \| 'junction' \| 'note'` | The flowchart shapes. Each keeps a BPMN semantic type (`FLOW_SHAPE_TYPES`) so the file stays valid BPMN 2.0: a terminator is a `startEvent` or `endEvent` (rounded capsule), process / data (parallelogram) / document (wavy bottom) / manual operation (trapezoid) are `task`s, a decision is an `exclusiveGateway` (diamond), a junction (merge / split dot) an `exclusiveGateway` or `parallelGateway`, and a note a boxed `textAnnotation`. `FLOW_SHAPE_ALLOWED_TYPES` lists every type a shape may be stored as; `FLOW_SHAPE_SIZES` / `FLOW_SHAPE_MIN_SIZES` the default and minimum sizes. Stored on the node as `shape`. |
+| `BpmnLineStyle / BPMN_LINE_STYLES` | `'solid' \| 'dashed' \| 'dotted'` | Stroke style of a sequence flow or association (`lineStyle`; undefined = solid). The legend's default meanings: solid "Flow / yes", dashed "No / loop back", dotted "Reference". `labelPosition` (0 = source … 1 = target) anchors an edge label along its path; `lineStyleDashArray(style)` gives the SVG dash pattern. |
+| `BpmnPhase / BpmnPhaseSet` | `{ id; name; width } · { poolId; headerHeight; phases }` | Phase columns: header bands drawn above a pool (default `PHASE_HEADER_HEIGHT` 40, width `PHASE_DEFAULT_WIDTH` 240, minimum `PHASE_MIN_WIDTH` 80) with separators down through every lane. Purely visual — nodes are never owned by a phase; the last column stretches to the pool's right edge. `phaseSetOf(model, poolId)`, `phaseColumnRects(model, poolId)` and `phaseSetWidth(set)` read the geometry. |
+| `BpmnFlowchartMeta` | `{ profile?: 'bpmn' \| 'flowchart'; phaseSets: readonly BpmnPhaseSet[]; legend?: { visible: boolean; position: 'top' \| 'bottom' } }` | Diagram-level flowchart data (`BpmnDiagram.flowchart`; undefined for plain BPMN): the authoring profile, the phase sets and the legend band. `isFlowchartDiagram(model)` tells whether a diagram carries flowchart data. |
+| `Legend` | `bpmnLegendEntries(model) · bpmnLegendLayout(entries, labels?) · isLegendVisible(model)` | The legend band (`LEGEND_BAND_HEIGHT` 34) lists every flowchart shape and line style in use, in canonical order (terminators split into start / end when both occur), above or below the diagram. Shown on the canvas and in exports; texts come from `messages.flowchart.legend` (`OgeBpmnFlowchartLegendLabels`, English defaults `OGE_FLOWCHART_LEGEND_LABELS`). |
+| `OGE_FLOWCHART_NAMESPACE` | `'http://ogeui.com/schema/bpmn/flowchart/1.0'` | The persistence namespace. Shapes, line styles and label positions are `oge:shape` / `oge:lineStyle` / `oge:labelPosition` attributes; phases and the legend live in an `<oge:flowchart>` process extension element (`<oge:phases poolRef headerHeight><oge:phase id name width /></oge:phases><oge:legend visible position />`). Every file stays valid BPMN 2.0 — other modelers show the plain BPMN elements and keep the attributes. Any prefix bound to the namespace is read; the writer uses `oge`. |
+| `liftFlowchart(model) / lowerFlowchart(model)` | `(model: BpmnDiagram) => BpmnDiagram` | The reader's and writer's halves of the mapping: `liftFlowchart` moves the namespaced attributes and the extension element into the typed fields (`shape`, `lineStyle`, `labelPosition`, `flowchart`); `lowerFlowchart` folds them back and declares the namespace when it is used. A diagram without flowchart data passes through unchanged, so plain BPMN output stays byte-identical. The JSON envelope carries the typed fields as is. |
+| `setFlowShapeCommand(id, shape, options?)` | `(id: string, shape: BpmnFlowShape \| undefined, options?: { terminator?: 'start' \| 'end' }) => BpmnCommand` | Gives a node a flowchart shape, or with `undefined` back the standard BPMN look. When the node's type cannot carry the shape it is morphed (a task becomes an exclusive gateway for a decision; a terminator becomes a start or end event from its connections or the `terminator` option); the node keeps its center, takes the shape's default size and its edges are re-routed. `canSetFlowShape(model, id, shape)` returns the denial reason (`BpmnFlowShapeDenial`) or null. |
+| `setEdgeStyleCommand(ids, patch)` | `(ids: readonly string[], patch: BpmnEdgeStylePatch) => BpmnCommand` | Sets the `lineStyle` and/or `labelPosition` of sequence flows and associations (other edge kinds are skipped); `null` clears a field, `'solid'` is stored as no style, positions are clamped to 0 … 1. |
+| `addPhaseCommand / renamePhaseCommand / resizePhaseCommand / movePhaseCommand / removePhasesCommand` | `(poolId, options?: BpmnAddPhaseOptions) · (phaseId, name) · (phaseId, width) · (phaseId, toIndex) · (phaseIds)` | Phase column editing, one undo step each. `addPhaseCommand` creates the pool's phase set on first use, takes the still-uncovered pool width (or the default) and grows the pool when the columns no longer fit (`{ id?, name?, width?, afterId? }`); resize clamps to `PHASE_MIN_WIDTH`; removing the last column drops the set. `findPhase(model, phaseId)` and `generatePhaseId(model)` help; `pruneFlowchart` runs after every delete so phase data never dangles. |
+| `setLegendCommand(patch) / setFlowchartProfileCommand(profile)` | `({ visible?: boolean; position?: 'top' \| 'bottom' }) · ('bpmn' \| 'flowchart') => BpmnCommand` | Switches the legend on / off or moves it, and records which profile the diagram was authored with (`<oge:flowchart profile>`). |
+| `OGE_FLOWCHART_PALETTE_ITEMS` | `readonly BpmnPaletteItemType[]` | The flowchart palette, in order: `'flow:start'`, `'flow:end'`, `'flow:process'`, `'flow:decision'`, `'flow:data'`, `'flow:document'`, `'flow:manual'`, `'flow:junction'`, `'flow:note'`, `'pool'`, `'phase'`. `flowPaletteTarget(item)` maps an entry to the node type and shape it places; `isFlowPaletteItem(item)` tests for `'flow:*'`. |
+| `bpmnPaletteLabels(messages) / bpmnPaletteLabel(messages, item)` | `Readonly<Record<BpmnPaletteItemType, string>> · string` | Every palette label — `messages.paletteLabels` for BPMN entries merged with `messages.flowchart.palette` for `'flow:*'` and `'phase'` — handy for custom palettes. |
+| `bpmnFlowPaletteGlyph(item)` | `(item: BpmnPaletteItemType) => BpmnFlowPaletteGlyph \| null` | The 24×24 palette icon of a `'flow:*'` or `'phase'` entry (`{ path, transform, filled }`), or null for BPMN entries. |
+| `CSS variables` | `--oge-bpmn-phase-header-bg · --oge-bpmn-phase-header-color` | Fill and text color of the phase column headers on the canvas (defaults `#0f5257` and `#fff`). Exports use the same fixed colors so files look identical everywhere. |
+
 _Validation_
 
 | Name | Type | Description |
@@ -67320,6 +67602,7 @@ _Validation_
 | `OgeBpmnLintChangedEvent` | `{ issues; errors; warnings; infos }` | Payload of `lintChanged`. |
 | `OgeBpmnLintSeverity` | `'error' \| 'warning' \| 'info'` | Severity of a rule and its issues. |
 | `OGE_BPMN_DEFAULT_LINT_RULES` | `readonly OgeBpmnLintRule[]` | The bpmnlint-like built-ins: `start-event-required`, `end-event-required`, `no-disconnected`, `superfluous-gateway` (a gateway must fork or join), `conditional-flows` (exclusive-gateway conditions and default flow), `no-implicit-split`, `no-implicit-join`, `label-required`, `no-duplicate-ids`, `sub-process-start-event`, `message-flow-pools`, `boundary-event-attached` and `no-unreachable`. |
+| `OGE_FLOWCHART_LINT_RULES` | `readonly OgeBpmnLintRule[]` | The flowchart profile's rule set (used instead of the defaults when `profile` is `'flowchart'`; `lintRules` still merges over it): `start-event-required`, `end-event-required`, `no-disconnected`, a flowchart `label-required` (junction dots and terminators exempt), `decision-branches` (a decision forks into two or more flows, each labelled, e.g. Yes / No), `phase-name` (info), `no-duplicate-ids` and `no-unreachable`. Gateway-semantics rules (conditions, implicit split / join, superfluous gateway) do not apply to algorithm charts. |
 | `lintBpmnDiagram(model, rules?, messages?)` | `readonly OgeBpmnLintIssue[]` | The engine function behind `validate()` — usable without an editor (`lintBpmnDiagram(readBpmnXml(xml).model)`). `resolveBpmnLintRules(input)` applies a `lintRules` list to the defaults. |
 
 _Extensibility_
@@ -67384,7 +67667,7 @@ _OgeBpmnMessages_
 | `canvasLabel / canvasHint` | `string` | Accessible name of the `role="application"` canvas, and the focus hint explaining how to leave the diagram (appended to the label). |
 | `emptyText` | `string` | Centered hint shown while the diagram has no elements. |
 | `paletteLabel` | `string` | Accessible name of the elements palette toolbar. |
-| `paletteLabels` | `Readonly<Record<BpmnPaletteItemType, string>>` | Label (tooltip + aria label) of each palette entry, per palette item type (including `'pool'`) — a full record, so an override supplies every key. |
+| `paletteLabels` | `Readonly<Record<BpmnStandardPaletteItemType, string>>` | Label (tooltip + aria label) of each BPMN palette entry, per palette item type (including `'pool'`) — a full record, so an override supplies every key. The flowchart entries are labelled by `flowchart.palette`. |
 | `tools` | `OgeBpmnToolsMessages` | Labels of the tool strip below the palette: `label` (the toolbar's accessible name), `hand`, `lasso`, `space`, `globalConnect` and `search`. |
 | `align` | `OgeBpmnAlignMessages` | Labels of the align/distribute flyout on multi-element selections: `menuLabel`, the six `align*` entries and `distributeHorizontal`/`distributeVertical` (equal gaps, 3+ elements). |
 | `search` | `OgeBpmnSearchMessages` | Labels of the element search overlay (Ctrl+F): `label`, `placeholder` and `noResults`. |
@@ -67392,6 +67675,7 @@ _OgeBpmnMessages_
 | `contextPad` | `OgeBpmnContextPadMessages` | Aria labels and titles of the context-pad actions: `connect`, `appendTask`, `appendGateway`, `appendEndEvent`, `editLabel`, `toggleDefault`, `deleteElement`. |
 | `announcements` | `OgeBpmnAnnouncementMessages` | Live-region announcement templates; `{token}` placeholders are substituted. |
 | `elementNames` | `Readonly<Record<BpmnElementNameKey, string>>` | Fallback display name per element type — node/edge types plus pools and lanes — used when an element has no name. |
+| `flowchart` | `Partial<OgeBpmnFlowchartMessages>` | The flowchart profile strings — palette labels of the `'flow:*'` and `'phase'` entries, legend texts, the shape / line-style / label-position / phase / legend fields of the properties panel, the phase header and resize-grip names and the phase announcements. Optional and partial: missing keys (nested `palette`, `legend.shapes`, `legend.lines` and `announcements` included) fall back to `OGE_DEFAULT_BPMN_FLOWCHART_MESSAGES`. |
 | `lint / extensions / camunda` | `OgeBpmnLintMessages / OgeBpmnExtensionMessages / OgeBpmnCamundaMessages` | The G5b strings — badges, problems panel and rule messages; documentation, "Move to", event details, list fields and templates; the Camunda / Zeebe fields. Optional blocks: a catalog without them (or with a partial block) is filled key by key from English (`fillBpmnMessages`). |
 | `properties` | `OgeBpmnPropertiesMessages` | Labels of the properties panel: headings, field labels and templates. |
 
@@ -67405,6 +67689,18 @@ _OgeBpmnPropertiesMessages_
 | `typeLabel / eventDefinition / noneOption / eventDefinitionNames` | `string · Readonly<Record<BpmnEventDefinitionKind, string>>` | The element type (morph) select, the event definition select on events, the shared "None" option and the display name per event definition kind. |
 | `interrupting / collapsed / marker / markerNames / forCompensation / calledElement` | `string · Readonly<Record<marker, string>>` | The boundary event "Interrupting" checkbox, the sub-process "Collapsed" checkbox, the activity marker select with its per-marker display names, the "For compensation" checkbox and the call activity "Called element" field. |
 | `lanesHeading / addLane / removeLane / laneName` | `string` | The lanes section of the pool panel: heading, "Add lane" button, per-lane "Remove" button (`{name}`) and lane name input aria label (`{name}`). |
+
+_OgeBpmnFlowchartMessages_
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `palette` | `Readonly<Record<BpmnFlowPaletteItem \| 'phase', string>>` | Palette labels: Start, End, Process, Decision, Data input, Document / output, Manual operation, Merge / split, Note and Phase column. |
+| `legend` | `OgeBpmnFlowchartLegendLabels` | Legend texts, also used in exports and as shape names in the UI: `title`, `start`, `end`, `shapes` (per `BpmnFlowShape`) and `lines` (per `BpmnLineStyle`). |
+| `shape / shapeNone / terminatorKind / lineStyle / labelPosition` | `string` | Properties panel: the shape select, its "Standard BPMN" option, the start / end select of a terminator, the line style select and the label position slider. |
+| `phase / phaseName / phaseWidth / phaseAdd / phaseDelete / phaseMoveLeft / phaseMoveRight` | `string` | The phase column group of the panel and its actions (add, delete, move left / right). |
+| `phaseHeaderLabel / phaseResizeLabel` | `string templates` | Accessible names of a phase header (`{index}`, `{name}`; default "Phase {index}: {name}") and of its resize grip (`{name}`). |
+| `legendVisible / legendPosition / legendTop / legendBottom / laneColor` | `string` | The legend toggle and position select, and the lane / pool background color field. |
+| `announcements` | `{ phaseAdded; phaseRemoved; phaseDenied; phaseResized; shapeChanged }` | Live-region texts after a phase is added, removed, dropped outside a pool, resized (`{name}`, `{width}`) and after a shape change (`{shape}`). |
 
 _OgeBpmnAnnouncementMessages_
 
@@ -67430,6 +67726,7 @@ _OgeBpmnAnnouncementMessages_
 | `useOgeBpmnConfig()` | `OgeBpmnConfig` | The resolved config for the current subtree. |
 | `OgeBpmnConfigInput` | `Partial<OgeBpmnConfig> with Partial<OgeBpmnMessages>` | Shape of the provider's `config` prop — the same type the Angular provider takes. |
 | `OGE_DEFAULT_BPMN_CONFIG / OGE_DEFAULT_BPMN_MESSAGES` | `OgeBpmnConfig / OgeBpmnMessages` | The built-in defaults — handy as a base for wholesale message replacement. |
+| `OGE_DEFAULT_BPMN_FLOWCHART_MESSAGES` | `OgeBpmnFlowchartMessages` | The English flowchart strings that fill a missing or partial `messages.flowchart` block. |
 | `OGE_DEFAULT_BPMN_COLOR_PRESETS` | `readonly string[]` | The default fill presets of the properties panel's appearance section: eight soft pastel tones that keep dark strokes and labels readable. Override per app via `colorPresets`. |
 | `BpmnElementNameKey` | `BpmnNodeType \| BpmnEdgeType \| 'pool' \| 'lane'` | Every key of `elementNames`: node/edge types plus pools and lanes. |
 | `OgeBpmnContextPadMessages / OgeBpmnToolsMessages / OgeBpmnAlignMessages / OgeBpmnSearchMessages / OgeBpmnPropertiesMessages / OgeBpmnHeaderMessages` | `interfaces` | The message blocks referenced above — context-pad actions, tool strip, align/distribute flyout, search overlay and properties panel. |
@@ -67915,6 +68212,105 @@ export function Viewer() {
   }, []);
   return (
     <OgeBpmnEditor ref={viewer} style={{ height: 360 }} readOnly />
+  );
+}
+```
+
+#### Flowchart profile
+
+```ts
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { OgeBpmnEditor } from '@oge-ui/react-bpmn';
+import type { OgeBpmnEditorHandle } from '@oge-ui/react-bpmn';
+
+const FLOWCHART_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:oge="http://ogeui.com/schema/bpmn/flowchart/1.0" ...>
+  <bpmn:collaboration id="Collaboration_change">
+    <bpmn:participant id="Pool_change" name="Change request" processRef="Process_change" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_change">
+    <bpmn:extensionElements>
+      <oge:flowchart profile="flowchart">
+        <oge:phases poolRef="Pool_change" headerHeight="36">
+          <oge:phase id="Phase_request" name="1. Request" width="420" />
+          <oge:phase id="Phase_review" name="2. Review" width="480" />
+        </oge:phases>
+        <oge:legend visible="true" position="top" />
+      </oge:flowchart>
+    </bpmn:extensionElements>
+    <!-- lanes "Requester" and "Quality" ... -->
+    <bpmn:startEvent id="Start_submit" name="Submit change" oge:shape="terminator" />
+    <bpmn:task id="Input_part" name="Enter part number" oge:shape="data" />
+    <bpmn:exclusiveGateway id="Decision_docs" name="Documents complete?" oge:shape="decision" />
+    <bpmn:task id="Manual_attach" name="Attach documents" oge:shape="manual" />
+    <bpmn:sequenceFlow id="Flow_yes" name="Yes" sourceRef="Decision_docs" targetRef="Doc_record" />
+    <bpmn:sequenceFlow id="Flow_no" name="No" sourceRef="Decision_docs" targetRef="Manual_attach"
+      oge:lineStyle="dashed" />
+    <bpmn:sequenceFlow id="Flow_recheck" name="1/hour" sourceRef="Manual_attach" targetRef="Input_part"
+      oge:lineStyle="dotted" />
+    <!-- ... document, end terminator, note and BPMN DI shapes/edges ... -->
+  </bpmn:process>
+</bpmn:definitions>`;
+
+export function Flowchart() {
+  const editor = useRef<OgeBpmnEditorHandle>(null);
+
+  // shapes, line styles, phases and the legend live in oge: attributes and
+  // an <oge:flowchart> extension element — the file stays valid BPMN 2.0
+  useEffect(() => {
+    void editor.current?.importXml(FLOWCHART_XML);
+  }, []);
+  return (
+    // flowchart palette, phase columns, legend, shape + line style panel
+    <OgeBpmnEditor ref={editor} style={{ height: 520 }} profile="flowchart" lint />
+  );
+}
+```
+
+#### Export branding
+
+```ts
+'use client';
+
+import { useRef } from 'react';
+import { OgeBpmnEditor } from '@oge-ui/react-bpmn';
+import type { OgeBpmnEditorHandle } from '@oge-ui/react-bpmn';
+
+export function BrandedExport() {
+  const editor = useRef<OgeBpmnEditorHandle>(null);
+
+  const download = async () => {
+    // header band: company logo (brandLogoUrl, or logoUrl per export) and a
+    // title; the OGE UI mark sits bottom-right unless showBranding is false.
+    // data: and http(s) logos only — PNG export inlines an http(s) logo first.
+    const png = await editor.current?.exportPng({
+      title: 'Change request',
+      logoHeight: 28,
+      pixelRatio: 2,
+    });
+    if (png === null || png === undefined) return; // no canvas (server rendering)
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(png);
+    link.download = 'change-request.png';
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+
+  // the same options shape the SVG export:
+  // editor.current?.exportSvg({ title: 'Change request', logoUrl: 'data:image/png;base64,...' })
+  return (
+    <>
+      <OgeBpmnEditor
+        ref={editor}
+        style={{ height: 360 }}
+        profile="flowchart"
+        brandLogoUrl="https://example.com/logo.png"
+      />
+      <button type="button" onClick={download}>Download PNG</button>
+    </>
   );
 }
 ```
