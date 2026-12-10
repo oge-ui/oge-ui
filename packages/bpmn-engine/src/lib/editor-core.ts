@@ -1351,6 +1351,7 @@ export class OgeBpmnEditorCore {
     return renderDiagramSvg(this.diagram(), {
       padding: options.padding,
       ...(options.legend !== undefined ? { legend: options.legend } : {}),
+      legendLabels: this.msg().flowchart.legend,
       renderers: this.host.renderers?.(),
       branding: {
         ogeMark: this.host.showBranding?.() ?? true,

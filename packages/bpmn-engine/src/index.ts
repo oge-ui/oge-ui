@@ -119,6 +119,7 @@ export {
   type BpmnEdgeStylePatch,
   type BpmnFlowPaletteItem,
   type BpmnFlowShapeDenial,
+  type BpmnFlowShapeOptions,
 } from './lib/commands-flowchart';
 export {
   buildFlowchartPropertiesView,

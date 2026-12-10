@@ -1501,6 +1501,14 @@ export function morphNodeCommand(
         const { calledElement: _droppedRef, ...rest } = updated;
         updated = rest;
       }
+      // A flowchart shape the new type cannot carry would not survive a save.
+      if (
+        updated.shape !== undefined &&
+        !FLOW_SHAPE_ALLOWED_TYPES[updated.shape].includes(newType)
+      ) {
+        const { shape: _droppedShape, ...rest } = updated;
+        updated = rest;
+      }
       return {
         ...model,
         nodes: { ...model.nodes, [id]: updated },

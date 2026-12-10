@@ -10,7 +10,12 @@ import type {
   BpmnPhase,
   BpmnPhaseSet,
 } from './bpmn-model';
-import { DEFAULT_SIZES, MIN_SIZES, POOL_HEADER_WIDTH } from './bpmn-model';
+import {
+  DEFAULT_SIZES,
+  MIN_SIZES,
+  POOL_HEADER_WIDTH,
+  takenIds,
+} from './bpmn-model';
 import type { BpmnXmlElement } from './bpmn-xml-element';
 import type { Rect } from './geometry';
 
@@ -633,9 +638,28 @@ export function liftFlowchart(model: BpmnDiagram): BpmnDiagram {
   }
   const rest = extensions.filter((element) => element !== flowElement);
   const meta = readFlowchartElement(flowElement);
-  const validSets = meta.phaseSets.filter(
-    (set) => model.pools[set.poolId] !== undefined,
-  );
+  // Keep the first set of each existing pool (own keys only: a poolRef of
+  // "constructor" is not a pool) and drop phases whose id is already taken by
+  // an element or an earlier phase, so phase commands address one column.
+  const seenPools = new Set<string>();
+  const seenIds = new Set<string>(takenIds(model));
+  const validSets: BpmnPhaseSet[] = [];
+  for (const set of meta.phaseSets) {
+    if (!Object.hasOwn(model.pools, set.poolId) || seenPools.has(set.poolId)) {
+      continue;
+    }
+    seenPools.add(set.poolId);
+    const phases = set.phases.filter((phase) => {
+      if (seenIds.has(phase.id)) {
+        return false;
+      }
+      seenIds.add(phase.id);
+      return true;
+    });
+    validSets.push(
+      phases.length === set.phases.length ? set : { ...set, phases },
+    );
+  }
   const { processExtensionElements: _ext, ...base } = model;
   void _ext;
   return {
@@ -850,14 +874,19 @@ export function validateFlowchartJson(
     return 'diagram.flowchart must carry a phaseSets array';
   }
   const phaseIds = new Set<string>();
+  const setPools = new Set<string>();
   for (const set of flowchart['phaseSets']) {
     if (
       !isPlainRecord(set) ||
       typeof set['poolId'] !== 'string' ||
-      pools[set['poolId']] === undefined
+      !Object.hasOwn(pools, set['poolId'])
     ) {
       return 'diagram.flowchart has a phase set for an unknown pool';
     }
+    if (setPools.has(set['poolId'])) {
+      return 'diagram.flowchart has two phase sets for one pool';
+    }
+    setPools.add(set['poolId']);
     const header = set['headerHeight'];
     if (typeof header !== 'number' || !Number.isFinite(header) || header <= 0) {
       return `phase set of pool "${set['poolId']}" has an invalid headerHeight`;

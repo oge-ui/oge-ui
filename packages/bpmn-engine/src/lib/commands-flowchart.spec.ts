@@ -1,7 +1,13 @@
 import type { BpmnDiagram } from './bpmn-model';
 import { readBpmnXml } from './bpmn-xml-reader';
 import { writeBpmnXml } from './bpmn-xml-writer';
-import { addNodeCommand, deleteElementsCommand } from './commands';
+import {
+  addNodeCommand,
+  connectCommand,
+  deleteElementsCommand,
+  morphNodeCommand,
+} from './commands';
+import { fromBpmnJson, toBpmnJson } from './bpmn-json';
 import {
   addPhaseCommand,
   canSetFlowShape,
@@ -86,6 +92,69 @@ describe('flowchart commands — shapes', () => {
     expect(plain.nodes['Note_fc']).not.toHaveProperty('shape');
   });
 
+  it('keeps extensions and the default flow when a task becomes a decision', () => {
+    let m = addNodeCommand('task', { x: 400, y: 400 }, 'T1').apply(fixture());
+    m = addNodeCommand('task', { x: 600, y: 400 }, 'T2').apply(m);
+    m = connectCommand('sequenceFlow', 'T1', 'T2', 'E1').apply(m);
+    const ext = [{ name: 'camunda:inputOutput', attributes: {}, children: [] }];
+    m = {
+      ...m,
+      nodes: {
+        ...m.nodes,
+        T1: {
+          ...m.nodes['T1'],
+          defaultFlowId: 'E1',
+          markers: ['loop'],
+          extensionElements: ext,
+          foreignChildren: ['<x:y/>'],
+        },
+      } as BpmnDiagram['nodes'],
+    };
+    const next = setFlowShapeCommand('T1', 'decision').apply(m);
+    expect(next.nodes['T1']).toMatchObject({
+      type: 'exclusiveGateway',
+      shape: 'decision',
+      defaultFlowId: 'E1',
+      extensionElements: ext,
+      foreignChildren: ['<x:y/>'],
+    });
+    expect(next.nodes['T1']).not.toHaveProperty('markers');
+  });
+
+  it('refuses a morph that would orphan boundary events', () => {
+    let m = addNodeCommand('task', { x: 400, y: 400 }, 'T1').apply(fixture());
+    m = addNodeCommand('boundaryEvent', { x: 400, y: 440 }, 'B1', {
+      attachedToRef: 'T1',
+    }).apply(m);
+    expect(canSetFlowShape(m, 'T1', 'decision')).toBe('has-boundary-events');
+    expect(setFlowShapeCommand('T1', 'decision').apply(m)).toBe(m);
+    expect(canSetFlowShape(m, 'T1', 'document')).toBeNull();
+  });
+
+  it('refuses a start terminator on a node with incoming flows', () => {
+    const m = fixture();
+    expect(
+      canSetFlowShape(m, 'End_fc', 'terminator', { terminator: 'start' }),
+    ).toBe('terminator-direction');
+    expect(
+      setFlowShapeCommand('End_fc', 'terminator', {
+        terminator: 'start',
+      }).apply(m),
+    ).toBe(m);
+  });
+
+  it('drops a shape the morphed type cannot carry, so the JSON still loads', () => {
+    const m = morphNodeCommand('Decision_fc', 'parallelGateway').apply(
+      fixture(),
+    );
+    expect(m.nodes['Decision_fc']).not.toHaveProperty('shape');
+    const back = fromBpmnJson(JSON.parse(JSON.stringify(toBpmnJson(m))));
+    expect(back.error).toBeUndefined();
+    expect(back.model?.nodes['Decision_fc']).toMatchObject({
+      type: 'parallelGateway',
+    });
+  });
+
   it('round-trips a shape change through XML', () => {
     const m = setFlowShapeCommand('Manual_fc', 'document').apply(fixture());
     const back = readBpmnXml(writeBpmnXml(m)).model as BpmnDiagram;
@@ -109,6 +178,27 @@ describe('flowchart commands — edge styles', () => {
     }).apply(m);
     expect(solid.edges['F1']).not.toHaveProperty('lineStyle');
     expect(solid.edges['F1']).not.toHaveProperty('labelPosition');
+  });
+
+  it('drops a stored label box when the label position changes', () => {
+    const base = fixture();
+    const m: BpmnDiagram = {
+      ...base,
+      edgeDi: {
+        ...base.edgeDi,
+        F4: {
+          ...base.edgeDi['F4'],
+          labelBounds: { x: 1, y: 2, width: 30, height: 14 },
+        },
+      },
+    };
+    const moved = setEdgeStyleCommand(['F4'], { labelPosition: 0.8 }).apply(m);
+    expect(moved.edges['F4']).toMatchObject({ labelPosition: 0.8 });
+    expect(moved.edgeDi['F4']).not.toHaveProperty('labelBounds');
+    const styled = setEdgeStyleCommand(['F4'], { lineStyle: 'dashed' }).apply(
+      m,
+    );
+    expect(styled.edgeDi['F4'].labelBounds).toBeDefined();
   });
 
   it('is a no-op when nothing changes', () => {

@@ -17,6 +17,20 @@ function read(xml: string): BpmnDiagram {
 }
 
 describe('bpmn-xml flowchart profile', () => {
+  it('keeps one phase set per real pool and drops duplicate phase ids', () => {
+    const xml = FLOWCHART_FIXTURE_XML.replace(
+      /(<fc:phases poolRef="Participant_fc" headerHeight="36">)/,
+      '<fc:phases poolRef="constructor" headerHeight="36"><fc:phase id="Phase_x" name="X" width="200" /></fc:phases>' +
+        '$1<fc:phase id="Input_fc" name="Clash" width="200" /><fc:phase id="Phase_1" name="Dup" width="200" />',
+    ).replace(
+      /(id="Phase_2"[^>]*\/>\s*<\/fc:phases>)/,
+      '$1<fc:phases poolRef="Participant_fc" headerHeight="36"><fc:phase id="Phase_y" name="Y" width="200" /></fc:phases>',
+    );
+    const sets = read(xml).flowchart?.phaseSets ?? [];
+    expect(sets.map((set) => set.poolId)).toEqual(['Participant_fc']);
+    expect(sets[0].phases.map((p) => p.id)).toEqual(['Phase_1', 'Phase_2']);
+  });
+
   it('lifts oge:* attributes into typed fields by namespace URI, whatever the prefix', () => {
     const model = read(FLOWCHART_FIXTURE_XML);
     expect(model.nodes['Start_fc']?.shape).toBe('terminator');

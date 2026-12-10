@@ -1,4 +1,6 @@
 import {
+  BPMN_LOGO_FETCH_TIMEOUT_MS,
+  BPMN_LOGO_MAX_BYTES,
   inlineBpmnLogoUrl,
   isSafeBpmnLogoUrl,
   renderDiagramSvg,
@@ -70,6 +72,31 @@ describe('logo URL helpers', () => {
     expect(await inlineBpmnLogoUrl('https://x.test/l.png', fetcher)).toBe(
       'data:image/png;base64,iVBORw==',
     );
+  });
+
+  it('omits a logo that is too large or never arrives', async () => {
+    const huge = async () =>
+      new Response(new Uint8Array(4), {
+        headers: {
+          'content-type': 'image/png',
+          'content-length': String(BPMN_LOGO_MAX_BYTES + 1),
+        },
+      });
+    expect(await inlineBpmnLogoUrl('https://x.test/l', huge)).toBeUndefined();
+    vi.useFakeTimers();
+    try {
+      let aborted = false;
+      const hanging = (_url: string, init?: RequestInit) =>
+        new Promise<Response>(() => {
+          init?.signal?.addEventListener('abort', () => (aborted = true));
+        });
+      const pending = inlineBpmnLogoUrl('https://x.test/l', hanging);
+      await vi.advanceTimersByTimeAsync(BPMN_LOGO_FETCH_TIMEOUT_MS);
+      expect(await pending).toBeUndefined();
+      expect(aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('omits the logo on a non-image response or a network failure', async () => {

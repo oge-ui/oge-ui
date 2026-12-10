@@ -13,7 +13,14 @@ import type {
   BpmnPhaseSet,
   BpmnShapeDi,
 } from './bpmn-model';
-import { DEFAULT_SIZES, POOL_HEADER_WIDTH, takenIds } from './bpmn-model';
+import {
+  DEFAULT_SIZES,
+  POOL_HEADER_WIDTH,
+  VALID_EVENT_DEFINITIONS,
+  isBpmnActivityType,
+  isBpmnEventType,
+  takenIds,
+} from './bpmn-model';
 import type { BpmnCommand } from './command-stack';
 import { routeOrthogonal } from './edge-routing';
 import {
@@ -131,18 +138,60 @@ export type BpmnFlowShapeDenial =
   | 'missing'
   | 'annotation-shape-only'
   | 'terminator-has-both-directions'
+  | 'terminator-direction'
+  | 'has-boundary-events'
   | 'container-or-boundary';
 
+/** Terminator side requested by `setFlowShapeCommand` / `canSetFlowShape`. */
+export interface BpmnFlowShapeOptions {
+  readonly terminator?: 'start' | 'end';
+}
+
 /**
- * Checks whether `setFlowShapeCommand(id, shape)` can apply: notes only on
- * text annotations (and annotations only take notes), terminators only on
- * nodes that do not both receive and emit sequence flows, and never on
- * sub-process containers, boundary events or data/group artifacts.
+ * The semantic type a flow node gets for a shape: its own type when that can
+ * carry the shape, else the shape's type. A terminator is an end event when
+ * the node only receives flows (or already is an end event), else a start
+ * event, unless `options.terminator` picks the side.
+ */
+function flowShapeTargetType(
+  model: BpmnDiagram,
+  node: BpmnFlowNode,
+  shape: BpmnFlowShape | undefined,
+  options?: BpmnFlowShapeOptions,
+): BpmnNodeType {
+  if (shape === 'terminator') {
+    const wanted =
+      options?.terminator ??
+      (hasIncoming(model, node.id) && !hasOutgoing(model, node.id)
+        ? 'end'
+        : node.type === 'endEvent'
+          ? 'end'
+          : 'start');
+    return wanted === 'end' ? 'endEvent' : 'startEvent';
+  }
+  if (
+    shape !== undefined &&
+    !FLOW_SHAPE_ALLOWED_TYPES[shape].includes(node.type)
+  ) {
+    return FLOW_SHAPE_TYPES[shape];
+  }
+  return node.type;
+}
+
+/**
+ * Checks whether `setFlowShapeCommand(id, shape, options)` can apply: notes
+ * only on text annotations (and annotations only take notes), terminators
+ * only on nodes that do not both receive and emit sequence flows (a start
+ * terminator never on a node with incoming flows, an end terminator never on
+ * one with outgoing flows), never on sub-process containers, boundary events
+ * or data/group artifacts, and never a morph that would leave an activity's
+ * attached boundary events on a gateway or event.
  */
 export function canSetFlowShape(
   model: BpmnDiagram,
   id: string,
   shape: BpmnFlowShape | undefined,
+  options?: BpmnFlowShapeOptions,
 ): BpmnFlowShapeDenial | null {
   const node = model.nodes[id];
   if (node === undefined) {
@@ -175,7 +224,68 @@ export function canSetFlowShape(
   ) {
     return 'terminator-has-both-directions';
   }
+  const type = flowShapeTargetType(model, node, shape, options);
+  if (
+    (type === 'startEvent' && hasIncoming(model, id)) ||
+    (type === 'endEvent' && hasOutgoing(model, id))
+  ) {
+    return 'terminator-direction';
+  }
+  if (
+    type !== node.type &&
+    !isBpmnActivityType(type) &&
+    Object.values(model.nodes).some(
+      (n) => n.type === 'boundaryEvent' && n.attachedToRef === id,
+    )
+  ) {
+    return 'has-boundary-events';
+  }
   return null;
+}
+
+/**
+ * The node morphed to `type` for a new shape: every field is kept except the
+ * old shape and those the new type cannot carry (event definition, called
+ * element, activity markers, default flow, boundary and container flags).
+ */
+function morphForShape(
+  node: BpmnFlowNode,
+  type: BpmnFlowNode['type'],
+): BpmnFlowNode {
+  const {
+    shape: _shape,
+    eventDefinition,
+    eventDetails,
+    calledElement,
+    markers,
+    defaultFlowId,
+    attachedToRef: _attached,
+    cancelActivity: _cancel,
+    collapsed: _collapsed,
+    ...rest
+  } = node;
+  void _shape;
+  void _attached;
+  void _cancel;
+  void _collapsed;
+  const keepsEvent =
+    eventDefinition !== undefined &&
+    isBpmnEventType(type) &&
+    VALID_EVENT_DEFINITIONS[type].includes(eventDefinition);
+  const keepsDefault =
+    defaultFlowId !== undefined &&
+    (isBpmnActivityType(type) || type === 'exclusiveGateway');
+  return {
+    ...rest,
+    type,
+    ...(keepsEvent ? { eventDefinition } : {}),
+    ...(keepsEvent && eventDetails !== undefined ? { eventDetails } : {}),
+    ...(calledElement !== undefined && type === 'callActivity'
+      ? { calledElement }
+      : {}),
+    ...(markers !== undefined && isBpmnActivityType(type) ? { markers } : {}),
+    ...(keepsDefault ? { defaultFlowId } : {}),
+  };
 }
 
 /**
@@ -190,12 +300,12 @@ export function canSetFlowShape(
 export function setFlowShapeCommand(
   id: string,
   shape: BpmnFlowShape | undefined,
-  options?: { readonly terminator?: 'start' | 'end' },
+  options?: BpmnFlowShapeOptions,
 ): BpmnCommand {
   return {
     label: 'Change shape',
     apply(model: BpmnDiagram): BpmnDiagram {
-      if (canSetFlowShape(model, id, shape) !== null) {
+      if (canSetFlowShape(model, id, shape, options) !== null) {
         return model;
       }
       const node = model.nodes[id] as BpmnNode;
@@ -215,44 +325,13 @@ export function setFlowShapeCommand(
         };
       }
       const flowNode = node as BpmnFlowNode;
-      let type: BpmnNodeType = flowNode.type;
-      if (shape === 'terminator') {
-        const wanted =
-          options?.terminator ??
-          (hasIncoming(model, id) && !hasOutgoing(model, id)
-            ? 'end'
-            : type === 'endEvent'
-              ? 'end'
-              : 'start');
-        type = wanted === 'end' ? 'endEvent' : 'startEvent';
-      } else if (
-        shape !== undefined &&
-        !FLOW_SHAPE_ALLOWED_TYPES[shape].includes(type)
-      ) {
-        type = FLOW_SHAPE_TYPES[shape];
-      }
+      const type = flowShapeTargetType(model, flowNode, shape, options);
       if (type === flowNode.type && flowNode.shape === shape) {
         return model;
       }
       const morphed = type !== flowNode.type;
       const base: BpmnFlowNode = morphed
-        ? {
-            id: flowNode.id,
-            type: type as BpmnFlowNode['type'],
-            ...(flowNode.name !== undefined ? { name: flowNode.name } : {}),
-            ...(flowNode.poolId !== undefined
-              ? { poolId: flowNode.poolId }
-              : {}),
-            ...(flowNode.parentId !== undefined
-              ? { parentId: flowNode.parentId }
-              : {}),
-            ...(flowNode.documentation !== undefined
-              ? { documentation: flowNode.documentation }
-              : {}),
-            ...(flowNode.foreignAttributes !== undefined
-              ? { foreignAttributes: flowNode.foreignAttributes }
-              : {}),
-          }
+        ? morphForShape(flowNode, type as BpmnFlowNode['type'])
         : (() => {
             const { shape: _s, ...rest } = flowNode;
             void _s;
@@ -274,7 +353,6 @@ export function setFlowShapeCommand(
           shapeDi = { ...model.shapeDi, [id]: resized(di, size) };
         }
       }
-      // A morph to a gateway/event drops the default-flow marker pointing elsewhere.
       const next: BpmnDiagram = {
         ...model,
         nodes: { ...model.nodes, [id]: updated },
@@ -304,6 +382,7 @@ export function setEdgeStyleCommand(
     label: 'Change line style',
     apply(model: BpmnDiagram): BpmnDiagram {
       let edges: Record<string, BpmnEdge> | undefined;
+      let edgeDi: Record<string, BpmnEdgeDi> | undefined;
       for (const id of ids) {
         const edge = model.edges[id];
         if (
@@ -330,6 +409,19 @@ export function setEdgeStyleCommand(
           continue;
         }
         edges = edges ?? { ...model.edges };
+        // A stored label box (bpmn-js writes one for every named flow, a
+        // label drag sets one) overrides labelPosition, so a new position
+        // drops it; the label then sits at the requested point.
+        if (
+          patch.labelPosition !== undefined &&
+          nextPosition !== labelPosition &&
+          (edgeDi ?? model.edgeDi)[id]?.labelBounds !== undefined
+        ) {
+          edgeDi = edgeDi ?? { ...model.edgeDi };
+          const { labelBounds: _dropped, ...diRest } = edgeDi[id];
+          void _dropped;
+          edgeDi[id] = diRest;
+        }
         edges[id] = {
           ...rest,
           ...(nextStyle !== undefined ? { lineStyle: nextStyle } : {}),
@@ -338,7 +430,9 @@ export function setEdgeStyleCommand(
             : {}),
         } as BpmnEdge;
       }
-      return edges === undefined ? model : { ...model, edges };
+      return edges === undefined
+        ? model
+        : { ...model, edges, ...(edgeDi !== undefined ? { edgeDi } : {}) };
     },
   };
 }

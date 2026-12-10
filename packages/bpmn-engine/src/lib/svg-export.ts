@@ -369,9 +369,17 @@ function renderOgeMark(
  * server must allow CORS; on any failure resolves undefined (logo omitted).
  * `data:` URLs pass through unchanged.
  */
+/** How long `inlineBpmnLogoUrl` waits for a logo before leaving it out. */
+export const BPMN_LOGO_FETCH_TIMEOUT_MS = 8000;
+/** The largest logo `inlineBpmnLogoUrl` embeds (2 MiB). */
+export const BPMN_LOGO_MAX_BYTES = 2 * 1024 * 1024;
+
 export async function inlineBpmnLogoUrl(
   url: string | undefined,
-  fetcher: (input: string) => Promise<Response> = (input) => fetch(input),
+  fetcher: (input: string, init?: RequestInit) => Promise<Response> = (
+    input,
+    init,
+  ) => fetch(input, init),
 ): Promise<string | undefined> {
   if (!isSafeBpmnLogoUrl(url)) {
     return undefined;
@@ -380,9 +388,37 @@ export async function inlineBpmnLogoUrl(
   if (trimmed.toLowerCase().startsWith('data:')) {
     return trimmed;
   }
+  const controller =
+    typeof AbortController === 'function' ? new AbortController() : undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => {
+      controller?.abort();
+      resolve(undefined);
+    }, BPMN_LOGO_FETCH_TIMEOUT_MS);
+  });
   try {
-    const response = await fetcher(trimmed);
+    return await Promise.race([
+      fetchLogoAsDataUrl(trimmed, fetcher, controller?.signal),
+      timeout,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchLogoAsDataUrl(
+  url: string,
+  fetcher: (input: string, init?: RequestInit) => Promise<Response>,
+  signal: AbortSignal | undefined,
+): Promise<string | undefined> {
+  try {
+    const response = await fetcher(url, signal ? { signal } : undefined);
     if (!response.ok) {
+      return undefined;
+    }
+    const length = Number(response.headers.get('content-length'));
+    if (Number.isFinite(length) && length > BPMN_LOGO_MAX_BYTES) {
       return undefined;
     }
     const type = (response.headers.get('content-type') ?? '')
@@ -392,6 +428,9 @@ export async function inlineBpmnLogoUrl(
       return undefined;
     }
     const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.length > BPMN_LOGO_MAX_BYTES) {
+      return undefined;
+    }
     let binary = '';
     for (let i = 0; i < bytes.length; i += 0x8000) {
       binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
