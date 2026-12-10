@@ -20,9 +20,7 @@ export interface DocsVersion {
 }
 
 /** Older versions, newest first. */
-export const ARCHIVED_DOCS: readonly DocsVersion[] = [
-  { label: '0.13', origin: 'https://v0-13.ogeui.com' },
-];
+export const ARCHIVED_DOCS: readonly DocsVersion[] = [];
 
 export const DOCS_VERSIONS: readonly DocsVersion[] = [
   { label: `${SITE_VERSION} (latest)`, origin: null },
