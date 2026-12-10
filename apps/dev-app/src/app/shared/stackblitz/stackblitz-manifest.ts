@@ -26,7 +26,7 @@ export const STACKBLITZ_TOOLCHAIN = {
   "@angular/forms": "22.3.0",
   "@angular/platform-browser": "22.3.0",
   "@angular/router": "22.3.0",
-  "@types/react": "^19.2.18",
+  "@types/react": "^19.3.3",
   "@types/react-dom": "^19.2.4",
   "@vitejs/plugin-react": "^6.0.5",
   "exceljs": "^4.4.0",
