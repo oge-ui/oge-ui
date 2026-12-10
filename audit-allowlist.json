@@ -4,8 +4,26 @@
     {
       "id": "GHSA-g3hv-75wg-m249",
       "package": "minimatch",
-      "reason": "Build tooling only (nx 24.0.4 and @nx/* pin minimatch 10.2.5 exactly; @swc/cli uses ^9). The fix exists only in minimatch 11, whose API nx cannot load (overriding to 11 breaks nx migrate with \"minimatch.makeRe is not a function\"). No published @oge-ui package depends on minimatch, and the patterns it sees are workspace globs, not user input.",
-      "expires": "2026-12-06"
+      "reason": "Build tooling only. nx 24.0.x and @nx/* pin minimatch 10.2.5 exactly (nx 24.1.1 moves to 11.0.8: take it with the nx group bump, PR #72), @swc/cli 0.8 uses ^9 and @typescript-eslint/typescript-estree 8.71 uses 10.x; neither 9.x nor 10.x has a fix, and overriding to 11 breaks nx migrate (\"minimatch.makeRe is not a function\"). No published @oge-ui package depends on minimatch, and the patterns it sees are workspace globs, not user input.",
+      "expires": "2026-12-31"
+    },
+    {
+      "id": "GHSA-c859-jr93-m5j4",
+      "package": "minimatch",
+      "reason": "Same build-tooling-only chain as GHSA-g3hv-75wg-m249 (nx, @swc/cli, typescript-estree); fixed only in 11.0.8, which those majors cannot load. minimatch.escape() is not called on user input anywhere in the workspace, and no published @oge-ui package depends on minimatch.",
+      "expires": "2026-12-31"
+    },
+    {
+      "id": "GHSA-c6wh-w8c3-cv3g",
+      "package": "glob",
+      "reason": "Reached only through exceljs 4.4.0 (latest) → archiver 5 / archiver-utils, which pin glob 7/8; the fix is only in glob >14.0.5, a different API those packages cannot load. exceljs is a dev dependency here and an optional peer of the engine packages (consumers install their own copy; nothing is bundled), and exceljs uses archiver to stream zip entries, never to glob a directory with a user-supplied root or absolute ignore pattern.",
+      "expires": "2026-12-31"
+    },
+    {
+      "id": "GHSA-2756-j7rr-9464",
+      "package": "unzipper",
+      "reason": "Reached only through exceljs 4.4.0 (latest), which pins unzipper ^0.10 and uses only unzip.Parse() in its streaming workbook reader; the Zip Slip is in Extract(), which writes entries to disk and is never called. Overriding to 0.12.5 is not an option: it imports @aws-sdk/client-s3, which breaks the dev-app browser bundle. exceljs is a dev dependency here and an optional peer of the engine packages (nothing is bundled into a published package).",
+      "expires": "2026-12-31"
     }
   ]
 }
