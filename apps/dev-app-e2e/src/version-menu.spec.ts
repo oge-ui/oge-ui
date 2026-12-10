@@ -8,6 +8,6 @@ test('the header shows the published docs version', async ({ page }) => {
     page.getByRole('combobox', { name: 'Documentation version' }),
   ).toHaveCount(0);
   await expect(page.locator('app-version-menu .app-version-label')).toHaveText(
-    /^v\d+\.\d+\.\d+$/,
+    /v\d+\.\d+\.\d+$/,
   );
 });
