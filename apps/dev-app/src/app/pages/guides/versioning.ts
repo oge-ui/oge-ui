@@ -67,12 +67,7 @@ const SECTIONS = [
       </li>
       <li>
         <strong>The docs site is always the latest release</strong>
-        (v{{ version }}). The 0.13 line stays readable as a frozen copy at
-        <a
-          class="text-indigo-600 underline dark:text-indigo-400"
-          href="https://v0-13.ogeui.com"
-          >v0-13.ogeui.com</a
-        >; there is no per-patch archive.
+        (v{{ version }}); there is no archive of older releases.
       </li>
     </ul>
     <app-code-block [code]="lockstep" language="bash" />
