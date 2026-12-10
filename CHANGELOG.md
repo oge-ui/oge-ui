@@ -5,6 +5,52 @@ Notable changes to the OGE UI packages. Versions are tagged per package
 Maintained by hand: `nx release` disables its workspace changelog when projects
 are versioned independently, which is the case here.
 
+## 1.1.11 — 2026-12-10
+
+### BPMN — flowchart profile and export branding
+
+- `@oge-ui/bpmn`, `@oge-ui/react-bpmn`, `@oge-ui/bpmn-engine`: a
+  `profile: 'flowchart'` editor mode for algorithm charts and swimlane
+  process maps. Start/end, process, decision, data input, document, manual
+  operation, junction and note shapes sit on real BPMN elements with an
+  `oge:shape` attribute, so files stay valid BPMN.
+- Edges take solid, dashed or dotted line styles and an adjustable label
+  position. Pool lanes take a background colour; vertical phase columns can
+  be added, renamed, resized, reordered and deleted with the pointer or the
+  keyboard (Shift/Alt+Arrow, F2).
+- An automatic legend of the shapes and line styles in use, shown on the
+  canvas and in exports.
+- Stored in `oge:` extension elements through `liftFlowchart` /
+  `lowerFlowchart`; diagrams without flowchart data serialize as before.
+  New commands (`setFlowShapeCommand`, `setEdgeStyleCommand`, phase and
+  legend commands), properties-panel controls, `OGE_FLOWCHART_LINT_RULES`
+  and an optional `messages.flowchart` block.
+- `exportSvg(options?)` / `exportPng(options?)` accept `title`,
+  `logoUrl`, `logoHeight`, `padding` and `legend`: a header band with the
+  company logo (`data:` or http(s) only; fetched with an 8 s timeout and a
+  2 MiB cap) and title.
+- Shape changes keep extension elements and drop properties that do not fit
+  the new element type; `canSetFlowShape` refuses a start terminator with
+  incoming flows, an end terminator with outgoing flows, and a non-activity
+  shape while boundary events are attached. Imported phase columns with
+  unknown pools or clashing ids are dropped.
+
+### Pricing
+
+- The Buy buttons on the pricing page open the Polar checkout for OGE UI Pro.
+
+### Docs site
+
+- The archived 0.13 docs are removed from the version menu; with one version
+  left the header shows a plain version label.
+
+### Security
+
+- Overrides for dompurify 3.5.1, ws 8.23.2, terser 5.51.4 and css-what 8.1.0.
+  The remaining minimatch, glob and unzipper advisories come in through
+  development tooling or exceljs paths that are not used, and are
+  allowlisted until 2026-12-31.
+
 ## 1.1.10 — 2026-12-01
 
 ### Fixes
