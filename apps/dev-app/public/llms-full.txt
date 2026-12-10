@@ -3758,8 +3758,8 @@ Gzip size of each package's main entry point, as baselined by the CI size gate (
 | --- | --- |
 | `@oge-ui/ai` | 16.1 kB |
 | `@oge-ui/behavior` | 380.2 kB |
-| `@oge-ui/bpmn` | 46.0 kB |
-| `@oge-ui/bpmn-engine` | 96.9 kB |
+| `@oge-ui/bpmn` | 52.1 kB |
+| `@oge-ui/bpmn-engine` | 118.1 kB |
 | `@oge-ui/buttons` | 17.0 kB |
 | `@oge-ui/charts` | 107.3 kB |
 | `@oge-ui/charts-engine` | 100.8 kB |
@@ -3781,7 +3781,7 @@ Gzip size of each package's main entry point, as baselined by the CI size gate (
 | `@oge-ui/pivot-engine` | 34.7 kB |
 | `@oge-ui/react` | 2.3 kB |
 | `@oge-ui/react-ai` | 5.2 kB |
-| `@oge-ui/react-bpmn` | 14.7 kB |
+| `@oge-ui/react-bpmn` | 17.4 kB |
 | `@oge-ui/react-buttons` | 7.4 kB |
 | `@oge-ui/react-charts` | 22.2 kB |
 | `@oge-ui/react-editor` | 5.6 kB |
